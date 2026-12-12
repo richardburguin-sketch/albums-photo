@@ -232,7 +232,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 3. **Coût** : les offres gratuites de Supabase et de l'hébergeur devraient suffire pour une famille. À confirmer selon le volume des copies de partage.
 4. Le disque D: sera-t-il branché sur le PC de la femme de Richard ?
 5. **Nom de domaine** pour Ambrea (pistes : ambrea.app, ambrea.photos, monambrea.fr) et dépôt de marque, seulement si l'application s'ouvre au-delà de la famille.
-6. **Renommage du dépôt** `albums-photo` en `ambrea` : non décidé (l'adresse de l'application changerait).
+6. **Renommage du dépôt** `albums-photo` en `ambrea` : décidé le 12/12/2026 ; nouvelle adresse https://richardburguin-sketch.github.io/ambrea/.
 
 ## 12. Journal des décisions
 
@@ -302,7 +302,7 @@ Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `toke
 | J4 | Export PDF / JPG | À venir |
 | J5 | Recette et rapport | À venir |
 
-Application en ligne : https://richardburguin-sketch.github.io/albums-photo/
+Application en ligne : https://richardburguin-sketch.github.io/ambrea/
 
 ## Sources
 

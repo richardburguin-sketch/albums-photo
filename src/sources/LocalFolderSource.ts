@@ -53,7 +53,7 @@ export class LocalFolderSource implements PhotoSource {
   static async pick(win: object = window): Promise<ReadOnlyDirectoryHandle | null> {
     const picker = (win as { showDirectoryPicker: DirectoryPicker }).showDirectoryPicker;
     try {
-      return await picker({ mode: 'read', id: 'albums-photo-source', startIn: 'pictures' });
+      return await picker({ mode: 'read', id: 'ambrea-photo-source', startIn: 'pictures' });
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return null;
       throw error;
