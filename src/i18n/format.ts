@@ -11,3 +11,17 @@ export function formatLongDate(date: Date, language: Language): string {
     timeZone: 'UTC',
   }).format(date);
 }
+
+/** Month heading of the gallery ("juillet 2024" / "July 2024"); month is 0-11. */
+export function formatMonthYear(year: number, month: number, language: Language): string {
+  return new Intl.DateTimeFormat(LOCALES[language], {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month, 1)));
+}
+
+/** Number with the user's separators ("8 000" / "8,000"). */
+export function formatNumber(value: number, language: Language): string {
+  return new Intl.NumberFormat(LOCALES[language]).format(value);
+}

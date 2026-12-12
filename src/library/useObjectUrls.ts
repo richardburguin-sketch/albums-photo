@@ -1,0 +1,47 @@
+import { useEffect, useState } from 'react';
+import { liveSource } from '../sources/registry';
+import { cachedThumbnailUrl, loadThumbnailUrl } from './thumbnailCache';
+import type { PhotoRecord } from './types';
+
+/** Object URL of a photo's cached thumbnail, or null while loading / when there is none. */
+export function useThumbnailUrl(id: string | null): string | null {
+  const [loaded, setLoaded] = useState<{ id: string; url: string | null } | null>(null);
+  useEffect(() => {
+    if (!id || cachedThumbnailUrl(id)) return;
+    let alive = true;
+    void loadThumbnailUrl(id).then((url) => {
+      if (alive) setLoaded({ id, url });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+  if (!id) return null;
+  return cachedThumbnailUrl(id) ?? (loaded?.id === id ? loaded.url : null);
+}
+
+/**
+ * Object URL of the ORIGINAL file, read from its source (read-only), or null when the source is
+ * not reachable in this page. `version` forces a new attempt after access was granted again.
+ */
+export function useOriginalUrl(photo: PhotoRecord | null, version = 0): string | null {
+  const [state, setState] = useState<{ key: string; url: string | null } | null>(null);
+  const key = photo ? `${photo.id}#${version}` : '';
+  useEffect(() => {
+    if (!photo || photo.status !== 'ok') return;
+    const source = liveSource(photo.sourceId);
+    if (!source) return;
+    let alive = true;
+    let url: string | null = null;
+    void source.getFile(photo.path).then((file) => {
+      if (!alive) return;
+      url = file ? URL.createObjectURL(file) : null;
+      setState({ key, url });
+    });
+    return () => {
+      alive = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [photo, key]);
+  return state?.key === key ? state.url : null;
+}
