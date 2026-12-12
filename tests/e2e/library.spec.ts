@@ -62,15 +62,18 @@ test.describe('Library', () => {
     );
     await expect(page.getByRole('status')).toHaveText(/301 nouvelles photos ajoutées/);
 
-    const { years, months } = await collectGroupCounts(page.getByTestId('gallery'));
+    const { years, months, unknown } = await collectGroupCounts(page.getByTestId('gallery'));
     const expected = expectedGroups();
     for (const [year, count] of Object.entries(expected.years))
       expect(years[year], year).toBe(count);
     for (const [month, count] of Object.entries(expected.months)) {
       expect(months[month], month).toBe(count);
     }
-    // Every file is in exactly one group (undated ones under their file date)
-    expect(Object.values(years).reduce((a, b) => a + b, 0)).toBe(manifest.length);
+    // Every file is in exactly one group: files with no date (no EXIF, no date in the name, and
+    // the unsupported file) are under "Date inconnue" at the end, not under their copy date (A-01)
+    expect(unknown).toBe(manifest.length - datedPhotos.length);
+    expect(Object.values(years).reduce((a, b) => a + b, 0) + unknown).toBe(manifest.length);
+    await expect(page.getByTestId('unknown-heading')).toContainText('Date inconnue');
   });
 
   test('E2E-02 after a reload, the gallery comes from the cache without re-indexing', async ({
@@ -101,6 +104,8 @@ test.describe('Library', () => {
     page,
   }) => {
     await loadFolder(page);
+    // Undated, the file is in the "Date inconnue" group at the end of the gallery (A-01)
+    await page.getByTestId('gallery').evaluate((el) => (el.scrollTop = el.scrollHeight));
     const tile = page.getByTestId('unsupported-tile');
     await expect(tile).toHaveCount(1);
     await expect(tile).toContainText('Format non pris en charge');

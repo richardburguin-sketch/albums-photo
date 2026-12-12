@@ -131,3 +131,55 @@ describe('sources', () => {
     expect(await source.getFile('missing.jpg')).toBeNull();
   });
 });
+
+// A-02 (functional campaign of 12/12/2026): choosing the root of a drive (D:\) stopped the
+// whole analysis on the first unreadable folder
+describe('LocalFolderSource with unreadable folders', () => {
+  const file = (name: string) => ({
+    kind: 'file' as const,
+    name,
+    getFile: async () => new File(['x'], name, { lastModified: 1 }),
+  });
+  const dir = (name: string, children: object[] | 'unreadable'): object => ({
+    kind: 'directory' as const,
+    name,
+    async *values() {
+      if (children === 'unreadable')
+        throw new DOMException('A requested file or directory could not be found', 'NotFoundError');
+      yield* children;
+    },
+    getDirectoryHandle: async () => {
+      throw new Error('unused');
+    },
+    getFileHandle: async () => {
+      throw new Error('unused');
+    },
+  });
+
+  it('skips system and unreadable folders, counts them, and lists the rest', async () => {
+    const root = dir('', [
+      dir('$RECYCLE.BIN', [file('deleted.jpg')]),
+      dir('System Volume Information', 'unreadable'),
+      dir('Protected', 'unreadable'),
+      dir('Photos', [file('a.jpg'), dir('2024', [file('b.jpg')])]),
+      file('c.jpg'),
+    ]) as unknown as ReadOnlyDirectoryHandle;
+    const source = new LocalFolderSource('d', root);
+    const paths: string[] = [];
+    for await (const entry of source.listFiles()) paths.push(entry.path);
+    expect(paths.sort()).toEqual(['Photos/2024/b.jpg', 'Photos/a.jpg', 'c.jpg']);
+    // The system folders are skipped without trying; only "Protected" failed
+    expect(source.skippedFolders).toBe(1);
+  });
+
+  it('fails with a technical error, not a crash, when the chosen folder itself is unreadable', async () => {
+    const source = new LocalFolderSource(
+      'd',
+      dir('Gone', 'unreadable') as unknown as ReadOnlyDirectoryHandle,
+    );
+    const consume = async () => {
+      for await (const entry of source.listFiles()) void entry;
+    };
+    await expect(consume()).rejects.toThrow('unreadable-source');
+  });
+});

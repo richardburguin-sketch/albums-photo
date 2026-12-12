@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
 import { formatLongDate } from '../i18n/format';
@@ -35,6 +35,8 @@ export function PhotoViewer({
   const closeRef = useRef<HTMLButtonElement>(null);
   const [accessVersion, setAccessVersion] = useState(0);
   const photo = photos[index] ?? null;
+  // "3 / 120" counts displayable photos only, not the unsupported files (A-05)
+  const position = useMemo(() => viewerPosition(photos, index), [photos, index]);
   const original = useOriginalUrl(photo, accessVersion);
   const thumbnail = useThumbnailUrl(photo?.status === 'ok' ? photo.id : null);
   const sourceRecord = sources.find((s) => s.id === photo?.sourceId);
@@ -117,9 +119,11 @@ export function PhotoViewer({
             <span className="viewer__estimated">{t('viewer.dateEstimated')}</span>
           )}
           <span className="viewer__name">{photo.name}</span>
-          <span className="viewer__position">
-            {t('viewer.position', { index: index + 1, total: photos.length })}
-          </span>
+          {position && (
+            <span className="viewer__position">
+              {t('viewer.position', { index: position.index, total: position.total })}
+            </span>
+          )}
         </p>
         <div className="viewer__actions">
           <button
@@ -185,4 +189,20 @@ export function PhotoViewer({
       )}
     </div>
   );
+}
+
+/** Position of the photo among the displayable ones, or null for an unsupported file. */
+export function viewerPosition(
+  photos: PhotoRecord[],
+  index: number,
+): { index: number; total: number } | null {
+  if (photos[index]?.status !== 'ok') return null;
+  let before = 0;
+  let total = 0;
+  photos.forEach((p, i) => {
+    if (p.status !== 'ok') return;
+    total++;
+    if (i < index) before++;
+  });
+  return { index: before + 1, total };
 }

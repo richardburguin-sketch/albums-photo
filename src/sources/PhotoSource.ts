@@ -16,6 +16,8 @@ export interface PhotoSource {
   readonly label: string;
   /** Lists photo files (non-photo and hidden files are skipped). */
   listFiles(): AsyncIterable<SourceEntry>;
+  /** Folders that could not be read during the last listFiles() and were skipped (A-02). */
+  readonly skippedFolders?: number;
   /** Returns the original file, or null if it is gone or access was not granted. */
   getFile(path: string): Promise<File | null>;
   /** True if the files can be read right now, without asking the user. */

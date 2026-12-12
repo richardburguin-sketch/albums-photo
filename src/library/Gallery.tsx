@@ -55,7 +55,11 @@ export function Gallery({ photos, onOpen, onToggleFavorite, focusRequest }: Gall
 
   const rowHeight = useCallback(
     (row: GalleryRow | undefined) =>
-      row?.kind === 'year' ? YEAR_ROW : row?.kind === 'month' ? MONTH_ROW : tileSize + GAP,
+      row?.kind === 'year' || row?.kind === 'unknown'
+        ? YEAR_ROW
+        : row?.kind === 'month'
+          ? MONTH_ROW
+          : tileSize + GAP,
     [tileSize],
   );
 
@@ -190,6 +194,14 @@ export function Gallery({ photos, onOpen, onToggleFavorite, focusRequest }: Gall
               {row.kind === 'year' && (
                 <h2 className="gallery__year" data-testid="year-heading" data-year={row.year}>
                   <span>{row.year}</span>
+                  <span className="gallery__count">
+                    {t('gallery.photoCount', { count: row.count })}
+                  </span>
+                </h2>
+              )}
+              {row.kind === 'unknown' && (
+                <h2 className="gallery__year" data-testid="unknown-heading">
+                  <span>{t('gallery.unknownDate')}</span>
                   <span className="gallery__count">
                     {t('gallery.photoCount', { count: row.count })}
                   </span>

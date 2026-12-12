@@ -61,7 +61,8 @@
     "favorite": "Favourite",
     "addFavorite": "Add to favourites (F key)",
     "removeFavorite": "Remove from favourites (F key)",
-    "keyboardHint": "Tip: arrow keys to move, Enter to enlarge, F to mark as favourite."
+    "keyboardHint": "Tip: arrow keys to move, Enter to enlarge, F to mark as favourite.",
+    "unknownDate": "Unknown date"
   },
   "indexing": {
     "label": "Analyzing photos",
@@ -74,7 +75,9 @@
     "ok": "OK",
     "interrupted": "The analysis of the \"{{folder}}\" folder stopped before the end ({{done}} of {{total}} photos).",
     "resume": "Resume",
-    "error": "The analysis could not finish ({{message}}). You can try again."
+    "error": "The analysis could not finish. Check that the folder is still available, then try again.",
+    "skippedFolders_one": "{{count}} folder could not be read and was skipped (system or protected folder).",
+    "skippedFolders_other": "{{count}} folders could not be read and were skipped (system or protected folders)."
   },
   "viewer": {
     "label": "Large photo view",

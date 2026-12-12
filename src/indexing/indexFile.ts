@@ -1,7 +1,7 @@
 import { photoId, type PhotoRecord } from '../library/types';
 import { fingerprint } from './fingerprint';
 import { classifyFileName } from './formats';
-import { readMetadata, wallClockToUtc } from './metadata';
+import { fallbackDate, readMetadata } from './metadata';
 
 export interface IndexInput {
   sourceId: string;
@@ -35,8 +35,7 @@ export async function indexFile(
     size: file.size,
     lastModified: file.lastModified,
     fingerprint: null,
-    takenAt: wallClockToUtc(new Date(file.lastModified)),
-    dateEstimated: true,
+    ...fallbackDate(file),
     width: 0,
     height: 0,
     orientation: 1,
@@ -55,6 +54,7 @@ export async function indexFile(
       ...base,
       takenAt: meta.takenAt,
       dateEstimated: meta.dateEstimated,
+      dateSource: meta.dateSource,
       width: meta.width,
       height: meta.height,
       orientation: meta.orientation,

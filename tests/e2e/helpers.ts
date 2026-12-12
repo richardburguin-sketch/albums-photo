@@ -52,9 +52,10 @@ export async function loadFolder(page: Page, dir = FIXTURES_DIR, timeout = 60_00
  */
 export async function collectGroupCounts(
   gallery: Locator,
-): Promise<{ years: Record<string, number>; months: Record<string, number> }> {
+): Promise<{ years: Record<string, number>; months: Record<string, number>; unknown: number }> {
   const years: Record<string, number> = {};
   const months: Record<string, number> = {};
+  let unknown = 0;
   // The count span only holds "<n> photos": keep its digits
   const count = (text: string) => Number(text.replace(/\D/g, ''));
   await gallery.evaluate((el) => (el.scrollTop = 0));
@@ -69,6 +70,9 @@ export async function collectGroupCounts(
         await heading.locator('.gallery__count').innerText(),
       );
     }
+    for (const heading of await gallery.getByTestId('unknown-heading').all()) {
+      unknown = count(await heading.locator('.gallery__count').innerText());
+    }
     const atEnd = await gallery.evaluate((el) => {
       const before = el.scrollTop;
       el.scrollTop += el.clientHeight * 0.8;
@@ -77,5 +81,5 @@ export async function collectGroupCounts(
     if (atEnd) break;
     await gallery.page().waitForTimeout(30);
   }
-  return { years, months };
+  return { years, months, unknown };
 }

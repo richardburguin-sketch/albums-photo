@@ -1,4 +1,6 @@
 import exifr from 'exifr';
+import type { DateSource } from '../library/types';
+import { dateFromFileName } from './fileNameDate';
 import { detectFormat, readImageSize, type ImageFormat } from './formats';
 
 /** Enough to hold the EXIF block and the JPEG frame header of virtually every photo. */
@@ -8,6 +10,7 @@ export interface PhotoMetadata {
   format: ImageFormat | null;
   takenAt: number;
   dateEstimated: boolean;
+  dateSource: DateSource;
   width: number;
   height: number;
   orientation: number;
@@ -42,9 +45,26 @@ export const isQuarterTurn = (orientation: number): boolean => orientation >= 5 
 
 /**
  * UT-01, UT-02, UT-03: capture date, orientation and displayed size of a photo.
- * Without an EXIF date, falls back to the file date and flags it as estimated.
+ * Without an EXIF date, uses a date found in the file name (A-01), and only then the file date,
+ * flagged as estimated.
  */
-export async function readMetadata(file: Blob & { lastModified: number }): Promise<PhotoMetadata> {
+export function fallbackDate(file: { name?: string; lastModified: number }): {
+  takenAt: number;
+  dateEstimated: boolean;
+  dateSource: DateSource;
+} {
+  const fromName = file.name ? dateFromFileName(file.name) : null;
+  if (fromName !== null) return { takenAt: fromName, dateEstimated: false, dateSource: 'filename' };
+  return {
+    takenAt: wallClockToUtc(new Date(file.lastModified)),
+    dateEstimated: true,
+    dateSource: 'file',
+  };
+}
+
+export async function readMetadata(
+  file: Blob & { lastModified: number; name?: string },
+): Promise<PhotoMetadata> {
   const header = new Uint8Array(await file.slice(0, HEADER_BYTES).arrayBuffer());
   const format = detectFormat(header);
   let tags: ExifTags | undefined;
@@ -79,10 +99,12 @@ export async function readMetadata(file: Blob & { lastModified: number }): Promi
     ? [stored.height, stored.width]
     : [stored.width, stored.height];
 
+  const date = exifDate
+    ? { takenAt: wallClockToUtc(exifDate), dateEstimated: false, dateSource: 'exif' as const }
+    : fallbackDate(file);
   return {
     format,
-    takenAt: exifDate ? wallClockToUtc(exifDate) : wallClockToUtc(new Date(file.lastModified)),
-    dateEstimated: !exifDate,
+    ...date,
     width,
     height,
     orientation,
