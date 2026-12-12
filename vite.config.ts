@@ -2,9 +2,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// GitHub Pages serves the app under /albums-photo/
+// GitHub Pages serves the app under /ambrea/
 export default defineConfig({
-  base: '/albums-photo/',
+  base: '/ambrea/',
   plugins: [react()],
   test: {
     environment: 'jsdom',

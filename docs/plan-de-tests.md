@@ -1,4 +1,4 @@
-# Plan de tests – POC « Albums photo famille »
+# Plan de tests – POC Ambrea
 
 *Kit Claude Code – v1.0 – 12/12/2026 – lié au cahier des charges v0.3*
 

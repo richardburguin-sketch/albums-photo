@@ -6,7 +6,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:4173/albums-photo/',
+    baseURL: 'http://localhost:4173/ambrea/',
     // Primary user is French-speaking; CT-02 overrides it with an English browser
     locale: 'fr-FR',
     // Disables CSS transitions (see styles.css) so accessibility checks never see a mid-animation state
@@ -40,7 +40,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run build && npm run preview',
-    url: 'http://localhost:4173/albums-photo/',
+    url: 'http://localhost:4173/ambrea/',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

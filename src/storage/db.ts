@@ -1,6 +1,10 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { IndexingStateRecord, PhotoRecord, SourceRecord } from '../library/types';
 
+/**
+ * Technical name from before the app was called Ambrea. Kept on purpose: renaming the database
+ * would lose every library already indexed in the browser (same origin, new name = empty base).
+ */
 export const DB_NAME = 'albums-photo';
 /** Bump and add a step in `upgrade` for every schema change (migrations from v1 on). */
 export const DB_VERSION = 1;

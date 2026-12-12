@@ -9,14 +9,14 @@ _Ambrea turns your thousands of scattered photos into timeless memories, shared 
 - Design system : [`docs/design-system.md`](docs/design-system.md)
 - Plan de tests : [`docs/plan-de-tests.md`](docs/plan-de-tests.md)
 - Règles pour Claude Code : [`CLAUDE.md`](CLAUDE.md)
-- Application en ligne (après activation de GitHub Pages) : https://richardburguin-sketch.github.io/albums-photo/
+- Application en ligne : https://richardburguin-sketch.github.io/ambrea/
 
 ## Démarrer
 
 ```bash
 npm ci
 npm run fixtures   # génère les photos synthétiques de test
-npm run dev        # http://localhost:5173/albums-photo/
+npm run dev        # http://localhost:5173/ambrea/
 npm run verify     # lint + types + tests unitaires + tests E2E
 npm run perf       # PERF-01 : indexation de 1 000 photos (hors verify)
 ```
@@ -39,7 +39,7 @@ npm run perf       # PERF-01 : indexation de 1 000 photos (hors verify)
 
 - **Choisir un dossier** : dans Chrome et Edge, le sélecteur de dossier natif s'ouvre en **lecture seule** ; l'application ne peut ni modifier, ni déplacer, ni supprimer une photo. Dans Firefox et Safari, un sélecteur de fichiers classique prend le relais.
 - **Analyse** : un Web Worker lit l'EXIF (date, orientation), calcule une empreinte et fabrique une miniature WebP d'environ 400 px. Si la page est fermée, l'analyse reprend là où elle s'est arrêtée (bouton « Reprendre »).
-- **Stockage** : l'index et les miniatures restent dans le navigateur (IndexedDB, base `albums-photo`). Les photos d'origine ne sont jamais copiées.
+- **Stockage** : l'index et les miniatures restent dans le navigateur (IndexedDB, base `albums-photo` : nom technique d'origine, conservé pour ne pas perdre les bibliothèques déjà analysées). Les photos d'origine ne sont jamais copiées.
 - **Après un rechargement** : la galerie s'affiche depuis le cache. Pour voir l'original en grand, Chrome/Edge demandent un clic d'autorisation ; avec Firefox/Safari, il faut rechoisir le dossier.
 - Formats pris en charge : JPEG, PNG, WebP. Les HEIC et autres formats sont signalés « format non pris en charge ».
 
