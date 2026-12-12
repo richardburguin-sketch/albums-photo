@@ -1,0 +1,27 @@
+{
+  "app": {
+    "name": "Albums photo",
+    "tagline": "Vos souvenirs de famille, page après page"
+  },
+  "language": {
+    "label": "Langue de l'interface",
+    "fr": "FR",
+    "en": "EN",
+    "frFull": "Français",
+    "enFull": "Anglais"
+  },
+  "home": {
+    "title": "Bienvenue",
+    "intro": "Cette première version prépare le terrain. Voici ce qui arrive bientôt :",
+    "steps": {
+      "library": "Parcourir vos photos depuis un dossier de votre ordinateur",
+      "albums": "Créer plusieurs albums et y ajouter vos photos préférées",
+      "editor": "Mettre en page avec des modèles de 1, 2 ou 4 photos et des légendes",
+      "export": "Exporter un PDF prêt à imprimer"
+    },
+    "privacy": "Vos photos restent sur votre ordinateur : rien n'est envoyé sur Internet."
+  },
+  "footer": {
+    "version": "Version {{version}} – démonstration"
+  }
+}

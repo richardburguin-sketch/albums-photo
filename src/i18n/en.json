@@ -1,0 +1,27 @@
+{
+  "app": {
+    "name": "Photo albums",
+    "tagline": "Your family memories, page after page"
+  },
+  "language": {
+    "label": "Interface language",
+    "fr": "FR",
+    "en": "EN",
+    "frFull": "French",
+    "enFull": "English"
+  },
+  "home": {
+    "title": "Welcome",
+    "intro": "This first version lays the groundwork. Here is what's coming soon:",
+    "steps": {
+      "library": "Browse your photos from a folder on your computer",
+      "albums": "Create several albums and add your favourite photos",
+      "editor": "Lay out pages with 1, 2 or 4-photo templates and captions",
+      "export": "Export a print-ready PDF"
+    },
+    "privacy": "Your photos stay on your computer: nothing is sent over the Internet."
+  },
+  "footer": {
+    "version": "Version {{version}} – preview"
+  }
+}
