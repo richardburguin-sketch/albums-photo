@@ -41,6 +41,7 @@ export class LocalFolderSource implements PhotoSource {
   readonly id: string;
   readonly label: string;
   readonly handle: ReadOnlyDirectoryHandle;
+  skippedFolders = 0;
 
   constructor(id: string, handle: ReadOnlyDirectoryHandle) {
     this.id = id;
@@ -86,7 +87,12 @@ export class LocalFolderSource implements PhotoSource {
   }
 
   async *listFiles(): AsyncIterable<SourceEntry> {
-    yield* walk(this.handle, '');
+    const counter = { skipped: 0 };
+    try {
+      yield* walk(this.handle, '', counter);
+    } finally {
+      this.skippedFolders = counter.skipped;
+    }
   }
 
   async getFile(path: string): Promise<File | null> {
@@ -102,12 +108,45 @@ export class LocalFolderSource implements PhotoSource {
   }
 }
 
-async function* walk(dir: ReadOnlyDirectoryHandle, prefix: string): AsyncIterable<SourceEntry> {
-  for await (const entry of dir.values()) {
+/**
+ * Windows system folders found at the root of a drive: never photos, and reading them fails
+ * ("A requested file or directory could not be found"), which stopped the whole analysis (A-02).
+ */
+const SYSTEM_FOLDERS = new Set([
+  '$recycle.bin',
+  'system volume information',
+  'recycler',
+  '$windows.~bt',
+  '$windows.~ws',
+  'config.msi',
+  'windowsapps',
+]);
+
+export function isSystemFolder(name: string): boolean {
+  return SYSTEM_FOLDERS.has(name.toLowerCase());
+}
+
+async function* walk(
+  dir: ReadOnlyDirectoryHandle,
+  prefix: string,
+  counter: { skipped: number },
+): AsyncIterable<SourceEntry> {
+  const entries: (ReadOnlyFileHandle | ReadOnlyDirectoryHandle)[] = [];
+  try {
+    for await (const entry of dir.values()) entries.push(entry);
+  } catch {
+    // Unreadable folder (protected, removed meanwhile): skip it, keep the rest. At the root, the
+    // error is raised again: the chosen folder itself cannot be read.
+    if (prefix === '') throw new Error('unreadable-source');
+    counter.skipped++;
+    return;
+  }
+  for (const entry of entries) {
     if (entry.name.startsWith('.')) continue;
     const path = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.kind === 'directory') {
-      yield* walk(entry, path);
+      if (isSystemFolder(entry.name)) continue;
+      yield* walk(entry, path, counter);
     } else if (classifyFileName(entry.name) !== 'ignored') {
       try {
         yield { path, file: await entry.getFile() };

@@ -1,7 +1,7 @@
 {
   "name": "albums-photo",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Application web d'albums photo familiaux (POC)",
   "type": "module",
   "scripts": {

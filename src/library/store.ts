@@ -3,6 +3,7 @@ import { indexSource, interruptedIndexings, type IndexingSummary } from '../inde
 import { WorkerIndexer, type Indexer } from '../indexing/indexer';
 import type { PhotoSource } from '../sources/PhotoSource';
 import { restoreSources, saveSource } from '../sources/registry';
+import { fallbackDate } from '../indexing/metadata';
 import { getDb } from '../storage/db';
 import { comparePhotos } from './grouping';
 import { evictThumbnails } from './thumbnailCache';
@@ -54,6 +55,27 @@ export function filterPhotos(photos: PhotoRecord[], filter: LibraryFilter): Phot
   return photos;
 }
 
+/**
+ * Records indexed before 0.2.1 have no `dateSource`: their estimated dates are re-read from the
+ * file name (A-01), without re-indexing the library. Updates the records in place and returns
+ * the changed ones, to be saved.
+ */
+export function migrateDates(photos: PhotoRecord[]): PhotoRecord[] {
+  const changed: PhotoRecord[] = [];
+  for (const photo of photos) {
+    if (photo.dateSource) continue;
+    if (!photo.dateEstimated) {
+      photo.dateSource = 'exif';
+    } else {
+      const date = fallbackDate(photo);
+      if (date.dateSource === 'filename') Object.assign(photo, date);
+      else photo.dateSource = 'file';
+    }
+    changed.push(photo);
+  }
+  return changed;
+}
+
 function mergePhotos(current: PhotoRecord[], incoming: PhotoRecord[]): PhotoRecord[] {
   const byId = new Map(current.map((p) => [p.id, p]));
   for (const record of incoming) byId.set(record.id, record);
@@ -77,7 +99,19 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       restoreSources(),
       interruptedIndexings(),
     ]);
-    set({ ready: true, photos: photos.sort(comparePhotos), sources, interrupted });
+    const migrated = migrateDates(photos);
+    if (migrated.length > 0) {
+      const tx = db.transaction('photos', 'readwrite');
+      await Promise.all([...migrated.map((p) => tx.store.put(p)), tx.done]);
+    }
+    // The state is saved every batch: photos saved after the last save are counted too (A-07)
+    const counts = new Map<string, number>();
+    for (const photo of photos) counts.set(photo.sourceId, (counts.get(photo.sourceId) ?? 0) + 1);
+    const resumable = interrupted.map((state) => ({
+      ...state,
+      done: Math.min(state.total, Math.max(state.done, counts.get(state.sourceId) ?? 0)),
+    }));
+    set({ ready: true, photos: photos.sort(comparePhotos), sources, interrupted: resumable });
   },
 
   async indexFolder(source) {
@@ -120,6 +154,8 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     } catch (error) {
       if (timer) clearTimeout(timer);
       flush();
+      // Technical details stay in the console; the user gets a translated message (A-02)
+      console.error(error);
       set({ indexing: IDLE, error: error instanceof Error ? error.message : String(error) });
     } finally {
       indexer.dispose();

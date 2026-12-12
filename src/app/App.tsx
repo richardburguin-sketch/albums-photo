@@ -7,7 +7,7 @@ import { useLibrary } from '../library/store';
 import { LanguageSwitch } from './LanguageSwitch';
 
 const STEPS = ['library', 'albums', 'editor', 'export'] as const;
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.2.1';
 
 type View = 'home' | 'library';
 
@@ -23,6 +23,12 @@ export function App() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // The tab title follows the interface language (A-04)
+  const appName = t('app.name');
+  useEffect(() => {
+    document.title = appName;
+  }, [appName]);
 
   const choose = async () => {
     if (await pickFolder()) setChosenView('library');

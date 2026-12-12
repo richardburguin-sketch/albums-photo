@@ -74,6 +74,11 @@ export function IndexingPanel() {
               ? t('indexing.done', { count: indexing.summary.added })
               : t('indexing.upToDate')}
           </p>
+          {(indexing.summary.skippedFolders ?? 0) > 0 && (
+            <p className="indexing__hint" data-testid="skipped-folders">
+              {t('indexing.skippedFolders', { count: indexing.summary.skippedFolders })}
+            </p>
+          )}
           <button type="button" className="button button--quiet" onClick={dismissSummary}>
             {t('indexing.ok')}
           </button>
@@ -98,7 +103,7 @@ export function IndexingPanel() {
 
       {error && (
         <p className="indexing__card indexing__card--warning" role="alert">
-          {t('indexing.error', { message: error })}
+          {t('indexing.error')}
         </p>
       )}
     </div>

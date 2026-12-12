@@ -1,4 +1,5 @@
 export type PhotoStatus = 'ok' | 'unsupported' | 'error';
+export type DateSource = 'exif' | 'filename' | 'file';
 
 /**
  * A photo as known by the library. The original file is only *referenced* (sourceId + path),
@@ -20,8 +21,13 @@ export interface PhotoRecord {
    * Always format it with `timeZone: 'UTC'`.
    */
   takenAt: number;
-  /** True when no EXIF date was found and the file date was used instead */
+  /**
+   * True when the capture date is unknown: no EXIF date and no date in the file name, so the
+   * file date was used instead. Such photos are grouped under "Date inconnue" (A-01).
+   */
   dateEstimated: boolean;
+  /** Where takenAt comes from. Missing on records indexed before 0.2.1 (migrated on load). */
+  dateSource?: DateSource;
   /** Displayed size, after applying the EXIF orientation */
   width: number;
   height: number;

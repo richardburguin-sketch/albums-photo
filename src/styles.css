@@ -219,7 +219,31 @@ button:focus-visible {
 /* ---------- Library ---------- */
 .shell--app {
   height: 100vh;
+  height: 100dvh;
   min-height: 0;
+}
+/* The bar, the footer and the cards never shrink: only the gallery gives way (A-03) */
+.shell--app > .appbar,
+.shell--app > .footer,
+.library > :not(.gallery) {
+  flex-shrink: 0;
+}
+.shell--app > .footer {
+  padding: 8px 16px;
+}
+/*
+ * Short windows (zoomed in at 150 %, small laptops): the page scrolls and the gallery keeps
+ * most of the window height instead of a thin strip (A-06).
+ */
+@media (max-height: 640px) {
+  .shell--app {
+    height: auto;
+    min-height: 100vh;
+  }
+  .shell--app .gallery {
+    flex: none;
+    height: 85vh;
+  }
 }
 .library {
   flex: 1;
@@ -324,8 +348,8 @@ button:focus-visible {
   }
 }
 .gallery {
-  flex: 1;
-  min-height: 240px;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
   position: relative;
   padding: 0 8px;

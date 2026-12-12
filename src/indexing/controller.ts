@@ -18,6 +18,8 @@ export interface IndexingSummary {
   added: number;
   skipped: number;
   aborted: boolean;
+  /** Folders that could not be read and were skipped (A-02) */
+  skippedFolders?: number;
 }
 
 export interface IndexingOptions {
@@ -83,7 +85,14 @@ export async function indexSource(
   let added = 0;
   for (let start = 0; start < todo.length; start += batchSize) {
     if (signal?.aborted) {
-      return { total, indexed, added, skipped: total - todo.length, aborted: true };
+      return {
+        total,
+        indexed,
+        added,
+        skipped: total - todo.length,
+        aborted: true,
+        skippedFolders: source.skippedFolders ?? 0,
+      };
     }
     const batch: PhotoRecord[] = [];
     await indexer.index(todo.slice(start, start + batchSize), (record) => {
@@ -98,7 +107,14 @@ export async function indexSource(
   }
 
   await saveState({ ...state, status: 'done', done, updatedAt: Date.now() });
-  return { total, indexed, added, skipped: total - todo.length, aborted: false };
+  return {
+    total,
+    indexed,
+    added,
+    skipped: total - todo.length,
+    aborted: false,
+    skippedFolders: source.skippedFolders ?? 0,
+  };
 }
 
 /** Sources whose last indexing did not finish (tab closed, browser crashed...). */

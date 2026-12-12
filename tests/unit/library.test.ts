@@ -1,6 +1,8 @@
 import { indexSource, interruptedIndexings } from '../../src/indexing/controller';
 import { InlineIndexer } from '../../src/indexing/InlineIndexer';
 import { buildGalleryRows, rowIndexOfPhoto, sortPhotos } from '../../src/library/grouping';
+import { migrateDates } from '../../src/library/store';
+import { viewerPosition } from '../../src/library/PhotoViewer';
 import { photoId, type PhotoRecord } from '../../src/library/types';
 import type { PhotoSource, SourceEntry } from '../../src/sources/PhotoSource';
 import { getDb } from '../../src/storage/db';
@@ -92,5 +94,93 @@ describe('gallery grouping', () => {
     ]);
     expect(rows.find((r) => r.key === 'y2023')).toMatchObject({ count: 4 });
     expect(rowIndexOfPhoto(rows, 3)).toBe(6);
+  });
+});
+
+// A-01 (functional campaign of 12/12/2026): photos without a reliable date
+describe('unknown dates', () => {
+  const photo = (path: string, iso: string, dateEstimated = false): PhotoRecord =>
+    ({ id: path, path, takenAt: Date.parse(iso), dateEstimated }) as PhotoRecord;
+
+  it('puts photos dated from the file only in an "unknown date" group at the end', () => {
+    const sorted = sortPhotos([
+      photo('copied', '2026-12-12T10:00:00Z', true),
+      photo('old', '2015-02-26T20:14:19Z'),
+      photo('recent', '2024-05-01T10:00:00Z'),
+    ]);
+    expect(sorted.map((p) => p.path)).toEqual(['recent', 'old', 'copied']);
+    const rows = buildGalleryRows(sorted, 4);
+    expect(rows.map((r) => r.key)).toEqual([
+      'y2024',
+      'm2024-4',
+      'p0',
+      'y2015',
+      'm2015-1',
+      'p1',
+      'unknown',
+      'p2',
+    ]);
+    expect(rows.find((r) => r.kind === 'unknown')).toMatchObject({ count: 1 });
+    // No 2026 heading made of copy dates
+    expect(rows.some((r) => r.key === 'y2026')).toBe(false);
+  });
+
+  it('re-dates the records of an existing library from their file names, once', () => {
+    const records = [
+      { ...photo('a', '2026-12-12T10:00:00Z', true), name: 'IMG-20220609-WA0000.jpg' },
+      { ...photo('b', '2026-12-12T10:00:00Z', true), name: 'DSC_1728.JPG' },
+      { ...photo('c', '2019-03-01T10:00:00Z'), name: 'IMG_0001.jpg' },
+    ] as PhotoRecord[];
+    const changed = migrateDates(records);
+    expect(changed).toHaveLength(3);
+    expect(records[0]).toMatchObject({
+      takenAt: Date.UTC(2022, 5, 9),
+      dateEstimated: false,
+      dateSource: 'filename',
+    });
+    expect(records[1]).toMatchObject({ dateEstimated: true, dateSource: 'file' });
+    expect(records[2]).toMatchObject({ dateEstimated: false, dateSource: 'exif' });
+    expect(migrateDates(records)).toHaveLength(0);
+  });
+});
+
+// A-05: the viewer counts displayable photos only
+describe('viewer position', () => {
+  const p = (id: string, status: PhotoRecord['status']) => ({ id, status }) as PhotoRecord;
+  it('ignores unsupported files in "n / total"', () => {
+    const photos = [p('a', 'ok'), p('heic', 'unsupported'), p('b', 'ok'), p('c', 'ok')];
+    expect(viewerPosition(photos, 2)).toEqual({ index: 2, total: 3 });
+    expect(viewerPosition(photos, 1)).toBeNull();
+  });
+});
+
+// A-07: the "resume" banner counts the photos saved after the last state save
+describe('interrupted indexing banner', () => {
+  it('counts every photo already in the library, not only the last saved batch', async () => {
+    const { useLibrary } = await import('../../src/library/store');
+    const db = await getDb();
+    await db.put('indexingState', {
+      sourceId: 'cut',
+      status: 'running',
+      total: 10,
+      done: 2,
+      updatedAt: 1,
+    });
+    for (const name of ['a', 'b', 'c']) {
+      await db.put('photos', {
+        id: photoId('cut', name),
+        sourceId: 'cut',
+        path: name,
+        name,
+        takenAt: 1,
+        dateEstimated: false,
+        dateSource: 'exif',
+        status: 'ok',
+      } as PhotoRecord);
+    }
+    await useLibrary.getState().load();
+    expect(useLibrary.getState().interrupted).toEqual([
+      expect.objectContaining({ sourceId: 'cut', done: 3, total: 10 }),
+    ]);
   });
 });

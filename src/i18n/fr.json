@@ -61,7 +61,8 @@
     "favorite": "Favori",
     "addFavorite": "Ajouter aux favoris (touche F)",
     "removeFavorite": "Retirer des favoris (touche F)",
-    "keyboardHint": "Astuce : flèches pour se déplacer, Entrée pour agrandir, F pour mettre en favori."
+    "keyboardHint": "Astuce : flèches pour se déplacer, Entrée pour agrandir, F pour mettre en favori.",
+    "unknownDate": "Date inconnue"
   },
   "indexing": {
     "label": "Analyse des photos",
@@ -74,7 +75,9 @@
     "ok": "OK",
     "interrupted": "L'analyse du dossier « {{folder}} » s'est arrêtée avant la fin ({{done}} photos sur {{total}}).",
     "resume": "Reprendre",
-    "error": "L'analyse n'a pas pu se terminer ({{message}}). Vous pouvez réessayer."
+    "error": "L'analyse n'a pas pu se terminer. Vérifiez que le dossier est toujours accessible, puis réessayez.",
+    "skippedFolders_one": "{{count}} dossier n'a pas pu être lu et a été ignoré (dossier système ou protégé).",
+    "skippedFolders_other": "{{count}} dossiers n'ont pas pu être lus et ont été ignorés (dossiers système ou protégés)."
   },
   "viewer": {
     "label": "Photo en grand",

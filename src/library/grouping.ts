@@ -1,8 +1,13 @@
 import type { PhotoRecord } from './types';
 
-/** Most recent first; same date => by path, so the order is stable. */
+/** Photos of unknown date (A-01) go last; then most recent first; same date => by path. */
 export function comparePhotos(a: PhotoRecord, b: PhotoRecord): number {
-  return b.takenAt - a.takenAt || a.path.localeCompare(b.path) || a.id.localeCompare(b.id);
+  return (
+    Number(a.dateEstimated) - Number(b.dateEstimated) ||
+    b.takenAt - a.takenAt ||
+    a.path.localeCompare(b.path) ||
+    a.id.localeCompare(b.id)
+  );
 }
 
 export function sortPhotos(photos: PhotoRecord[]): PhotoRecord[] {
@@ -12,6 +17,8 @@ export function sortPhotos(photos: PhotoRecord[]): PhotoRecord[] {
 export type GalleryRow =
   | { kind: 'year'; key: string; year: number; count: number }
   | { kind: 'month'; key: string; year: number; month: number; count: number }
+  /** Photos without a reliable date (no EXIF, no date in the name), at the end */
+  | { kind: 'unknown'; key: string; count: number }
   /** `start`/`end`: indexes in the sorted photo list (end excluded) */
   | { kind: 'photos'; key: string; start: number; end: number };
 
@@ -28,27 +35,32 @@ export function yearMonthOf(photo: PhotoRecord): { year: number; month: number }
 export function buildGalleryRows(sorted: PhotoRecord[], columns: number): GalleryRow[] {
   const cols = Math.max(1, Math.floor(columns));
   const rows: GalleryRow[] = [];
+  const pushPhotos = (from: number, to: number) => {
+    for (let start = from; start < to; start += cols) {
+      rows.push({ kind: 'photos', key: `p${start}`, start, end: Math.min(start + cols, to) });
+    }
+  };
+  // Sorted with comparePhotos: the dated photos come first, the unknown dates last
+  let datedEnd = sorted.findIndex((p) => p.dateEstimated);
+  if (datedEnd < 0) datedEnd = sorted.length;
   let i = 0;
-  while (i < sorted.length) {
+  while (i < datedEnd) {
     const { year } = yearMonthOf(sorted[i]!);
     let yearEnd = i;
-    while (yearEnd < sorted.length && yearMonthOf(sorted[yearEnd]!).year === year) yearEnd++;
+    while (yearEnd < datedEnd && yearMonthOf(sorted[yearEnd]!).year === year) yearEnd++;
     rows.push({ kind: 'year', key: `y${year}`, year, count: yearEnd - i });
     while (i < yearEnd) {
       const { month } = yearMonthOf(sorted[i]!);
       let monthEnd = i;
       while (monthEnd < yearEnd && yearMonthOf(sorted[monthEnd]!).month === month) monthEnd++;
       rows.push({ kind: 'month', key: `m${year}-${month}`, year, month, count: monthEnd - i });
-      for (let start = i; start < monthEnd; start += cols) {
-        rows.push({
-          kind: 'photos',
-          key: `p${start}`,
-          start,
-          end: Math.min(start + cols, monthEnd),
-        });
-      }
+      pushPhotos(i, monthEnd);
       i = monthEnd;
     }
+  }
+  if (datedEnd < sorted.length) {
+    rows.push({ kind: 'unknown', key: 'unknown', count: sorted.length - datedEnd });
+    pushPhotos(datedEnd, sorted.length);
   }
   return rows;
 }
