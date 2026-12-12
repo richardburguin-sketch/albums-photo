@@ -1,0 +1,251 @@
+# Cahier des charges – Application « Albums photo famille »
+
+| Version en vigueur | Date | Statut |
+|---|---|---|
+| **v0.3** | 12/12/2026 | Brouillon validé en séance – base du projet Claude Code |
+
+> Règles de gestion des versions : voir `README.md` à la racine du dossier « Albums photo ». Les versions précédentes sont figées dans le sous-dossier `Archives/`.
+> Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
+
+## Historique des versions
+
+| Version | Date | Changements | Archive |
+|---|---|---|---|
+| v0.1 | 12/12/2026 | Version initiale : un seul foyer, sources D: et Google Drive, 100 % navigateur, modèles 1/2/4 photos, légendes propres à l'album, export imprimeur | Non archivée (remplacée par la v0.2, qui en reprend tout le contenu) |
+| v0.2 | 12/12/2026 | Plusieurs utilisateurs avec leur compte Google ; partage nominatif ; menus « Mes albums » et « Partagés avec moi » ; bascule FR/EN ; contraintes Google Photos et Drive ; service en ligne Supabase ; 15 idées du marché | `Archives/cahier-des-charges-v0.2.md` |
+| **v0.3** | 12/12/2026 | Décision D-01 : partage **album par album uniquement**. Décision D-02 : reconnaissance des visages **en local seulement, sur activation explicite** (nouveau § 5.7). Idées du marché déplacées dans un document dédié. Ajout d'un journal des décisions (§ 12) | – (version en vigueur) |
+
+---
+
+## 1. Objectif
+
+Une application web, simple et intuitive, ouverte à **toute la famille**. Chaque membre peut :
+
+1. se connecter avec **son propre compte Google** ;
+2. parcourir **ses propres photos** : son Google Drive, son Google Photos, un dossier de son PC ou un disque externe ;
+3. créer et mettre en page **ses albums** (modèles de page, légendes, recadrage) ;
+4. **partager nominativement un album** avec d'autres membres de la famille, et consulter les albums partagés avec lui ;
+5. exporter un album pour l'imprimer chez un prestataire ;
+6. utiliser l'application **en français ou en anglais**.
+
+## 2. Utilisateurs et contexte d'usage
+
+| Élément | Valeur |
+|---|---|
+| Utilisateurs | La famille élargie : quelques dizaines de comptes au plus. Richard est administrateur |
+| Profil type | Pas technicien. Utilisatrice principale : la femme de Richard |
+| Poste | Un PC sous Windows ou un Mac, dans Chrome ou Edge. Une tablette pour consulter les albums (V2) |
+| Installation | **Aucune** : 100 % navigateur |
+
+## 3. Contraintes structurantes
+
+- **C1 – 100 % navigateur pour l'utilisateur** : rien à installer. Pour gérer les comptes et les partages, l'application s'appuie sur un **service en ligne hébergé** (base de données, connexion, stockage) : voir § 7.
+- **C2 – Photos d'origine en lecture seule** : l'application ne modifie, ne déplace et ne supprime jamais une photo d'origine, où qu'elle soit. Les recadrages ne sont que des réglages enregistrés dans l'album.
+- **C3 – Cloisonnement** : chaque utilisateur ne voit **que ses propres photos et albums**, plus les albums qu'un autre utilisateur lui a **explicitement et nominativement** partagés.
+- **C4 – Volume** : de l'ordre de 20 Go par utilisateur, en JPEG et HEIC. Les vidéos sont hors périmètre au départ.
+- **C5 – Plusieurs PC** : les albums se retrouvent sur n'importe quel PC, une fois connecté.
+- **C6 – Langues** : interface entièrement disponible en français et en anglais, avec bascule instantanée.
+- **C7 – Données personnelles** : il s'agit de photos de famille, avec des enfants. Les données sont hébergées dans l'UE, réduites au strict nécessaire, et chaque utilisateur peut supprimer son compte et ses données (RGPD).
+
+### Contraintes imposées par Google (vérifiées en décembre 2026)
+
+| Source | Ce que Google autorise | Conséquence pour l'application |
+|---|---|---|
+| **Google Photos** | Depuis le 31/03/2025, une application tierce ne peut plus parcourir la bibliothèque d'un utilisateur. Il faut passer par le **Google Photos Picker** : une fenêtre Google dans laquelle l'utilisateur choisit des photos ou un album entier | Pas de galerie complète de Google Photos dans l'application. Bouton « Importer depuis Google Photos » qui ouvre le Picker |
+| **Google Drive – lecture de tout le Drive** | Droit de lecture complète (`drive.readonly`) **classé « restreint »** : vérification par Google, et audit de sécurité annuel payant si les données passent par un serveur | Acceptable seulement en **mode « test »**, limité à 100 utilisateurs déclarés nominativement, avec un écran d'avertissement Google à la connexion. Convient à un cercle familial |
+| **Google Drive – fichiers choisis** | Droit `drive.file` **non sensible** : accès aux seuls fichiers choisis dans le **Google Picker**. Choisir un dossier ne donne pas accès aux fichiers qu'il contient | L'utilisateur sélectionne ses photos (sélection multiple) dans le Picker. Fonctionne même si l'application s'ouvre un jour au-delà de la famille |
+| **Disque local / externe** | API navigateur File System Access (Chrome/Edge), en lecture seule | Galerie complète du dossier choisi, sans rien installer |
+
+**Principe retenu** :
+- en mode « cercle familial » (mode test Google, utilisateurs déclarés), galerie complète des dossiers Drive choisis ;
+- mode « fichiers choisis » (`drive.file` + Pickers) conçu dès le départ, pour ne pas dépendre du mode test.
+
+## 4. Comptes, partage et droits
+
+### 4.1 Connexion
+- Bouton « Se connecter avec Google », l'identité étant gérée par le service en ligne.
+- Au premier lancement, l'utilisateur relie une ou plusieurs sources : son Drive, son Google Photos, un dossier local.
+- Page « Mon compte » : sources reliées, langue, reconnaissance des visages (activée ou non, § 5.7), déconnexion, **export et suppression de mes données**.
+
+### 4.2 Modèle de partage (décision D-01)
+- Le partage se fait **uniquement album par album**. Il n'y a **pas de partage de bibliothèque** : personne ne peut voir l'ensemble des photos d'un autre utilisateur.
+- Le propriétaire invite une personne **par son adresse Google**. Elle reçoit une invitation par e-mail ; l'album apparaît dans son espace dès qu'elle se connecte.
+- Deux niveaux de droits :
+  - **Lecteur** : feuilleter l'album, le télécharger en PDF de partage, réagir et commenter (V2) ;
+  - **Co-auteur** : modifier la mise en page et les légendes, et ajouter **ses propres** photos à l'album.
+- Le propriétaire peut retirer un partage à tout moment. L'accès est alors coupé immédiatement.
+- **Comment les photos sont montrées au destinataire** : les photos d'origine restent privées (son Drive, son disque). Quand un album est partagé, l'application stocke dans le service en ligne une **copie redimensionnée** de chaque photo utilisée (environ 2 000 px, suffisant pour l'écran), accessible uniquement aux personnes autorisées. Ces copies sont supprimées quand le partage est retiré ou quand la photo sort de l'album. L'export PDF haute définition reste réservé au propriétaire, qui a accès aux originaux.
+
+### 4.3 Navigation
+Barre latérale :
+- **Mes albums photos**
+- **Albums photos partagés avec moi**, avec le nom du propriétaire et le niveau de droit
+- **Ma bibliothèque**, par source : Drive, Google Photos, dossier local
+- **Personnes**, si la reconnaissance des visages est activée (§ 5.7)
+- **Favoris**
+- **Corbeille** des albums supprimés, conservés 30 jours
+
+Barre d'application : recherche, **sélecteur de langue FR | EN**, avatar et menu du compte.
+
+### 4.4 Bascule français / anglais
+- Un sélecteur soigné dans la barre d'application, de type pastille à deux positions « FR | EN » (pas de drapeaux, l'anglais n'étant pas propre à un pays).
+- Bascule **instantanée, sans recharger la page** ; la langue est mémorisée dans le profil.
+- Par défaut, la langue du navigateur.
+- Traduit : tous les libellés, messages, dates et formats (« 14 juillet 2024 » / « July 14, 2024 »), et les noms des modèles de page.
+- Non traduit : **les contenus saisis** (titres, légendes, noms des personnes), qui restent dans la langue de l'utilisateur.
+- Technique : `react-i18next`, avec des fichiers de traduction `fr.json` et `en.json`. Aucun texte écrit en dur dans le code, vérifié automatiquement par un test.
+
+## 5. Périmètre fonctionnel
+
+### 5.1 Bibliothèque de photos
+- Indexation progressive : EXIF (date, orientation, GPS) et miniatures en cache dans le navigateur.
+- Galerie fluide avec plus de 5 000 photos, en vues par **année / mois / événement**.
+- Affichage en grand, avec navigation au clavier.
+- Photos issues de Google Photos : importées via le Picker et ajoutées à la bibliothèque de l'application (avec mention de leur provenance).
+
+### 5.2 Aide au tri
+| Fonction | Lot |
+|---|---|
+| Favoris ★ et filtre | MVP |
+| Badge « dans N albums » et filtre « jamais utilisée » | MVP |
+| Filtres : période, source, orientation | MVP |
+| Regroupement automatique par événement (photos proches dans le temps) | V1 |
+| Doublons et rafales (empreinte visuelle) : garder la meilleure | V1 |
+| Détection du flou | V2 |
+| « Meilleurs moments » : présélection automatique d'un événement | V2 |
+| Filtre « Personne » (reconnaissance des visages, § 5.7) | V2 |
+
+### 5.3 Gestion des albums
+- Créer, renommer, dupliquer, archiver, supprimer (avec corbeille).
+- Format d'album choisi à la création (voir § 6).
+- Mode « panier » : depuis la galerie, envoyer des photos dans l'album en cours.
+- Une photo est **référencée**, jamais copiée (sauf la copie de partage, § 4.2). Elle peut figurer dans plusieurs albums.
+- Plusieurs albums ouverts en parallèle, avec bascule rapide.
+
+### 5.4 Mise en page
+- **Modèles de page** :
+  - 1 photo : pleine page ; centrée avec légende ; avec marge et légende à côté ;
+  - 2 photos : côte à côte avec légende ; une grande et une petite ; superposées ;
+  - 4 photos : grille 2×2 avec légende ; une grande et trois petites ;
+  - double page panoramique ;
+  - couverture : photo, titre, sous-titre ; titre sur la tranche si le format le permet.
+- **Remplir automatiquement** : le modèle est choisi selon l'orientation des photos et le regroupement par événement.
+- **Recadrage et zoom intuitifs** : clic, puis glisser pour déplacer la photo dans sa case, molette ou curseur pour zoomer, double-clic pour réinitialiser. Échange de photos par glisser-déposer.
+- Réorganisation des pages par glisser-déposer.
+- Alerte de **qualité d'impression** quand une photo passerait sous 200 dpi.
+- **Thème d'album** : fond et police (choix limité et harmonieux).
+- **Annuler / rétablir**, sauvegarde automatique.
+
+### 5.5 Légendes
+- La légende **appartient à l'album**, pas à la photo.
+- Elle s'affiche dans une zone de texte prévue par le modèle de page, avec un indicateur de longueur.
+
+### 5.6 Export
+- **PDF prêt à imprimer** selon un profil imprimeur : dimensions, fond perdu, 300 dpi, sRGB, polices intégrées, nombre de pages pair.
+- **Export JPG page par page**, pour les imprimeurs qui ne prennent pas de PDF.
+- **PDF de partage** léger.
+
+### 5.7 Reconnaissance des visages (décision D-02 – lot V2)
+Les règles suivantes sont **impératives** : il s'agit de données biométriques au sens du RGPD (art. 9), qui concernent notamment des enfants.
+
+| Règle | Détail |
+|---|---|
+| **Désactivée par défaut** | Chaque utilisateur l'active lui-même dans « Mon compte », après un écran d'information clair (FR/EN) sur ce qui est calculé et où |
+| **100 % local** | La détection et la comparaison des visages se font **dans le navigateur** (modèle chargé localement, par exemple MediaPipe ou face-api en WebAssembly/WebGL). **Aucune photo ni empreinte de visage n'est envoyée** au service en ligne ni à un tiers |
+| **Stockage local** | Les empreintes faciales et les noms donnés aux personnes sont stockés **uniquement** dans le navigateur (IndexedDB). Sur un autre PC, l'analyse est à refaire ou les données sont absentes |
+| **Pas de partage** | Les regroupements de personnes ne sont jamais transmis avec un album partagé. Un destinataire ne voit ni les noms ni les regroupements |
+| **Réversible** | Bouton « Désactiver et effacer » qui supprime immédiatement toutes les données de visages de ce navigateur |
+| **Usage limité** | Uniquement pour filtrer ses propres photos (« toutes les photos de Léa ») et aider au tri. Pas d'identification automatique sans confirmation de l'utilisateur |
+| **Vérification** | Test automatique qui contrôle qu'aucune requête réseau ne contient de données de visages |
+
+## 6. Formats d'album et imprimeurs
+
+| Imprimeur | Album déjà mis en page accepté ? | Remarques |
+|---|---|---|
+| **Saal Digital** | Oui : PDF ou JPG via la boutique en ligne | Fichiers de 200 Mo maximum. **Recommandé pour le 1er profil** |
+| **Blurb** | Oui : offre « PDF to Book » | Formats de 18×18 à 33×28 cm ; nombre de pages pair |
+| **Flexilivre** | Oui : PDF accepté | Acteur français |
+| **CEWE** | Avec un outillage InDesign imposé | Contournement par l'export JPG |
+| **Photobox** | Pas d'import PDF identifié | Contournement par l'export JPG pleine page |
+
+Formats de départ : **carré 30×30 cm**, **paysage environ 28×21 cm**, **carré 20×20 cm**. Le moteur travaille en millimètres et les formats sont paramétrables.
+
+## 7. Architecture proposée
+
+| Brique | Choix proposé | Rôle |
+|---|---|---|
+| Application | Site statique Vite + React + TypeScript, hébergé en HTTPS (Cloudflare Pages, Netlify ou GitHub Pages) | Interface, accessible par une URL |
+| **Service en ligne** | **Supabase** (région UE) : connexion Google, base Postgres avec règles d'accès par ligne, stockage de fichiers. Alternative : Firebase | Comptes, albums, partages, copies de partage |
+| Cloisonnement | Règles d'accès par ligne (RLS) : on ne lit un album que si l'on en est propriétaire ou destinataire d'un partage. Même règle pour le stockage des copies | Garantit C3 au niveau des données, pas seulement de l'interface |
+| Accès à Google Drive | Google Identity Services + Picker + Drive API, appelés **depuis le navigateur**. Les photos d'origine ne passent pas par le serveur | Limite les obligations Google (audit) et l'exposition des données |
+| Accès à Google Photos | Google Photos Picker API | Seule voie autorisée depuis 2025 |
+| Accès au disque local | File System Access API, en lecture seule | Disque D: et dossiers du PC |
+| Index, miniatures, visages | IndexedDB / OPFS, propres à chaque navigateur | Rapidité ; données de visages jamais envoyées au serveur (§ 5.7) |
+| Albums | Stockés dans Postgres (JSON de mise en page), avec un historique des versions | Plusieurs PC, partage, co-édition |
+| Co-édition | Verrou souple par page (« Marie modifie cette page ») et rafraîchissement en temps réel | Éviter les conflits sans complexité excessive |
+| Langues | `react-i18next` et `Intl` pour dates et nombres | C6 |
+| Export PDF | `pdf-lib`, généré dans le navigateur à partir des originaux | Haute définition, réservé au propriétaire |
+| Invitations par e-mail | Envoi par le service en ligne (fonction serveur et service d'e-mails) | Notifier le destinataire |
+
+### Schéma de données côté serveur (simplifié)
+
+```text
+profiles(id, email, display_name, locale, created_at)
+sources(id, owner_id, type[local|drive|gphotos], label, settings)
+photos(id, owner_id, source_id, source_ref, fingerprint, taken_at, width, height, gps, favorite)
+albums(id, owner_id, title, format_profile, theme, layout_json, updated_at, deleted_at)
+album_shares(album_id, grantee_email, grantee_id, role[viewer|coauthor], invited_at, accepted_at)
+album_assets(album_id, photo_id, share_copy_path)   -- copies de partage redimensionnées
+album_versions(album_id, version, layout_json, author_id, created_at)
+```
+
+Les données de visages **n'ont pas de table côté serveur**. Elles vivent uniquement dans le navigateur (`faces`, `persons` en IndexedDB).
+
+Mise en page (`layout_json`) : liste des pages, chacune avec un modèle, des cases (photo et recadrage `{x, y, zoom}`) et des légendes (`captions`).
+
+## 8. Fonctionnalités inspirées du marché
+
+Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui sont retenues sont reportées dans les lots du § 9.
+
+## 9. Découpage en lots
+
+| Lot | Contenu |
+|---|---|
+| **MVP** (usage par Richard et sa femme) | Connexion Google ; Supabase ; source locale et Drive (mode cercle familial) ; galerie ; favoris ; plusieurs albums ; modèles 1/2/4 photos avec légende ; remplissage automatique ; aperçu ; **bascule FR/EN** ; menus « Mes albums » et « Partagés avec moi » (vide au départ) |
+| **V1** (ouverture à la famille) | **Partage album par album, lecteur et co-auteur**, invitations par e-mail, copies de partage ; Google Photos Picker ; recadrage et zoom ; événements ; doublons ; alerte de qualité ; export PDF Saal Digital et JPG ; liseuse en ligne ; modèle « Livre de l'année » ; corbeille ; historique des versions |
+| **V2** | **Reconnaissance des visages en local (§ 5.7)** ; idées du backlog marquées V2 ; détection du flou ; profils imprimeurs supplémentaires ; tablette |
+
+## 10. Exigences non fonctionnelles
+
+- **Simplicité** : actions courantes en 1 ou 2 clics ; vocabulaire non technique dans les deux langues.
+- **Performance** : galerie fluide avec 8 000 photos ; première indexation de quelques minutes, pouvant être reprise ; ouverture suivante en moins de 3 secondes.
+- **Sécurité** : cloisonnement garanti par des règles en base (testées automatiquement) ; aucune écriture sur les sources d'origine ; photos d'origine jamais envoyées au serveur, seules les copies de partage le sont ; HTTPS partout.
+- **RGPD** : hébergement UE ; export et suppression des données par l'utilisateur ; information claire sur ce qui est stocké ; reconnaissance des visages uniquement en local et sur activation explicite (§ 5.7).
+- **Accessibilité** : contraste, navigation au clavier, tailles de texte lisibles (grands-parents).
+
+## 11. Points ouverts
+
+1. **Imprimeur cible** (proposition : Saal Digital).
+2. **Comptes techniques à créer** : projet Google Cloud (écran d'autorisation, liste des utilisateurs de test), compte Supabase, hébergement du site, éventuellement un nom de domaine.
+3. **Coût** : les offres gratuites de Supabase et de l'hébergeur devraient suffire pour une famille. À confirmer selon le volume des copies de partage.
+4. Le disque D: sera-t-il branché sur le PC de la femme de Richard ?
+
+## 12. Journal des décisions
+
+| ID | Date | Décision | Conséquences |
+|---|---|---|---|
+| D-01 | 12/12/2026 | Partage **album par album uniquement** pour le moment, pas de partage de bibliothèque | § 4.2 ; aucune table de partage de bibliothèque ; à réexaminer après la V1 si besoin |
+| D-02 | 12/12/2026 | Reconnaissance des visages **acceptée en local seulement**, désactivée par défaut, activée explicitement par chaque utilisateur, réversible | § 5.7 ; lot V2 ; aucune donnée de visage côté serveur |
+| D-03 | 12/12/2026 | Photos d'origine en lecture seule ; recadrages enregistrés comme réglages | C2 |
+| D-04 | 12/12/2026 | Légende propre à l'album, intégrée au modèle de page | § 5.5 |
+| D-05 | 12/12/2026 | 100 % navigateur pour l'utilisateur, avec un service en ligne Supabase (UE) pour les comptes et les partages | C1, § 7 |
+
+## Sources
+
+- Google – Picker API et changements de la Library API (Google Photos) : https://developers.googleblog.com/en/google-photos-picker-api-launch-and-library-api-updates/
+- Google – Choix des droits d'accès à l'API Drive : https://developers.google.com/workspace/drive/api/guides/api-specific-auth
+- Google – Vérification des droits restreints : https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification
+- Saal Digital – formats acceptés : https://saal-digital.com/service/professional-zone/resolution-colour-space-and-file-formats
+- Blurb – PDF to Book : https://blurb.co.uk/pdf-to-book
+- CEWE – PDF to Book : https://www.cewe.co.uk/pdf-to-book-user-guide.html
+- Comparatif livres photo 2026 (Tom's Guide) : https://www.tomsguide.fr/livre-photo-quel-est-le-meilleur-service-dalbum-photo/

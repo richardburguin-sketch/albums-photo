@@ -1,0 +1,100 @@
+# Plan de tests – POC « Albums photo famille »
+
+*Kit Claude Code – v1.0 – 12/12/2026 – lié au cahier des charges v0.3*
+
+Niveaux : **UT** = test unitaire (Vitest) · **CT** = test de composant (Vitest + Testing Library) · **E2E** = parcours complet (Playwright, Chromium) · **A11Y** = accessibilité (axe) · **PERF** = performance · **RM** = recette manuelle (non automatisée).
+
+Les tests E2E utilisent des **photos synthétiques** générées par `npm run fixtures` (environ 300 JPEG avec EXIF : 3 années, portrait et paysage, résolutions de 800 px à 6 000 px, quelques photos sans EXIF, un faux HEIC). La source est chargée par le repli `<input webkitdirectory>` (Playwright `setInputFiles`), car le sélecteur natif n'est pas automatisable.
+
+## 1. Tests unitaires (UT)
+
+| ID | Module | Cas testé | Résultat attendu |
+|---|---|---|---|
+| UT-01 | indexing | Lecture EXIF d'un JPEG complet | Date de prise de vue, orientation, largeur et hauteur corrects |
+| UT-02 | indexing | Photo sans EXIF | Date de repli = date de modification du fichier, marquée « date estimée » |
+| UT-03 | indexing | Orientation EXIF 6 ou 8 (photo tournée) | Largeur et hauteur affichées inversées ; classée « portrait » |
+| UT-04 | indexing | Empreinte du fichier | Identique pour le même fichier, différente pour deux fichiers ; ne dépend pas du chemin |
+| UT-05 | indexing | Fichier HEIC ou non pris en charge | Signalé « format non pris en charge », sans planter l'indexation |
+| UT-06 | sources | Ouverture d'une source locale (FS Access simulé) | Seul le mode `read` est demandé ; aucun appel à `createWritable`, `remove` ou `move` (**règle n° 1**) |
+| UT-07 | albums | Ajout d'une même photo à deux albums | Référencée dans les deux ; un seul objet photo ; compteur « dans 2 albums » |
+| UT-08 | albums | Retrait d'une photo d'un album | La photo reste dans la bibliothèque et dans l'autre album |
+| UT-09 | albums | Légende saisie dans l'album A | Absente de l'album B qui contient la même photo |
+| UT-10 | albums | Sérialisation JSON aller-retour | Album identique après export puis import ; `schemaVersion` présent |
+| UT-11 | albums | Import d'un JSON d'une version antérieure ou invalide | Migration appliquée, ou erreur claire sans corrompre les données existantes |
+| UT-12 | editor | Conversion mm ↔ px ↔ points PDF | Exacte au dixième de mm près |
+| UT-13 | editor | Recadrage : déplacement et zoom bornés | La photo couvre toujours la case (pas de bande vide) ; zoom minimal = remplissage |
+| UT-14 | editor | Calcul des dpi effectifs | Photo de 3 000 px dans une case de 25,4 cm → 300 dpi ; zoom ×2 → 150 dpi |
+| UT-15 | editor | Seuil d'alerte de qualité | Alerte en dessous de 200 dpi, pas au-dessus |
+| UT-16 | editor | Remplissage automatique | Les modèles sont choisis selon l'orientation ; toutes les photos sont placées, sans doublon ; l'ordre chronologique est respecté |
+| UT-17 | editor | Annuler / rétablir | Chaque action (placer, recadrer, légender, réordonner) est réversible ; historique borné |
+| UT-18 | editor | Changement de modèle d'une page | Photos et légende conservées autant que possible ; les photos en trop retournent au panier |
+| UT-19 | export | Profil Saal 30×30 | Taille de page = 300 + 2 × 3 mm de fond perdu, en points PDF |
+| UT-20 | export | Nombre de pages impair | Une page blanche est ajoutée pour obtenir un nombre pair, avec un avertissement |
+| UT-21 | export | Rééchantillonnage | Chaque image est exportée à 300 dpi effectifs maximum (pas de surpoids inutile) |
+| UT-22 | i18n | Parité des clés | `fr.json` et `en.json` ont exactement les mêmes clés, sans valeur vide |
+| UT-23 | i18n | Formats de date | « 14 juillet 2024 » en FR, « July 14, 2024 » en EN |
+| UT-24 | i18n | Aucun texte en dur | Test qui analyse les fichiers `src/**/*.tsx` (texte JSX et attributs visibles) : aucun texte littéral |
+
+## 2. Tests de composants (CT)
+
+| ID | Composant | Cas testé | Résultat attendu |
+|---|---|---|---|
+| CT-01 | Sélecteur de langue | Clic sur EN puis FR | Tous les libellés visibles changent sans rechargement ; le choix est mémorisé |
+| CT-02 | Sélecteur de langue | Premier lancement avec un navigateur en anglais | Interface en anglais par défaut |
+| CT-03 | Galerie | 5 000 éléments | Moins de 300 nœuds de vignettes dans le DOM (virtualisation) |
+| CT-04 | Galerie | Favori ★ au clic et à la touche `F` | État basculé et persistant ; filtre « favoris » cohérent |
+| CT-05 | Vue grand format | Flèches ←/→ et `Échap` | Navigation entre photos et fermeture |
+| CT-06 | Zone de légende | Saisie au-delà de la limite du modèle | Indicateur de dépassement visible ; texte non tronqué en silence |
+| CT-07 | Case photo | Photo sous 200 dpi | Pastille d'alerte avec une explication accessible (infobulle) |
+| CT-08 | Liste des albums | Créer, renommer, supprimer | Mise à jour immédiate ; suppression confirmée |
+
+## 3. Parcours de bout en bout (E2E – Playwright)
+
+| ID | Parcours | Résultat attendu |
+|---|---|---|
+| E2E-01 | Charger le dossier de photos synthétiques | Barre de progression, puis galerie groupée par année et mois avec le bon nombre de photos |
+| E2E-02 | Recharger la page après indexation | Galerie affichée depuis le cache, sans réindexation complète |
+| E2E-03 | Créer les albums « Été » et « Noël » et ajouter la même photo aux deux | Badge « dans 2 albums » sur la vignette |
+| E2E-04 | Légender la photo dans « Été » | La légende n'apparaît pas dans « Noël » |
+| E2E-05 | Appliquer successivement les modèles 1, 2 et 4 photos sur une page | Rendu conforme, sans chevauchement (comparaison de captures d'écran) |
+| E2E-06 | Recadrer par glisser et zoomer, puis recharger | Recadrage conservé |
+| E2E-07 | Échanger deux photos et réordonner les pages par glisser-déposer | Nouvel ordre conservé ; annuler (Ctrl+Z) rétablit l'état précédent |
+| E2E-08 | « Remplir automatiquement » un album de 40 photos | Toutes les photos placées ; aucune page vide sauf la page de garde finale si nécessaire |
+| E2E-09 | Export PDF, puis analyse du fichier avec pdf-lib | Nombre de pages pair ; dimensions exactes du profil ; images ≥ 300 dpi effectifs ou alertées avant l'export |
+| E2E-10 | Export JPG page par page | Un fichier par page, aux bonnes dimensions en pixels (300 dpi) |
+| E2E-11 | Export puis import JSON d'un album dans une session vierge | Album identique, photos reliées si la source est chargée |
+| E2E-12 | Bascule FR ⇄ EN sur chaque écran (galerie, albums, éditeur, export) | Aucun texte non traduit (recherche de clés brutes `xxx.yyy` à l'écran) |
+| E2E-13 | Session complète avec interception réseau | Aucune requête vers un domaine autre que l'origine de l'application (**règle n° 3**) |
+| E2E-14 | Fichier HEIC dans le dossier | Vignette « format non pris en charge », le reste de l'indexation se poursuit |
+
+## 4. Accessibilité (A11Y)
+
+| ID | Cas | Résultat attendu |
+|---|---|---|
+| A11Y-01 | Analyse axe sur la galerie, la liste des albums, l'éditeur et l'export | Aucune violation « serious » ou « critical » |
+| A11Y-02 | Parcours au clavier seul : ouvrir un album, ajouter une photo, légender | Réalisable sans souris, focus toujours visible |
+
+## 5. Performance (PERF)
+
+| ID | Cas | Seuil |
+|---|---|---|
+| PERF-01 | Indexation de 1 000 photos synthétiques (CI) | < 60 s |
+| PERF-02 | Défilement de la galerie avec 5 000 éléments (trace Playwright) | Aucune image dépassant 50 ms pendant le défilement continu |
+| PERF-03 | Ouverture de l'application avec cache existant (5 000 photos) | Galerie interactive en < 3 s |
+| PERF-04 | Export PDF de 20 pages | < 60 s, sans plantage mémoire |
+
+## 6. Recette manuelle (RM – non automatisée)
+
+| ID | Qui | Scénario | Critère |
+|---|---|---|---|
+| RM-01 | Richard | Indexer le vrai disque D: (environ 20 Go) sur l'URL GitHub Pages | Indexation terminée, reprise possible après fermeture de l'onglet ; galerie fluide |
+| RM-02 | Femme de Richard | Sans aide : créer un album de 10 pages, avec légendes et recadrages | Réussi en < 15 min ; noter les hésitations |
+| RM-03 | Femme de Richard | Questionnaire à chaud : 5 questions de facilité d'usage (note de 1 à 5) | Moyenne ≥ 4 |
+| RM-04 | Richard | Déposer le PDF exporté dans l'outil de commande Saal Digital (sans valider la commande) | Fichier accepté, aperçu correct |
+| RM-05 | Richard | Contrôle visuel d'une page imprimée en grand format, ou zoom à 100 % | Netteté et cadrage conformes à l'écran |
+
+## 7. Intégration continue
+
+- `npm run verify` = lint + typecheck + UT + CT + E2E + A11Y, exécuté sur chaque PR (GitHub Actions).
+- PERF-01 à PERF-04 : tâche CI séparée et non bloquante, avec les résultats publiés en artefact et repris dans `docs/rapport-poc.md`.
+- Captures d'écran de référence des E2E versionnées ; toute différence visuelle doit être validée dans la PR.
