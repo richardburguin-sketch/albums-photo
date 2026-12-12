@@ -4,10 +4,11 @@ import { FolderInput } from '../library/FolderInput';
 import { LibraryView } from '../library/LibraryView';
 import { pickFolder } from '../library/folderPicker';
 import { useLibrary } from '../library/store';
+import { AmbreaSymbol, AmbreaWordmark } from '../ui/brand/Logo';
 import { LanguageSwitch } from './LanguageSwitch';
 
 const STEPS = ['library', 'albums', 'editor', 'export'] as const;
-const APP_VERSION = '0.2.1';
+const APP_VERSION = '0.3.0';
 
 type View = 'home' | 'library';
 
@@ -38,8 +39,7 @@ export function App() {
     <div className={view === 'library' ? 'shell shell--app' : 'shell'}>
       <header className="appbar">
         <div className="appbar__brand">
-          <span className="appbar__logo" aria-hidden="true" />
-          <span className="appbar__name">{t('app.name')}</span>
+          <AmbreaWordmark size={24} title={t('app.name')} />
         </div>
         <nav className="appbar__nav" aria-label={t('nav.label')}>
           {(['home', 'library'] as const).map((target) => (
@@ -61,8 +61,12 @@ export function App() {
         <LibraryView />
       ) : (
         <main className="home">
-          <h1>{t('home.title')}</h1>
-          <p className="home__tagline">{t('app.tagline')}</p>
+          <div className="home__hero">
+            <AmbreaSymbol size={96} />
+            <p className="home__tagline">{t('brand.tagline')}</p>
+            <h1>{t('home.empty.title')}</h1>
+            <p className="home__lead">{t('home.empty.body')}</p>
+          </div>
           <div className="home__start">
             <button type="button" className="button button--large" onClick={() => void choose()}>
               {t('home.pickFolder')}

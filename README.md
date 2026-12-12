@@ -1,9 +1,12 @@
-# Albums photo
+# Ambrea
 
-Application web d'albums photo familiaux – **POC** (100 % navigateur, sans serveur).
-_Family photo album web app – proof of concept._
+**Every moment, forever.**
+
+Ambrea transforme vos milliers de photos éparpillées en souvenirs immortalisés, partagés avec ceux qui vous sont chers. Application web d'albums photo familiaux – **POC** (100 % navigateur, sans serveur).
+_Ambrea turns your thousands of scattered photos into timeless memories, shared with the ones you love – proof of concept._
 
 - Besoin complet : [`docs/cahier-des-charges.md`](docs/cahier-des-charges.md)
+- Design system : [`docs/design-system.md`](docs/design-system.md)
 - Plan de tests : [`docs/plan-de-tests.md`](docs/plan-de-tests.md)
 - Règles pour Claude Code : [`CLAUDE.md`](CLAUDE.md)
 - Application en ligne (après activation de GitHub Pages) : https://richardburguin-sketch.github.io/albums-photo/
@@ -26,6 +29,7 @@ npm run perf       # PERF-01 : indexation de 1 000 photos (hors verify)
 | ----- | -------------------------------------------------------- | ---- |
 | J0    | Socle : Vite + React + TS, FR/EN, tests, CI, déploiement | ✅   |
 | J1    | Bibliothèque : dossier local, indexation, galerie        | ✅   |
+| J1.5  | Design system Ambrea : marque, couleurs, polices, logos  | ✅   |
 | J2    | Albums multiples                                         | ⏳   |
 | J3    | Éditeur de pages                                         | ⏳   |
 | J4    | Export PDF / JPG                                         | ⏳   |

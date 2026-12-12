@@ -1,0 +1,110 @@
+/*
+ * Ambrea design tokens — "Light & Airy", Warm integration.
+ * Destination in the repo: src/ui/brand/tokens.css (import once in src/main.tsx).
+ * Rule: components use these variables only. No raw hex anywhere else in src/
+ * (checked by tests/unit/design-tokens.test.ts).
+ *
+ * Fonts are self-hosted (no CDN, CLAUDE.md rule 3):
+ *   npm i @fontsource-variable/fraunces @fontsource-variable/inter
+ *   import '@fontsource-variable/fraunces'; import '@fontsource-variable/inter';  (src/main.tsx)
+ */
+:root {
+  /* ---- Colour: brand ---- */
+  --amb-amber: #e8a33d; /* logo drop, primary buttons, selection. NEVER text. */
+  --amb-amber-hover: #d9922c;
+  --amb-amber-soft: #fbefd9; /* selected item background, very sparing */
+  --amb-amber-light: #f7d58c; /* logo gradient only */
+  --amb-amber-deep: #b8741f; /* logo gradient only */
+  --amb-resin: #7a4a1e; /* accent text, eyebrows, focus ring */
+  --amb-ink: #2b2420; /* main text */
+
+  /* ---- Colour: neutrals (cover ~90% of the screen) ---- */
+  --amb-white: #fdfdfc; /* page background */
+  --amb-mist: #f4f3f1; /* sidebar, cards, panels */
+  --amb-mist-strong: #eceae6; /* hover on mist */
+  --amb-line: #e7e4e0; /* borders, dividers */
+  --amb-stone: #6b6560; /* secondary text (5.7:1 on white, AA) */
+
+  /* ---- Colour: semantic ---- */
+  --amb-bg: var(--amb-white);
+  --amb-surface: var(--amb-mist);
+  --amb-border: var(--amb-line);
+  --amb-text: var(--amb-ink);
+  --amb-text-muted: var(--amb-stone);
+  --amb-text-accent: var(--amb-resin);
+  --amb-primary: var(--amb-amber);
+  --amb-primary-hover: var(--amb-amber-hover);
+  --amb-on-primary: var(--amb-ink); /* text on amber buttons (7:1) */
+  --amb-focus: var(--amb-resin);
+  --amb-success: #3f7a52;
+  --amb-warning: #a15c07; /* print-quality alert (<200 dpi), with an icon and words */
+  --amb-danger: #b3261e;
+
+  /* ---- Typography ---- */
+  --amb-font-display: 'Fraunces Variable', Georgia, serif; /* name, headings, album titles */
+  --amb-font-ui: 'Inter Variable', Arial, sans-serif; /* everything else */
+  --amb-text-xs: 0.8125rem; /* 13px – metadata only */
+  --amb-text-sm: 0.9375rem; /* 15px – secondary */
+  --amb-text-md: 1.0625rem; /* 17px – body default (generous, for grandparents) */
+  --amb-text-lg: 1.375rem; /* 22px – section titles (Inter 600) */
+  --amb-text-xl: 1.875rem; /* 30px – page titles (Fraunces 600) */
+  --amb-text-2xl: 2.5rem; /* 40px – empty states, welcome (Fraunces 600) */
+  --amb-leading: 1.5;
+  --amb-leading-tight: 1.2;
+  --amb-weight-regular: 400;
+  --amb-weight-medium: 500;
+  --amb-weight-bold: 600;
+
+  /* ---- Spacing (4px grid) ---- */
+  --amb-space-1: 4px;
+  --amb-space-2: 8px;
+  --amb-space-3: 12px;
+  --amb-space-4: 16px;
+  --amb-space-5: 24px;
+  --amb-space-6: 32px;
+  --amb-space-7: 48px;
+  --amb-space-8: 64px;
+
+  /* ---- Shape & depth ---- */
+  --amb-radius-sm: 8px; /* inputs, nav items */
+  --amb-radius-md: 12px; /* cards, photo tiles */
+  --amb-radius-lg: 20px; /* dialogs, panels */
+  --amb-radius-pill: 999px; /* buttons, FR | EN switch, toasts */
+  --amb-shadow-sm: 0 1px 2px rgba(43, 36, 32, 0.06);
+  --amb-shadow-md: 0 6px 24px rgba(43, 36, 32, 0.08);
+
+  /* ---- Layout ---- */
+  --amb-appbar-height: 56px;
+  --amb-sidebar-width: 232px;
+  --amb-touch-target: 44px;
+
+  /* ---- Motion ---- */
+  --amb-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --amb-duration-fast: 150ms;
+  --amb-duration: 250ms;
+  --amb-duration-slow: 600ms; /* "Saved, forever." drop only */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --amb-duration-fast: 0ms;
+    --amb-duration: 0ms;
+    --amb-duration-slow: 0ms;
+  }
+}
+
+html {
+  background: var(--amb-bg);
+  color: var(--amb-text);
+  font-family: var(--amb-font-ui);
+  font-size: 100%;
+  line-height: var(--amb-leading);
+}
+body {
+  margin: 0;
+  font-size: var(--amb-text-md);
+}
+:focus-visible {
+  outline: 3px solid var(--amb-focus);
+  outline-offset: 2px;
+}

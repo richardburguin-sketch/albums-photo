@@ -1,7 +1,9 @@
 {
   "app": {
-    "name": "Albums photo",
-    "tagline": "Vos souvenirs de famille, page après page"
+    "name": "Ambrea"
+  },
+  "brand": {
+    "tagline": "Every moment, forever."
   },
   "language": {
     "label": "Langue de l'interface",
@@ -11,7 +13,6 @@
     "enFull": "Anglais"
   },
   "home": {
-    "title": "Bienvenue",
     "intro": "Et voici ce qui arrive bientôt :",
     "steps": {
       "library": "Parcourir vos photos depuis un dossier de votre ordinateur",
@@ -21,7 +22,12 @@
     },
     "privacy": "Vos photos restent sur votre ordinateur : rien n'est envoyé sur Internet.",
     "pickFolder": "Choisir mon dossier de photos",
-    "pickFolderHint": "Vos photos restent où elles sont : l'application les lit sans jamais les modifier, les déplacer ni les supprimer."
+    "pickFolderHint": "Vos photos restent où elles sont : l'application les lit sans jamais les modifier, les déplacer ni les supprimer.",
+    "empty": {
+      "title": "Votre premier album vous attend.",
+      "body": "Choisissez quelques photos et une mise en page, on s'occupe du reste.",
+      "cta": "Créer un album"
+    }
   },
   "nav": {
     "label": "Navigation principale",
@@ -94,5 +100,11 @@
   },
   "footer": {
     "version": "Version {{version}} – démonstration"
+  },
+  "toast": {
+    "saved": "Enregistré, pour toujours."
+  },
+  "export": {
+    "colophon": "Made with Ambrea"
   }
 }

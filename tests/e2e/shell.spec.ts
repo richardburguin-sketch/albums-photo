@@ -7,13 +7,17 @@ test.describe('Application shell', () => {
       (window as unknown as { __loadedAt: number }).__loadedAt = Date.now();
     });
     await page.goto('./');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bienvenue');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Votre premier album vous attend.',
+    );
     const loadedAt = await page.evaluate(
       () => (window as unknown as { __loadedAt: number }).__loadedAt,
     );
 
     await page.getByRole('radio', { name: 'Anglais' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Your first album is waiting.',
+    );
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     // No page reload happened
     expect(
@@ -23,14 +27,18 @@ test.describe('Application shell', () => {
     await expect(page.locator('body')).not.toContainText(/\b(app|home|language|footer)\.[a-z]+/);
 
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Your first album is waiting.',
+    );
   });
 
   test('CT-02 (E2E): English browser opens in English', async ({ browser }) => {
     const context = await browser.newContext({ locale: 'en-GB' });
     const page = await context.newPage();
     await page.goto('./');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Your first album is waiting.',
+    );
     await context.close();
   });
 
@@ -51,14 +59,15 @@ test.describe('Application shell', () => {
     page,
   }) => {
     await page.goto('./');
-    for (const lang of ['Bienvenue', 'Welcome']) {
+    for (const lang of ['Votre premier album vous attend.', 'Your first album is waiting.']) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(lang);
       const results = await new AxeBuilder({ page }).analyze();
       const blocking = results.violations.filter((v) =>
         ['serious', 'critical'].includes(v.impact ?? ''),
       );
       expect(blocking.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
-      if (lang === 'Bienvenue') await page.getByRole('radio', { name: 'Anglais' }).click();
+      if (lang === 'Votre premier album vous attend.')
+        await page.getByRole('radio', { name: 'Anglais' }).click();
     }
   });
 
@@ -66,6 +75,8 @@ test.describe('Application shell', () => {
     await page.goto('./');
     await page.getByRole('radio', { name: 'Anglais' }).focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Your first album is waiting.',
+    );
   });
 });
