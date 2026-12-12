@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Gallery } from './Gallery';
 import { IndexingPanel } from './IndexingPanel';
+import { AmbreaSymbol } from '../ui/brand/Logo';
 import { PhotoViewer } from './PhotoViewer';
 import { pickFolder } from './folderPicker';
 import { filterPhotos, useLibrary, type LibraryFilter } from './store';
@@ -50,7 +51,12 @@ export function LibraryView() {
             {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
           </p>
         </div>
-        <button type="button" className="button" onClick={() => void pickFolder()}>
+        <button
+          type="button"
+          // A single primary (amber) button per screen: it becomes secondary once photos are in
+          className={photos.length === 0 ? 'button' : 'button button--secondary'}
+          onClick={() => void pickFolder()}
+        >
           {t('library.pickFolder')}
         </button>
       </div>
@@ -59,6 +65,7 @@ export function LibraryView() {
 
       {photos.length === 0 ? (
         <div className="library__empty">
+          <AmbreaSymbol size={96} />
           <h2>{t('library.empty.title')}</h2>
           <p>{t('library.empty.text')}</p>
         </div>

@@ -1,7 +1,7 @@
 {
   "name": "albums-photo",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Application web d'albums photo familiaux (POC)",
   "type": "module",
   "scripts": {
@@ -19,6 +19,8 @@
     "perf": "playwright test --project=perf"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/inter": "^5.3.2",
     "@tanstack/react-virtual": "^3.14.34",
     "exifr": "^7.1.3",
     "i18next": "^27.2.12",

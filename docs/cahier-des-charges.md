@@ -1,8 +1,8 @@
-# Cahier des charges – Application « Albums photo famille »
+# Cahier des charges – Ambrea (application « Albums photo famille »)
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.3** | 12/12/2026 | Brouillon validé en séance – base du projet Claude Code |
+| **v0.4** | 12/12/2026 | Identité Ambrea et design system ajoutés – POC en cours (J0 et J1 livrés) |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Albums photo ». Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -13,13 +13,14 @@
 |---|---|---|---|
 | v0.1 | 12/12/2026 | Version initiale : un seul foyer, sources D: et Google Drive, 100 % navigateur, modèles 1/2/4 photos, légendes propres à l'album, export imprimeur | Non archivée (remplacée par la v0.2, qui en reprend tout le contenu) |
 | v0.2 | 12/12/2026 | Plusieurs utilisateurs avec leur compte Google ; partage nominatif ; menus « Mes albums » et « Partagés avec moi » ; bascule FR/EN ; contraintes Google Photos et Drive ; service en ligne Supabase ; 15 idées du marché | `Archives/cahier-des-charges-v0.2.md` |
-| **v0.3** | 12/12/2026 | Décision D-01 : partage **album par album uniquement**. Décision D-02 : reconnaissance des visages **en local seulement, sur activation explicite** (nouveau § 5.7). Idées du marché déplacées dans un document dédié. Ajout d'un journal des décisions (§ 12) | – (version en vigueur) |
+| v0.3 | 12/12/2026 | Décision D-01 : partage **album par album uniquement**. Décision D-02 : reconnaissance des visages **en local seulement, sur activation explicite** (nouveau § 5.7). Idées du marché déplacées dans un document dédié. Ajout d'un journal des décisions (§ 12) | `archives/cahier-des-charges-v0.3.md` |
+| **v0.4** | 12/12/2026 | Nom de l'application : **Ambrea** (D-06). Nouveau § 13 « Identité de marque et design system » : devise, positionnement, logos, palette « Light & Airy » (D-07), intégration « Warm » (D-08), impression via des partenaires et mention « Made with Ambrea » (D-09). Exigence non fonctionnelle « Respect du design system ». Nouveau § 14 « Avancement du POC » | – (version en vigueur) |
 
 ---
 
 ## 1. Objectif
 
-Une application web, simple et intuitive, ouverte à **toute la famille**. Chaque membre peut :
+**Ambrea** (« Every moment, forever. ») est une application web, simple et intuitive, ouverte à **toute la famille**. Chaque membre peut :
 
 1. se connecter avec **son propre compte Google** ;
 2. parcourir **ses propres photos** : son Google Drive, son Google Photos, un dossier de son PC ou un disque externe ;
@@ -222,6 +223,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 - **Sécurité** : cloisonnement garanti par des règles en base (testées automatiquement) ; aucune écriture sur les sources d'origine ; photos d'origine jamais envoyées au serveur, seules les copies de partage le sont ; HTTPS partout.
 - **RGPD** : hébergement UE ; export et suppression des données par l'utilisateur ; information claire sur ce qui est stocké ; reconnaissance des visages uniquement en local et sur activation explicite (§ 5.7).
 - **Accessibilité** : contraste, navigation au clavier, tailles de texte lisibles (grands-parents).
+- **Respect du design system** : l'interface utilise exclusivement les tokens Ambrea (§ 13) ; aucune couleur écrite en dur ; contraste AA ; vérifié par des tests automatiques (UT-DS-01 à 03).
 
 ## 11. Points ouverts
 
@@ -229,6 +231,8 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 2. **Comptes techniques à créer** : projet Google Cloud (écran d'autorisation, liste des utilisateurs de test), compte Supabase, hébergement du site, éventuellement un nom de domaine.
 3. **Coût** : les offres gratuites de Supabase et de l'hébergeur devraient suffire pour une famille. À confirmer selon le volume des copies de partage.
 4. Le disque D: sera-t-il branché sur le PC de la femme de Richard ?
+5. **Nom de domaine** pour Ambrea (pistes : ambrea.app, ambrea.photos, monambrea.fr) et dépôt de marque, seulement si l'application s'ouvre au-delà de la famille.
+6. **Renommage du dépôt** `albums-photo` en `ambrea` : non décidé (l'adresse de l'application changerait).
 
 ## 12. Journal des décisions
 
@@ -239,6 +243,66 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-03 | 12/12/2026 | Photos d'origine en lecture seule ; recadrages enregistrés comme réglages | C2 |
 | D-04 | 12/12/2026 | Légende propre à l'album, intégrée au modèle de page | § 5.5 |
 | D-05 | 12/12/2026 | 100 % navigateur pour l'utilisateur, avec un service en ligne Supabase (UE) pour les comptes et les partages | C1, § 7 |
+| D-06 | 12/12/2026 | Nom de l'application : **Ambrea**, écriture anglaise uniquement ; devise **« Every moment, forever. »**, en anglais et jamais traduite | § 1, § 13 ; clé i18n `brand.tagline` identique en FR et EN |
+| D-07 | 12/12/2026 | Palette **« Light & Airy »** : blanc et gris clair dominants, ambre en touches (logo, bouton principal, sélection), jamais pour du texte | § 13.3 ; tokens `--amb-*` ; test UT-DS-01 |
+| D-08 | 12/12/2026 | Intégration de la marque **« Warm »** : marque visible à l'accueil, dans les écrans vides, les titres d'albums et la confirmation de sauvegarde ; éditeur d'album neutre | § 13.4 |
+| D-09 | 12/12/2026 | Communication : albums « prêts à imprimer via nos partenaires imprimeurs », sans citer d'imprimeur ni de format. Mention « Made with Ambrea » sur la dernière page de l'album imprimé, **activée par défaut et désactivable** | § 13.5 ; § 6 reste la référence technique interne |
+
+## 13. Identité de marque et design system (décisions D-06 à D-09)
+
+### 13.1 Plateforme de marque
+| Élément | Valeur |
+|---|---|
+| Nom | **Ambrea** (sans accent, aucune variante française) |
+| Devise | **Every moment, forever.** (anglais uniquement, jamais traduite) |
+| Positionnement | *Ambrea turns your thousands of scattered photos into timeless memories, shared with the ones you love.* (FR, usage interne : « Ambrea transforme vos milliers de photos éparpillées en souvenirs intemporels, partagés avec ceux qui vous sont chers. ») |
+| Message d'accueil | « Your first album is waiting. » / « Votre premier album vous attend. » |
+| Valeurs | Préserver · Transmettre · Simplicité · Intimité · Ensemble |
+| Référence | `claude/marque/plateforme-de-marque-ambrea.md` |
+
+### 13.2 Logos
+- **A – Symbole** : goutte d'ambre contenant une silhouette parent-enfant (accueil, écrans vides).
+- **B – Monogramme** : « a » dans la goutte, sur une tuile ambre (icône d'application, favicon).
+- **C – Logotype** : « ambrea » en minuscules Fraunces, terminé par une goutte d'ambre (barre d'application).
+
+### 13.3 Palette « Light & Airy » (D-07)
+| Token | Valeur | Usage |
+|---|---|---|
+| `--amb-white` | `#FDFDFC` | Fond de page |
+| `--amb-mist` | `#F4F3F1` | Barre latérale, cartes, panneaux |
+| `--amb-line` | `#E7E4E0` | Bordures |
+| `--amb-ink` | `#2B2420` | Texte principal |
+| `--amb-stone` | `#6B6560` | Texte secondaire |
+| `--amb-resin` | `#7A4A1E` | Texte d'accent, anneau de focus |
+| `--amb-amber` | `#E8A33D` | Logo, bouton principal, sélection – jamais pour du texte |
+
+Typographie : **Fraunces** (nom, titres, titres d'albums) et **Inter** (interface), hébergées dans l'application.
+
+### 13.4 Intégration « Warm » (D-08)
+- Accueil et écrans vides : symbole A, « Your first album is waiting. », un bouton principal.
+- Titres d'albums en Fraunces ; notification « Saved, forever. » / « Enregistré, pour toujours. » avec une goutte animée.
+- Éditeur d'album neutre : aucun ornement de marque autour des pages.
+
+### 13.5 Impression et communication (D-09)
+- Dans l'application et la communication : « Prêts à imprimer via nos partenaires imprimeurs ». Les imprimeurs et formats du § 6 restent une référence technique interne.
+- Mention « Made with Ambrea » au bas de la dernière page, activée par défaut, désactivable dans les réglages de l'album.
+
+### 13.6 Design system
+Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `tokens.css`, `tokens.ts`, `Logo.tsx`, `favicon.svg`, guide `design-system.md` et tests `design-tokens.test.ts` (UT-DS-01 à 03). Une page de référence « Ambrea Design System » est consultable en ligne.
+
+## 14. Avancement du POC (au 12/12/2026)
+
+| Jalon | Contenu | État |
+|---|---|---|
+| J0 | Socle : Vite + React + TypeScript, FR/EN, tests, CI, déploiement GitHub Pages | Livré (fusionné) |
+| J1 | Bibliothèque : dossier local en lecture seule, indexation, galerie, favoris, vue grand format | Livré (fusionné) – recette manuelle à faire |
+| J1.5 | Intégration du design system Ambrea (prompt `PROMPT-DESIGN-SYSTEM.md`) | À lancer |
+| J2 | Albums multiples | À venir |
+| J3 | Éditeur de pages | À venir |
+| J4 | Export PDF / JPG | À venir |
+| J5 | Recette et rapport | À venir |
+
+Application en ligne : https://richardburguin-sketch.github.io/albums-photo/
 
 ## Sources
 

@@ -5,10 +5,11 @@ import { loadFolder } from './helpers';
 test.describe('J1 campaign fixes', () => {
   test('A-04 the tab title follows the interface language', async ({ page }) => {
     await page.goto('./');
-    await expect(page).toHaveTitle('Albums photo');
+    // Since J1.5 the app is named Ambrea in both languages: the title is set from app.name
+    await expect(page).toHaveTitle('Ambrea');
     await page.getByRole('radio', { name: 'Anglais' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page).toHaveTitle(await page.locator('.appbar__name').innerText());
+    await expect(page).toHaveTitle('Ambrea');
   });
 
   test('A-03 the gallery never runs over the footer, even while indexing', async ({ page }) => {

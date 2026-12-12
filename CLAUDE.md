@@ -1,6 +1,6 @@
-# CLAUDE.md – Albums photo famille
+# CLAUDE.md – Ambrea (albums photo famille)
 
-Application web de création d'albums photo familiaux. Besoin complet : `docs/cahier-des-charges.md`. Phase actuelle : **POC 100 % local**, sans serveur (voir le prompt de lancement et `docs/plan-de-tests.md`).
+Application web de création d'albums photo familiaux, sous la marque **Ambrea** (« Every moment, forever. »). Besoin complet : `docs/cahier-des-charges.md`. Design system : `docs/design-system.md`. Phase actuelle : **POC 100 % local**, sans serveur (voir le prompt de lancement et `docs/plan-de-tests.md`).
 
 ## Utilisateurs
 
@@ -8,12 +8,13 @@ Une utilisatrice principale pas technicienne (puis la famille élargie, dont des
 
 ## Stack
 
-- Vite + React 18 + TypeScript (`strict: true`)
+- Vite + React + TypeScript (`strict: true`)
 - État : un store léger (Zustand), persistance IndexedDB (`idb`)
 - i18n : `react-i18next` (fichiers `src/i18n/fr.json` et `src/i18n/en.json`), dates et nombres avec `Intl`
 - Photos : File System Access API + repli `<input webkitdirectory>`, `exifr`, Web Worker pour l'indexation
 - Mise en page : moteur en millimètres, rendu HTML/CSS ; glisser-déposer avec `@dnd-kit`
 - Export : `pdf-lib`
+- Style : feuilles CSS de l'application, avec uniquement les variables du design system (`src/ui/brand/tokens.css`) ; polices `@fontsource-variable/fraunces` et `@fontsource-variable/inter`, hébergées dans l'app
 - Tests : Vitest + Testing Library, Playwright (Chromium), `@axe-core/playwright`
 
 ## Commandes
@@ -31,6 +32,16 @@ Une utilisatrice principale pas technicienne (puis la famille élargie, dont des
 4. **Aucun texte écrit en dur dans l'interface** : tout passe par `t('…')`, avec la même clé en FR et en EN (vérifié par un test).
 5. **Une photo est référencée, jamais copiée** dans un album. Elle peut figurer dans plusieurs albums. La légende appartient à l'album, pas à la photo.
 6. **Le POC n'inclut pas** : serveur, Supabase, Google, partage, visages, doublons, HEIC. Ne pas les coder sans validation.
+7. **Respect du design system** : aucune couleur écrite en dur hors de `src/ui/brand/tokens.*` (test UT-DS-01) ; l'ambre n'est jamais une couleur de texte ; la devise « Every moment, forever. » n'est jamais traduite.
+
+## Marque et design system (résumé de `docs/design-system.md`)
+
+- **Look « Light & Airy »** : blanc `#FDFDFC` et gris clair `#F4F3F1` sur environ 90 % de l'écran ; l'ambre `#E8A33D` uniquement pour le logo, le bouton principal et la sélection ; texte Ink `#2B2420`, secondaire Stone `#6B6560`, accent et focus Resin `#7A4A1E`. Toujours via les variables `--amb-*`.
+- **Intégration « Warm »** : la marque apparaît à l'accueil et dans les écrans vides (`AmbreaSymbol` + « Your first album is waiting. »), dans les titres d'albums (Fraunces) et la notification « Saved, forever. ». L'éditeur d'album reste neutre.
+- **Typographie** : Fraunces pour le nom et les titres, Inter pour tout le reste ; texte courant 17 px minimum.
+- **Logos** : `AmbreaWordmark` dans la barre d'application, `AmbreaSymbol` pour l'accueil et les écrans vides, monogramme pour le favicon (`public/favicon.svg`).
+- **Ton** : chaleureux, simple, jamais technique ; vouvoiement en français.
+- **Album imprimé** : mention « Made with Ambrea » sur la dernière page, activée par défaut et désactivable.
 
 ## Architecture (cible)
 
@@ -45,6 +56,7 @@ src/
   editor/         modèles de page (JSON), moteur mm, recadrage, undo/redo
   export/         profils imprimeur, PDF, JPG, import/export JSON
   ui/             composants partagés et accessibles
+    brand/        tokens.css, tokens.ts, Logo.tsx (design system Ambrea)
 tests/
   unit/  components/  e2e/  fixtures/
 ```
@@ -62,4 +74,4 @@ tests/
 
 ## Quand demander
 
-Demander avant de : modifier une règle non négociable, élargir le périmètre du POC, changer de bibliothèque structurante, ou supprimer un test existant.
+Demander avant de : modifier une règle non négociable, élargir le périmètre du POC, changer de bibliothèque structurante, modifier un token du design system, ou supprimer un test existant.

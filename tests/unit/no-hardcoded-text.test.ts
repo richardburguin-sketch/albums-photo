@@ -47,7 +47,12 @@ function findLiterals(file: string): string[] {
 
 describe('UT-24 no hard-coded UI text', () => {
   it('finds no literal text in src/**/*.tsx', () => {
-    const offenders = tsxFiles(path.resolve('src')).flatMap(findLiterals);
+    // The logo lettering ("ambrea", the "a" of the monogram) is a drawing, hidden from screen
+    // readers, never a translatable text: src/ui/brand is left out (design system, J1.5)
+    const brand = path.resolve('src/ui/brand') + path.sep;
+    const offenders = tsxFiles(path.resolve('src'))
+      .filter((file) => !file.startsWith(brand))
+      .flatMap(findLiterals);
     expect(offenders).toEqual([]);
   });
 

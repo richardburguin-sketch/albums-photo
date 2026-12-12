@@ -35,6 +35,14 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | UT-23 | i18n | Formats de date | « 14 juillet 2024 » en FR, « July 14, 2024 » en EN |
 | UT-24 | i18n | Aucun texte en dur | Test qui analyse les fichiers `src/**/*.tsx` (texte JSX et attributs visibles) : aucun texte littéral |
 
+### Design system (J1.5)
+
+| ID | Cas | Résultat attendu |
+|---|---|---|
+| UT-DS-01 | Aucune couleur écrite en dur dans `src/` hors de `src/ui/brand/tokens.*` | Aucune valeur hexadécimale trouvée |
+| UT-DS-02 | `tokens.ts` et `tokens.css` restent synchronisés | Chaque couleur de `tokens.ts` existe dans `tokens.css` |
+| UT-DS-03 | La devise « Every moment, forever. » n'est jamais traduite | `brand.tagline` identique en FR et en EN |
+
 ## 2. Tests de composants (CT)
 
 | ID | Composant | Cas testé | Résultat attendu |
@@ -73,6 +81,7 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 |---|---|---|
 | A11Y-01 | Analyse axe sur la galerie, la liste des albums, l'éditeur et l'export | Aucune violation « serious » ou « critical » |
 | A11Y-02 | Parcours au clavier seul : ouvrir un album, ajouter une photo, légender | Réalisable sans souris, focus toujours visible |
+| A11Y-03 | Contraste avec les couleurs Ambrea (règle axe `color-contrast`) sur l'accueil, la bibliothèque et la vue grand format | Aucune violation (niveau AA) |
 
 ## 5. Performance (PERF)
 
@@ -91,6 +100,7 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | RM-02 | Femme de Richard | Sans aide : créer un album de 10 pages, avec légendes et recadrages | Réussi en < 15 min ; noter les hésitations |
 | RM-03 | Femme de Richard | Questionnaire à chaud : 5 questions de facilité d'usage (note de 1 à 5) | Moyenne ≥ 4 |
 | RM-04 | Richard | Déposer le PDF exporté dans l'outil de commande Saal Digital (sans valider la commande) | Fichier accepté, aperçu correct |
+| RM-DS-01 | Richard | Ouvrir l'application en FR puis en EN ; parcourir l'accueil, la bibliothèque (vide, puis avec photos) et la vue grand format | Fond blanc et gris clair ; ambre seulement sur le logo, le bouton principal et la sélection ; nom « Ambrea » dans l'onglet et la barre ; devise identique dans les deux langues ; favicon ambre visible |
 | RM-05 | Richard | Contrôle visuel d'une page imprimée en grand format, ou zoom à 100 % | Netteté et cadrage conformes à l'écran |
 
 ## 7. Intégration continue
