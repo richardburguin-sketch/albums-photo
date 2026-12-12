@@ -33,6 +33,8 @@ interface LibraryState {
   load(): Promise<void>;
   indexFolder(source: PhotoSource): Promise<void>;
   toggleFavorite(id: string): Promise<void>;
+  /** Adds favourites from a backup (fingerprints) */
+  importFavorites(fingerprints: string[]): Promise<void>;
   setFilter(filter: LibraryFilter): void;
   openViewer(id: string): void;
   closeViewer(): void;
@@ -51,7 +53,7 @@ export function setIndexerFactory(factory: () => Indexer): void {
 /** Photos shown with the current filter, in gallery order. */
 export function filterPhotos(photos: PhotoRecord[], filter: LibraryFilter): PhotoRecord[] {
   if (filter === 'favorites') return photos.filter((p) => p.favorite);
-  if (filter === 'unused') return photos.filter((p) => usageCount(p.id) === 0);
+  if (filter === 'unused') return photos.filter((p) => usageCount(p) === 0);
   return photos;
 }
 
@@ -76,9 +78,31 @@ export function migrateDates(photos: PhotoRecord[]): PhotoRecord[] {
   return changed;
 }
 
+/**
+ * Favourites follow the photo content (fingerprint), not its path: they survive a re-indexing,
+ * the same folder picked again or an emptied photo index (EV-08, UT-J2-04).
+ */
+const favoriteSet = new Set<string>();
+
+function withFavorite(photo: PhotoRecord): PhotoRecord {
+  const favorite = !!photo.fingerprint && favoriteSet.has(photo.fingerprint);
+  return photo.favorite === favorite ? photo : { ...photo, favorite };
+}
+
+/** Indexes the library by content fingerprint (album photos, favourites). */
+export function photosByFingerprint(photos: PhotoRecord[]): Map<string, PhotoRecord> {
+  const map = new Map<string, PhotoRecord>();
+  for (const photo of photos) {
+    if (photo.status === 'ok' && photo.fingerprint && !map.has(photo.fingerprint)) {
+      map.set(photo.fingerprint, photo);
+    }
+  }
+  return map;
+}
+
 function mergePhotos(current: PhotoRecord[], incoming: PhotoRecord[]): PhotoRecord[] {
   const byId = new Map(current.map((p) => [p.id, p]));
-  for (const record of incoming) byId.set(record.id, record);
+  for (const record of incoming) byId.set(record.id, withFavorite(record));
   return [...byId.values()].sort(comparePhotos);
 }
 
@@ -94,12 +118,16 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
 
   async load() {
     const db = await getDb();
-    const [photos, sources, interrupted] = await Promise.all([
+    const [stored, sources, interrupted, favorites] = await Promise.all([
       db.getAll('photos'),
       restoreSources(),
       interruptedIndexings(),
+      db.getAll('favorites'),
     ]);
-    const migrated = migrateDates(photos);
+    favoriteSet.clear();
+    for (const favorite of favorites) favoriteSet.add(favorite.fingerprint);
+    const migrated = migrateDates(stored);
+    const photos = stored.map(withFavorite);
     if (migrated.length > 0) {
       const tx = db.transaction('photos', 'readwrite');
       await Promise.all([...migrated.map((p) => tx.store.put(p)), tx.done]);
@@ -164,14 +192,30 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
 
   async toggleFavorite(id) {
     const photo = get().photos.find((p) => p.id === id);
-    if (!photo) return;
-    const updated = { ...photo, favorite: !photo.favorite };
-    set((s) => ({ photos: s.photos.map((p) => (p.id === id ? updated : p)) }));
+    if (!photo?.fingerprint) return;
+    const fingerprint = photo.fingerprint;
+    const favorite = !photo.favorite;
+    if (favorite) favoriteSet.add(fingerprint);
+    else favoriteSet.delete(fingerprint);
+    // Every copy of the same photo (two folders) follows
+    set((s) => ({
+      photos: s.photos.map((p) => (p.fingerprint === fingerprint ? { ...p, favorite } : p)),
+    }));
     const db = await getDb();
-    const tx = db.transaction('photos', 'readwrite');
-    const stored = await tx.store.get(id);
-    if (stored) await tx.store.put({ ...stored, favorite: updated.favorite });
+    if (favorite) await db.put('favorites', { fingerprint, createdAt: Date.now() });
+    else await db.delete('favorites', fingerprint);
+  },
+
+  async importFavorites(fingerprints) {
+    const db = await getDb();
+    const tx = db.transaction('favorites', 'readwrite');
+    const now = Date.now();
+    for (const fingerprint of fingerprints) {
+      favoriteSet.add(fingerprint);
+      void tx.store.put({ fingerprint, createdAt: now });
+    }
     await tx.done;
+    set((s) => ({ photos: s.photos.map(withFavorite) }));
   },
 
   setFilter(filter) {
@@ -193,6 +237,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
 
 /** Tests only */
 export function resetLibraryForTests(): void {
+  favoriteSet.clear();
   useLibrary.setState({
     ready: false,
     photos: [],

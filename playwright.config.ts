@@ -17,6 +17,7 @@ export default defineConfig({
     {
       name: 'chromium',
       testDir: './tests/e2e',
+      testIgnore: /responsive\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         // Optional: reuse a locally installed Chrome (set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH)
@@ -25,6 +26,27 @@ export default defineConfig({
           : {},
       },
     },
+    // EV-10: tablet (landscape and portrait) and phone formats, Chromium emulation
+    ...(
+      [
+        ['tablet', { width: 1024, height: 768 }],
+        ['tablet-portrait', { width: 768, height: 1024 }],
+        // 412 × 915 (Pixel 7): Chrome refuses the file chooser below 400 px, which the tests use
+        ['phone', { width: 412, height: 915 }],
+      ] as const
+    ).map(([name, viewport]) => ({
+      name,
+      testDir: './tests/e2e',
+      testMatch: /responsive\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport,
+        hasTouch: true,
+        launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+          ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
+          : {},
+      },
+    })),
     {
       // PERF-01 to PERF-04: run with `npm run perf`, outside `npm run verify`
       name: 'perf',

@@ -1,29 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AlbumView } from '../albums/AlbumView';
+import { AlbumsView } from '../albums/AlbumsView';
+import { useAlbums } from '../albums/store';
 import { FolderInput } from '../library/FolderInput';
 import { LibraryView } from '../library/LibraryView';
 import { pickFolder } from '../library/folderPicker';
 import { useLibrary } from '../library/store';
 import { AmbreaSymbol, AmbreaWordmark } from '../ui/brand/Logo';
+import { Toast } from '../ui/Toast';
 import { LanguageSwitch } from './LanguageSwitch';
+import { useNav, type View } from './nav';
+import { Sidebar } from './Sidebar';
 
 const STEPS = ['library', 'albums', 'editor', 'export'] as const;
-const APP_VERSION = '0.3.0';
-
-type View = 'home' | 'library';
+const APP_VERSION = '0.4.0';
 
 export function App() {
   const { t } = useTranslation();
   const ready = useLibrary((s) => s.ready);
   const hasLibrary = useLibrary((s) => s.photos.length > 0 || s.sources.length > 0);
   const load = useLibrary((s) => s.load);
-  const [chosenView, setChosenView] = useState<View | null>(null);
+  const loadAlbums = useAlbums((s) => s.load);
+  const chosenView = useNav((s) => s.view);
+  const go = useNav((s) => s.go);
   // Opens on the library as soon as there is one; the welcome screen otherwise
-  const view: View = chosenView ?? (ready && hasLibrary ? 'library' : 'home');
+  const view: View = chosenView ?? (ready && hasLibrary ? { name: 'library' } : { name: 'home' });
+  // An album that no longer exists (deleted in another tab) falls back to the list
+  const albumExists = useAlbums(
+    (s) => view.name !== 'album' || !s.ready || s.albums.some((a) => a.id === view.id),
+  );
 
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadAlbums();
+  }, [load, loadAlbums]);
+
+  useEffect(() => {
+    if (!albumExists) go({ name: 'albums' });
+  }, [albumExists, go]);
 
   // The tab title follows the interface language (A-04)
   const appName = t('app.name');
@@ -32,59 +47,57 @@ export function App() {
   }, [appName]);
 
   const choose = async () => {
-    if (await pickFolder()) setChosenView('library');
+    if (await pickFolder()) go({ name: 'library' });
   };
 
   return (
-    <div className={view === 'library' ? 'shell shell--app' : 'shell'}>
+    <div className={view.name === 'library' ? 'shell shell--app' : 'shell'}>
       <header className="appbar">
         <div className="appbar__brand">
           <AmbreaWordmark size={24} title={t('app.name')} />
         </div>
-        <nav className="appbar__nav" aria-label={t('nav.label')}>
-          {(['home', 'library'] as const).map((target) => (
-            <button
-              key={target}
-              type="button"
-              className="appbar__link"
-              aria-current={view === target ? 'page' : undefined}
-              onClick={() => setChosenView(target)}
-            >
-              {t(`nav.${target}`)}
-            </button>
-          ))}
-        </nav>
         <LanguageSwitch />
       </header>
 
-      {view === 'library' ? (
-        <LibraryView />
-      ) : (
-        <main className="home">
-          <div className="home__hero">
-            <AmbreaSymbol size={96} />
-            <p className="home__tagline">{t('brand.tagline')}</p>
-            <h1>{t('home.empty.title')}</h1>
-            <p className="home__lead">{t('home.empty.body')}</p>
-          </div>
-          <div className="home__start">
-            <button type="button" className="button button--large" onClick={() => void choose()}>
-              {t('home.pickFolder')}
-            </button>
-            <p className="home__hint">{t('home.pickFolderHint')}</p>
-          </div>
-          <p>{t('home.intro')}</p>
-          <ol className="home__steps">
-            {STEPS.map((step) => (
-              <li key={step}>{t(`home.steps.${step}`)}</li>
-            ))}
-          </ol>
-          <p className="home__privacy">{t('home.privacy')}</p>
-        </main>
-      )}
+      <div className="layout">
+        <Sidebar view={view} />
+        <div className="layout__main">
+          {view.name === 'library' && <LibraryView />}
+          {view.name === 'albums' && <AlbumsView />}
+          {view.name === 'album' && <AlbumView id={view.id} />}
+          {view.name === 'home' && (
+            <main className="home">
+              <div className="home__hero">
+                <AmbreaSymbol size={96} />
+                <p className="home__tagline">{t('brand.tagline')}</p>
+                <h1>{t('home.empty.title')}</h1>
+                <p className="home__lead">{t('home.empty.body')}</p>
+              </div>
+              <div className="home__start">
+                <button
+                  type="button"
+                  className="button button--large"
+                  onClick={() => void choose()}
+                >
+                  {t('home.pickFolder')}
+                </button>
+                <p className="home__hint">{t('home.pickFolderHint')}</p>
+              </div>
+              <p>{t('home.intro')}</p>
+              <ol className="home__steps">
+                {STEPS.map((step) => (
+                  <li key={step}>{t(`home.steps.${step}`)}</li>
+                ))}
+              </ol>
+              <p className="home__privacy">{t('home.privacy')}</p>
+            </main>
+          )}
+          <footer className="footer">{t('footer.version', { version: APP_VERSION })}</footer>
+        </div>
+      </div>
 
       <FolderInput />
-      <footer className="footer">{t('footer.version', { version: APP_VERSION })}</footer>
+      <Toast />
     </div>
   );
 }

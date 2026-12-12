@@ -1,0 +1,164 @@
+import { create } from 'zustand';
+import type { PhotoRecord } from '../library/types';
+import { setUsageProvider } from '../library/usage';
+import { getDb } from '../storage/db';
+import { ALBUM_SCHEMA_VERSION, ALBUM_TITLE_MAX, type Album } from './types';
+
+export interface AddResult {
+  added: number;
+  duplicates: number;
+}
+
+interface AlbumsState {
+  ready: boolean;
+  albums: Album[];
+  /** fingerprint → number of albums using it (badge "dans N albums", filter "Jamais utilisées") */
+  usage: Map<string, number>;
+  load(): Promise<void>;
+  create(title: string): Promise<Album | null>;
+  rename(id: string, title: string): Promise<void>;
+  remove(id: string): Promise<void>;
+  addPhotos(id: string, photos: PhotoRecord[]): Promise<AddResult>;
+  removePhoto(id: string, fingerprint: string): Promise<void>;
+  /** Replaces or adds albums (backup import); returns how many were written */
+  importAlbums(albums: Album[]): Promise<number>;
+}
+
+/** Trims, collapses spaces and caps the length. Returns '' for a blank title. */
+export function cleanTitle(title: string): string {
+  return title.replace(/\s+/g, ' ').trim().slice(0, ALBUM_TITLE_MAX);
+}
+
+/** Newest first: the album being worked on is at the top. */
+function sortAlbums(albums: Album[]): Album[] {
+  return [...albums].sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
+}
+
+export function computeUsage(albums: Album[]): Map<string, number> {
+  const usage = new Map<string, number>();
+  for (const album of albums) {
+    for (const fingerprint of new Set(album.items.map((i) => i.fingerprint))) {
+      usage.set(fingerprint, (usage.get(fingerprint) ?? 0) + 1);
+    }
+  }
+  return usage;
+}
+
+async function save(album: Album): Promise<void> {
+  await (await getDb()).put('albums', album);
+}
+
+export const useAlbums = create<AlbumsState>()((set, get) => {
+  const commit = (albums: Album[]) => {
+    const usage = computeUsage(albums);
+    setUsageProvider((fingerprint) => usage.get(fingerprint) ?? 0);
+    set({ albums: sortAlbums(albums), usage });
+  };
+  const update = async (id: string, change: (album: Album) => Album | null) => {
+    const album = get().albums.find((a) => a.id === id);
+    if (!album) return null;
+    const next = change(album);
+    if (!next) return album;
+    const updated = { ...next, updatedAt: Date.now() };
+    commit(get().albums.map((a) => (a.id === id ? updated : a)));
+    await save(updated);
+    return updated;
+  };
+
+  return {
+    ready: false,
+    albums: [],
+    usage: new Map(),
+
+    async load() {
+      const albums = await (await getDb()).getAll('albums');
+      commit(albums);
+      set({ ready: true });
+    },
+
+    async create(title) {
+      const clean = cleanTitle(title);
+      if (!clean) return null;
+      const now = Date.now();
+      const album: Album = {
+        id: `album:${crypto.randomUUID()}`,
+        schemaVersion: ALBUM_SCHEMA_VERSION,
+        title: clean,
+        format: 'square-30',
+        createdAt: now,
+        updatedAt: now,
+        items: [],
+      };
+      commit([...get().albums, album]);
+      await save(album);
+      return album;
+    },
+
+    async rename(id, title) {
+      const clean = cleanTitle(title);
+      if (!clean) return;
+      await update(id, (album) => (album.title === clean ? null : { ...album, title: clean }));
+    },
+
+    async remove(id) {
+      commit(get().albums.filter((a) => a.id !== id));
+      await (await getDb()).delete('albums', id);
+    },
+
+    async addPhotos(id, photos) {
+      let result: AddResult = { added: 0, duplicates: 0 };
+      await update(id, (album) => {
+        const present = new Set(album.items.map((i) => i.fingerprint));
+        const now = Date.now();
+        const items = [...album.items];
+        for (const photo of photos) {
+          // Only displayable photos with a fingerprint can be referenced
+          if (photo.status !== 'ok' || !photo.fingerprint) continue;
+          if (present.has(photo.fingerprint)) {
+            result = { ...result, duplicates: result.duplicates + 1 };
+            continue;
+          }
+          present.add(photo.fingerprint);
+          items.push({ fingerprint: photo.fingerprint, photoId: photo.id, addedAt: now });
+          result = { ...result, added: result.added + 1 };
+        }
+        return result.added > 0 ? { ...album, items } : null;
+      });
+      return result;
+    },
+
+    async removePhoto(id, fingerprint) {
+      await update(id, (album) => ({
+        ...album,
+        items: album.items.filter((i) => i.fingerprint !== fingerprint),
+      }));
+    },
+
+    async importAlbums(albums) {
+      const byId = new Map(get().albums.map((a) => [a.id, a]));
+      for (const album of albums) byId.set(album.id, album);
+      commit([...byId.values()]);
+      const db = await getDb();
+      const tx = db.transaction('albums', 'readwrite');
+      await Promise.all([...albums.map((a) => tx.store.put(a)), tx.done]);
+      return albums.length;
+    },
+  };
+});
+
+/**
+ * Resolves the photos of an album against the library, by fingerprint. A photo whose file is
+ * not in the library any more comes back as `null` (shown as "Photo introuvable").
+ */
+export function resolveAlbumPhotos(
+  album: Album,
+  byFingerprint: Map<string, PhotoRecord>,
+): (PhotoRecord | null)[] {
+  return album.items.map((item) => byFingerprint.get(item.fingerprint) ?? null);
+}
+
+/** Tests only */
+export function resetAlbumsForTests(): void {
+  setUsageProvider(() => 0);
+  useAlbums.setState({ ready: false, albums: [], usage: new Map() });
+}

@@ -1,0 +1,98 @@
+import { useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Dialog } from '../ui/Dialog';
+import { cleanTitle } from './store';
+import { ALBUM_TITLE_MAX } from './types';
+
+interface NameDialogProps {
+  mode: 'create' | 'rename';
+  initial?: string;
+  onSubmit(title: string): void;
+  onClose(): void;
+}
+
+/** "Nouvel album" / "Renommer l'album": one field, Entrée validates, Échap cancels (CT-J2-01). */
+export function AlbumNameDialog({ mode, initial = '', onSubmit, onClose }: NameDialogProps) {
+  const { t } = useTranslation();
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [title, setTitle] = useState(initial);
+  const valid = cleanTitle(title) !== '';
+
+  const submit = (event?: React.FormEvent) => {
+    event?.preventDefault();
+    if (valid) onSubmit(cleanTitle(title));
+  };
+
+  return (
+    <Dialog
+      title={t(mode === 'create' ? 'albums.dialog.createTitle' : 'albums.dialog.renameTitle')}
+      onClose={onClose}
+      initialFocus={inputRef}
+      testId="album-name-dialog"
+      actions={
+        <>
+          <button type="button" className="button button--secondary" onClick={onClose}>
+            {t('albums.dialog.cancel')}
+          </button>
+          <button type="submit" form={`${inputId}-form`} className="button" disabled={!valid}>
+            {t(mode === 'create' ? 'albums.dialog.create' : 'albums.dialog.rename')}
+          </button>
+        </>
+      }
+    >
+      <form id={`${inputId}-form`} onSubmit={submit} className="field">
+        <label htmlFor={inputId} className="field__label">
+          {t('albums.dialog.nameLabel')}
+        </label>
+        <input
+          ref={inputRef}
+          id={inputId}
+          className="field__input"
+          value={title}
+          maxLength={ALBUM_TITLE_MAX}
+          autoComplete="off"
+          onChange={(event) => setTitle(event.target.value)}
+          onFocus={(event) => event.target.select()}
+        />
+      </form>
+    </Dialog>
+  );
+}
+
+interface DeleteDialogProps {
+  title: string;
+  onConfirm(): void;
+  onClose(): void;
+}
+
+/** Simple confirmation (decision J2): the photos themselves are never touched. */
+export function DeleteAlbumDialog({ title, onConfirm, onClose }: DeleteDialogProps) {
+  const { t } = useTranslation();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  return (
+    <Dialog
+      title={t('albums.delete.title', { title })}
+      onClose={onClose}
+      initialFocus={cancelRef}
+      testId="delete-album-dialog"
+      actions={
+        <>
+          <button
+            ref={cancelRef}
+            type="button"
+            className="button button--secondary"
+            onClick={onClose}
+          >
+            {t('albums.dialog.cancel')}
+          </button>
+          <button type="button" className="button button--danger" onClick={onConfirm}>
+            {t('albums.delete.confirm')}
+          </button>
+        </>
+      }
+    >
+      <p>{t('albums.delete.text')}</p>
+    </Dialog>
+  );
+}
