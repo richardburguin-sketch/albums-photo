@@ -12,14 +12,82 @@
   },
   "home": {
     "title": "Welcome",
-    "intro": "This first version lays the groundwork. Here is what's coming soon:",
+    "intro": "And here is what's coming soon:",
     "steps": {
       "library": "Browse your photos from a folder on your computer",
       "albums": "Create several albums and add your favourite photos",
       "editor": "Lay out pages with 1, 2 or 4-photo templates and captions",
       "export": "Export a print-ready PDF"
     },
-    "privacy": "Your photos stay on your computer: nothing is sent over the Internet."
+    "privacy": "Your photos stay on your computer: nothing is sent over the Internet.",
+    "pickFolder": "Choose my photo folder",
+    "pickFolderHint": "Your photos stay where they are: the app reads them without ever changing, moving or deleting them."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "library": "My library"
+  },
+  "library": {
+    "title": "My library",
+    "count_one": "{{count}} photo",
+    "count_other": "{{count}} photos",
+    "unsupportedCount_one": "{{count}} file in an unsupported format",
+    "unsupportedCount_other": "{{count}} files in an unsupported format",
+    "pickFolder": "Add a photo folder",
+    "empty": {
+      "title": "Your library is empty",
+      "text": "Choose the folder where your photos are, for example \"Pictures\" or an external drive."
+    },
+    "filters": {
+      "label": "Show",
+      "all": "All",
+      "favorites": "Favourites ★",
+      "unused": "Never used",
+      "noFavorites": "No favourites yet. Click the ☆ star on a photo to add it.",
+      "noUnused": "All your photos are already in an album."
+    }
+  },
+  "gallery": {
+    "label": "Photos sorted by date",
+    "photoCount_one": "{{count}} photo",
+    "photoCount_other": "{{count}} photos",
+    "photoLabel": "{{name}}, taken on {{date}}",
+    "photoLabelEstimated": "{{name}}, estimated date: {{date}}",
+    "unsupportedLabel": "{{name}}, unsupported format",
+    "errorLabel": "{{name}}, unreadable photo",
+    "unsupported": "Unsupported format",
+    "error": "Unreadable photo",
+    "favorite": "Favourite",
+    "addFavorite": "Add to favourites (F key)",
+    "removeFavorite": "Remove from favourites (F key)",
+    "keyboardHint": "Tip: arrow keys to move, Enter to enlarge, F to mark as favourite."
+  },
+  "indexing": {
+    "label": "Analyzing photos",
+    "scanning": "Looking for photos in \"{{folder}}\"…",
+    "progress": "{{done}} of {{total}} photos analyzed",
+    "keepOpen": "You can already browse your photos. If you close the page, the analysis will resume where it stopped.",
+    "done_one": "Done: {{count}} new photo added.",
+    "done_other": "Done: {{count}} new photos added.",
+    "upToDate": "Everything is up to date: no new photos.",
+    "ok": "OK",
+    "interrupted": "The analysis of the \"{{folder}}\" folder stopped before the end ({{done}} of {{total}} photos).",
+    "resume": "Resume",
+    "error": "The analysis could not finish ({{message}}). You can try again."
+  },
+  "viewer": {
+    "label": "Large photo view",
+    "previous": "Previous photo (left arrow)",
+    "next": "Next photo (right arrow)",
+    "close": "Close",
+    "position": "{{index}} of {{total}}",
+    "dateEstimated": "estimated date",
+    "imageAlt": "{{name}}, {{date}}",
+    "unsupported": "This photo format is not supported yet.",
+    "error": "This photo could not be read.",
+    "previewOnly": "Reduced preview: the original folder is not accessible right now.",
+    "reconnect": "Show in full quality"
   },
   "footer": {
     "version": "Version {{version}} – preview"

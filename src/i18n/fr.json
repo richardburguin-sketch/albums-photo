@@ -12,14 +12,82 @@
   },
   "home": {
     "title": "Bienvenue",
-    "intro": "Cette première version prépare le terrain. Voici ce qui arrive bientôt :",
+    "intro": "Et voici ce qui arrive bientôt :",
     "steps": {
       "library": "Parcourir vos photos depuis un dossier de votre ordinateur",
       "albums": "Créer plusieurs albums et y ajouter vos photos préférées",
       "editor": "Mettre en page avec des modèles de 1, 2 ou 4 photos et des légendes",
       "export": "Exporter un PDF prêt à imprimer"
     },
-    "privacy": "Vos photos restent sur votre ordinateur : rien n'est envoyé sur Internet."
+    "privacy": "Vos photos restent sur votre ordinateur : rien n'est envoyé sur Internet.",
+    "pickFolder": "Choisir mon dossier de photos",
+    "pickFolderHint": "Vos photos restent où elles sont : l'application les lit sans jamais les modifier, les déplacer ni les supprimer."
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "home": "Accueil",
+    "library": "Ma bibliothèque"
+  },
+  "library": {
+    "title": "Ma bibliothèque",
+    "count_one": "{{count}} photo",
+    "count_other": "{{count}} photos",
+    "unsupportedCount_one": "{{count}} fichier dans un format non pris en charge",
+    "unsupportedCount_other": "{{count}} fichiers dans un format non pris en charge",
+    "pickFolder": "Ajouter un dossier de photos",
+    "empty": {
+      "title": "Votre bibliothèque est vide",
+      "text": "Choisissez le dossier où se trouvent vos photos, par exemple « Images » ou un disque externe."
+    },
+    "filters": {
+      "label": "Afficher",
+      "all": "Toutes",
+      "favorites": "Favoris ★",
+      "unused": "Jamais utilisées",
+      "noFavorites": "Aucun favori pour l'instant. Cliquez sur l'étoile ☆ d'une photo pour l'ajouter.",
+      "noUnused": "Toutes vos photos sont déjà dans un album."
+    }
+  },
+  "gallery": {
+    "label": "Photos classées par date",
+    "photoCount_one": "{{count}} photo",
+    "photoCount_other": "{{count}} photos",
+    "photoLabel": "{{name}}, prise le {{date}}",
+    "photoLabelEstimated": "{{name}}, date estimée : {{date}}",
+    "unsupportedLabel": "{{name}}, format non pris en charge",
+    "errorLabel": "{{name}}, photo illisible",
+    "unsupported": "Format non pris en charge",
+    "error": "Photo illisible",
+    "favorite": "Favori",
+    "addFavorite": "Ajouter aux favoris (touche F)",
+    "removeFavorite": "Retirer des favoris (touche F)",
+    "keyboardHint": "Astuce : flèches pour se déplacer, Entrée pour agrandir, F pour mettre en favori."
+  },
+  "indexing": {
+    "label": "Analyse des photos",
+    "scanning": "Recherche des photos dans « {{folder}} »…",
+    "progress": "{{done}} photos analysées sur {{total}}",
+    "keepOpen": "Vous pouvez déjà parcourir vos photos. Si vous fermez la page, l'analyse reprendra là où elle s'est arrêtée.",
+    "done_one": "Terminé : {{count}} nouvelle photo ajoutée.",
+    "done_other": "Terminé : {{count}} nouvelles photos ajoutées.",
+    "upToDate": "Tout est à jour : aucune nouvelle photo.",
+    "ok": "OK",
+    "interrupted": "L'analyse du dossier « {{folder}} » s'est arrêtée avant la fin ({{done}} photos sur {{total}}).",
+    "resume": "Reprendre",
+    "error": "L'analyse n'a pas pu se terminer ({{message}}). Vous pouvez réessayer."
+  },
+  "viewer": {
+    "label": "Photo en grand",
+    "previous": "Photo précédente (flèche gauche)",
+    "next": "Photo suivante (flèche droite)",
+    "close": "Fermer",
+    "position": "{{index}} sur {{total}}",
+    "dateEstimated": "date estimée",
+    "imageAlt": "{{name}}, {{date}}",
+    "unsupported": "Ce format de photo n'est pas encore pris en charge.",
+    "error": "Cette photo n'a pas pu être lue.",
+    "previewOnly": "Aperçu réduit : le dossier d'origine n'est pas accessible pour le moment.",
+    "reconnect": "Afficher en pleine qualité"
   },
   "footer": {
     "version": "Version {{version}} – démonstration"
