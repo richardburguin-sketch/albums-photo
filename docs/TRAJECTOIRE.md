@@ -22,8 +22,9 @@
 | 0.4 | J2 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP | Livré |
 | 0.4.1 | Correctifs | Arrêter l'analyse, gérer ses dossiers, dédoublonnage en option | Livré |
 | 0.4.2 | Correctifs | Dédoublonnage natif (D-13), diagnostic du dossier imbriqué | Livré, à recetter |
-| 0.5 | J3 | Éditeur : 6 modèles, remplissage auto, double page, légendes, recadrage, annuler / rétablir ; affichage mobile (A-J3-01) | Livré, à recetter |
-| 0.6 | J4 | Export PDF prêt à imprimer (30 × 30), JPG, sauvegarde JSON, « Made with Ambrea » | À venir |
+| 0.5 | J3 | Éditeur : 6 modèles, remplissage auto, double page, légendes, recadrage, annuler / rétablir ; affichage mobile (A-J3-01) | Livré, recetté (TF-J3 24/25) |
+| 0.5.1 | Correctifs | Clavier de l'éditeur (A-J3-02 à 04), vocabulaire anglais (A-J3-05) | Livré (PR #11), à recetter |
+| 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | Développé (PR), à recetter |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
 ## Registre des évolutions
@@ -36,7 +37,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-02 | Barre latérale de navigation | Écart J1.5 | 0.4 | Livrée |
 | EV-03 | Restaurer dossier « Images » et favoris de test | Recette J1 | Au choix de Richard | À arbitrer |
 | EV-04 | Photos HEIC (iPhone) | Hors POC (règle 6) | MVP 2.0 | Planifiée |
-| EV-05 | Choix du format d'album à la création | Décision J2 | 0.6 | Planifiée |
+| EV-05 | Choix du format d'album à la création (fixé ensuite) | Décision J2, D-16 | 0.6 | En cours |
 | EV-06 | Corbeille des albums supprimés | Décision J2 | V1 3.0 | Planifiée |
 | EV-07 | Communauté de testeurs : modalités | Richard | Avant V1 | Planifiée |
 | EV-08 | Favoris et albums conservés (identité stable) + sauvegarde | Rétro J1 | 0.4 | Livrée |
@@ -50,7 +51,12 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-15 | Plusieurs onglets ouverts : synchroniser les albums entre onglets | Relecture PR #9 | MVP 2.0 | Planifiée |
 | A-v041-03 | Alerte dossier imbriqué non affichée sur `D:\` (diagnostic ajouté) | Re-recette 0.4.1 | 0.4.2 | À recetter |
 | EV-16 | Jeu de test local tiré de `D:\Photos` (`sample-photos/`, hors Git) pour les E2E sur PC local | Harnais v1.3 | Avant recette J3 | Planifiée |
-| EV-17 | Automatiser en E2E les cas TF automatisables ; la recette Chrome garde les gestes humains et le ressenti | Harnais v1.3 | Dès J3 | Planifiée |
+| EV-17 | Automatiser en E2E les cas TF automatisables ; la recette Chrome garde les gestes humains et le ressenti | Harnais v1.3 | Dès J3 | En cours (E2E-J3-03, E2E-J4-01 à 03) |
+| A-J3-02 à 05 | Clavier de l'éditeur (flèches depuis le bandeau, focus après « Vider la case », ordre de tabulation) ; EN « Slot » | Recette J3 | 0.5.1 | Livrée |
+| EV-18 | Ordre recto / verso : l'éditeur montre la page 2 à gauche, alors qu'à l'impression la 1re page intérieure est à droite (fond perdu Blurb calculé côté imprimé) ; aligner l'affichage sur le livre imprimé | Développement J4 | Après RM-04 | À arbitrer |
+| EV-19 | Taille des PDF imprimeur sur un très grand album (pages en image à 300 dpi) ; découpage ou compression si RM-04 bute sur la limite de 200 Mo | Développement J4 | Après RM-04 | À arbitrer |
+| EV-21 | Fenêtre d'export plus simple pour une non-technicienne : choisir par intention (« Imprimer un livre », « Envoyer à la famille ») et replier le choix de l'imprimeur | Relecture PR #12 | Après RM-02 / RM-04 | À arbitrer |
+| EV-20 | Migrer dans `docs/tests/` le reste des fichiers de tests (tests fonctionnels J0 à J3, recette utilisateur, README) | ETAT (mode économe) | Avant clôture J4 | Planifiée |
 
 ## Prochaines étapes
 

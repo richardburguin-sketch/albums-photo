@@ -1,0 +1,151 @@
+import { TEMPLATES, cropStyle } from '../editor/layout';
+import type { Page, PageSize } from '../editor/types';
+import { color, font } from '../ui/brand/tokens';
+
+const MM_PER_INCH = 25.4;
+
+/** Picture of a photo ready to draw, with its displayed size */
+export interface Picture {
+  image: CanvasImageSource;
+  width: number;
+  height: number;
+}
+
+export interface RenderOptions {
+  page: Page;
+  /** Trimmed page size in millimetres */
+  trim: PageSize;
+  /** Bleed around the trimmed page, in millimetres */
+  bleed: { top: number; bottom: number; left: number; right: number };
+  dpi: number;
+  /** Text shown on the cover when its title was never written: the album name */
+  albumTitle: string;
+  /** « Made with Ambrea » at the bottom of this page */
+  colophon: string | null;
+  picture(fingerprint: string): Picture | null;
+}
+
+/** Size of the canvas in pixels for a page */
+export function pagePixels(o: Pick<RenderOptions, 'trim' | 'bleed' | 'dpi'>): {
+  width: number;
+  height: number;
+} {
+  const px = (mm: number) => Math.round((mm / MM_PER_INCH) * o.dpi);
+  return {
+    width: px(o.trim.w + o.bleed.left + o.bleed.right),
+    height: px(o.trim.h + o.bleed.top + o.bleed.bottom),
+  };
+}
+
+/** Splits a text into lines that fit `maxWidth` */
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/**
+ * Draws one page on a canvas, the same way the editor shows it: templates in % of the page,
+ * photos cropped to fill their slot (same `cropStyle` as the screen), texts in Fraunces and
+ * Inter. Sizes of texts follow the page width, as in the editor (6.5 % and 3.6 %).
+ */
+export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
+  const { width, height } = pagePixels(o);
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas');
+  const scale = o.dpi / MM_PER_INCH; // px per mm
+  const originX = o.bleed.left * scale;
+  const originY = o.bleed.top * scale;
+  const pageW = o.trim.w * scale;
+  const pageH = o.trim.h * scale;
+
+  ctx.fillStyle = color.white;
+  ctx.fillRect(0, 0, width, height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  const template = TEMPLATES[o.page.template];
+  template.slots.forEach((box, i) => {
+    const content = o.page.slots[i];
+    if (!content) return;
+    const picture = o.picture(content.fingerprint);
+    if (!picture) return;
+    const x = originX + (box.x / 100) * pageW;
+    const y = originY + (box.y / 100) * pageH;
+    const w = (box.w / 100) * pageW;
+    const h = (box.h / 100) * pageH;
+    const style = cropStyle(picture, { w, h }, content.crop);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.drawImage(
+      picture.image,
+      x + (style.left / 100) * w,
+      y + (style.top / 100) * h,
+      (style.width / 100) * w,
+      (style.height / 100) * h,
+    );
+    ctx.restore();
+  });
+
+  template.texts.forEach((box, i) => {
+    const raw = o.page.texts[i] ?? null;
+    const text = (box.role === 'title' ? (raw ?? o.albumTitle) : (raw ?? '')).trim();
+    if (!text) return;
+    const size = (box.role === 'title' ? 0.065 : 0.036) * pageW;
+    ctx.font = box.role === 'title' ? `700 ${size}px ${font.display}` : `400 ${size}px ${font.ui}`;
+    ctx.fillStyle = color.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const x = originX + ((box.x + box.w / 2) / 100) * pageW;
+    const lines = wrap(ctx, text, (box.w / 100) * pageW);
+    const lineHeight = size * 1.3;
+    const top =
+      originY + ((box.y + box.h / 2) / 100) * pageH - ((lines.length - 1) * lineHeight) / 2;
+    lines.forEach((line, n) => ctx.fillText(line, x, top + n * lineHeight));
+  });
+
+  if (o.colophon) {
+    // Discreet: about 7 pt, in the secondary text colour, near the bottom edge
+    const size = 2.6 * scale;
+    ctx.font = `400 ${size}px ${font.ui}`;
+    ctx.fillStyle = color.stone;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(o.colophon, originX + pageW / 2, originY + pageH - 0.025 * pageH);
+  }
+}
+
+/** JPEG bytes of a canvas */
+export function canvasJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) reject(new Error('jpeg'));
+        else void blob.arrayBuffer().then((buffer) => resolve(new Uint8Array(buffer)));
+      },
+      'image/jpeg',
+      quality,
+    );
+  });
+}
+
+/** Waits until the brand fonts can be used on a canvas */
+export async function loadFonts(): Promise<void> {
+  if (!document.fonts) return;
+  await Promise.all([
+    document.fonts.load(`700 40px ${font.display}`),
+    document.fonts.load(`400 40px ${font.ui}`),
+  ]).catch(() => undefined);
+}

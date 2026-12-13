@@ -4,7 +4,13 @@ import { setUsageProvider } from '../library/usage';
 import { removeFingerprint } from '../editor/layout';
 import type { Layout } from '../editor/types';
 import { getDb } from '../storage/db';
-import { ALBUM_SCHEMA_VERSION, ALBUM_TITLE_MAX, type Album } from './types';
+import {
+  ALBUM_SCHEMA_VERSION,
+  ALBUM_TITLE_MAX,
+  withFormat,
+  type Album,
+  type AlbumFormat,
+} from './types';
 
 export interface AddResult {
   added: number;
@@ -17,7 +23,7 @@ interface AlbumsState {
   /** fingerprint → number of albums using it (badge "dans N albums", filter "Jamais utilisées") */
   usage: Map<string, number>;
   load(): Promise<void>;
-  create(title: string): Promise<Album | null>;
+  create(title: string, format?: AlbumFormat): Promise<Album | null>;
   rename(id: string, title: string): Promise<void>;
   remove(id: string): Promise<void>;
   addPhotos(id: string, photos: PhotoRecord[]): Promise<AddResult>;
@@ -25,6 +31,8 @@ interface AlbumsState {
   removePhoto(id: string, fingerprint: string): Promise<void>;
   /** Saves the page layout of an album (J3) */
   setLayout(id: string, layout: Layout): Promise<void>;
+  /** Turns « Made with Ambrea » on the last printed page on or off (J4) */
+  setColophon(id: string, on: boolean): Promise<void>;
   /**
    * Adds albums from a backup. An album that exists here too keeps its most recent version, so
    * an old backup never wipes recent changes. Returns how many albums were written.
@@ -79,12 +87,13 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
     usage: new Map(),
 
     async load() {
-      const albums = await (await getDb()).getAll('albums');
+      // Albums made before J4 get their format here (review of PR #12, finding 1)
+      const albums = (await (await getDb()).getAll('albums')).map(withFormat);
       commit(albums);
       set({ ready: true });
     },
 
-    async create(title) {
+    async create(title, format = 'square-30') {
       const clean = cleanTitle(title);
       if (!clean) return null;
       const now = Date.now();
@@ -92,7 +101,7 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
         id: `album:${crypto.randomUUID()}`,
         schemaVersion: ALBUM_SCHEMA_VERSION,
         title: clean,
-        format: 'square-30',
+        format,
         createdAt: now,
         updatedAt: now,
         items: [],
@@ -100,6 +109,12 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
       commit([...get().albums, album]);
       await save(album);
       return album;
+    },
+
+    async setColophon(id, on) {
+      await update(id, (album) =>
+        (album.colophon !== false) === on ? null : { ...album, colophon: on },
+      );
     },
 
     async rename(id, title) {

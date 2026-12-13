@@ -15,6 +15,8 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardE
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { useAlbums } from '../albums/store';
+import { ExportDialog } from '../export/ExportDialog';
+import { FORMAT_MM } from '../albums/types';
 import { useNav } from '../app/nav';
 import { usePhotoLabel } from '../library/PhotoTile';
 import { photosByFingerprint, useLibrary } from '../library/store';
@@ -39,6 +41,7 @@ import {
   setCrop,
   setText,
   spreadCount,
+  spreadOfPage,
   spreadPages,
   unplaced,
 } from './layout';
@@ -50,6 +53,7 @@ import {
   type Crop,
   type Layout,
   type Page,
+  type PageSize,
   type TemplateId,
 } from './types';
 
@@ -202,6 +206,7 @@ interface StripItemProps {
   firstIndex: number;
   albumTitle: string;
   byFingerprint: Map<string, PhotoRecord>;
+  size: PageSize;
   current: boolean;
   onGo(spread: number): void;
   label: string;
@@ -215,6 +220,7 @@ function sameStripItem(a: StripItemProps, b: StripItemProps): boolean {
     a.firstIndex === b.firstIndex &&
     a.albumTitle === b.albumTitle &&
     a.byFingerprint === b.byFingerprint &&
+    a.size === b.size &&
     a.current === b.current &&
     a.label === b.label &&
     a.onGo === b.onGo &&
@@ -230,6 +236,7 @@ const StripItem = memo(function StripItem({
   firstIndex,
   albumTitle,
   byFingerprint,
+  size,
   current,
   onGo,
   label,
@@ -259,6 +266,7 @@ const StripItem = memo(function StripItem({
               pageIndex={firstIndex + i}
               albumTitle={albumTitle}
               byFingerprint={byFingerprint}
+              size={size}
             />
           ))}
         </span>
@@ -300,11 +308,13 @@ export function EditorView({ id }: { id: string }) {
   const [spread, setSpread] = useState(0);
   const [selected, setSelected] = useState<SlotRef | null>(null);
   const [mode, setMode] = useState<Mode>('idle');
-  const [dialog, setDialog] = useState<'template' | 'delete' | 'refill' | null>(null);
+  const [dialog, setDialog] = useState<'template' | 'delete' | 'refill' | 'export' | null>(null);
   const [templatePage, setTemplatePage] = useState(0);
   const pagesRef = useRef<HTMLDivElement>(null);
 
   const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
+  // Trim size of the pages: the album format chosen at creation (EV-05)
+  const size = FORMAT_MM[album?.format ?? 'square-30'] ?? FORMAT_MM['square-30'];
   const items = album?.items;
   const fingerprints = useMemo(() => items?.map((i) => i.fingerprint) ?? [], [items]);
 
@@ -626,6 +636,9 @@ export function EditorView({ id }: { id: string }) {
             >
               {t('editor.toolbar.autofill')}
             </button>
+            <button type="button" className="button" onClick={() => setDialog('export')}>
+              {t('editor.toolbar.export')}
+            </button>
             <button
               type="button"
               className="button button--secondary"
@@ -677,6 +690,7 @@ export function EditorView({ id }: { id: string }) {
                       pageIndex={index}
                       albumTitle={album.title}
                       byFingerprint={byFingerprint}
+                      size={size}
                       interactive
                       selected={selected}
                       cropping={mode === 'crop'}
@@ -908,6 +922,7 @@ export function EditorView({ id }: { id: string }) {
                     firstIndex={spreadPages(layout, s)[0]!}
                     albumTitle={album.title}
                     byFingerprint={byFingerprint}
+                    size={size}
                     current={s === current}
                     label={spreadLabel(s)}
                     onGo={onGo}
@@ -963,6 +978,17 @@ export function EditorView({ id }: { id: string }) {
           >
             <p>{t('editor.deleteSpread.text')}</p>
           </Dialog>
+        )}
+        {dialog === 'export' && (
+          <ExportDialog
+            album={{ ...album, layout }}
+            byFingerprint={byFingerprint}
+            onClose={() => setDialog(null)}
+            onGoToPage={(pageIndex) => {
+              setDialog(null);
+              goSpread(spreadOfPage(pageIndex));
+            }}
+          />
         )}
         {dialog === 'refill' && (
           <Dialog

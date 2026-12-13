@@ -109,6 +109,9 @@ export function AlbumView({ id }: { id: string }) {
           <p className="library__summary" data-testid="album-summary">
             {t('albums.count', { count: album.items.length })}
           </p>
+          <p className="library__summary" data-testid="album-format">
+            {t('albums.format.shown', { format: t(`albums.format.${album.format}`) })}
+          </p>
         </div>
         <div className="album__actions">
           <button

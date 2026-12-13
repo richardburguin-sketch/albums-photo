@@ -6,7 +6,13 @@ import {
   type SlotContent,
   type TemplateId,
 } from '../editor/types';
-import { ALBUM_SCHEMA_VERSION, ALBUM_TITLE_MAX, type Album, type AlbumItem } from './types';
+import {
+  ALBUM_SCHEMA_VERSION,
+  ALBUM_TITLE_MAX,
+  isAlbumFormat,
+  type Album,
+  type AlbumItem,
+} from './types';
 
 /**
  * Backup of what only exists in this browser: albums and favourites (EV-08). No photo inside:
@@ -146,11 +152,13 @@ function parseAlbum(value: unknown): Album {
     id,
     schemaVersion: ALBUM_SCHEMA_VERSION,
     title: clean,
-    format: 'square-30',
+    // An album saved before J4 has no format: it is square 30 × 30 cm
+    format: isAlbumFormat(value.format) ? value.format : 'square-30',
     createdAt: isTime(value.createdAt) ? value.createdAt : Date.now(),
     updatedAt: isTime(value.updatedAt) ? value.updatedAt : Date.now(),
     items: albumItems,
     ...(layout ? { layout } : {}),
+    ...(value.colophon === false ? { colophon: false } : {}),
   };
 }
 

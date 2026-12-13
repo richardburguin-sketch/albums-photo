@@ -1,0 +1,214 @@
+// UT-J4: export (J4, decision D-16) and album formats (EV-05)
+import { PDFDocument, PDFName } from 'pdf-lib';
+import { parseBackup } from '../../src/albums/backup';
+import { resetAlbumsForTests, useAlbums } from '../../src/albums/store';
+import { getDb } from '../../src/storage/db';
+import { FORMAT_MM, type Album } from '../../src/albums/types';
+import { autoFill, cropStyle, lowQuality, slotMm } from '../../src/editor/layout';
+import { exportWarnings } from '../../src/export/exportAlbum';
+import { buildPdf } from '../../src/export/pdf';
+import { printSpec, sideBleed } from '../../src/export/profiles';
+import { pagePixels } from '../../src/export/render';
+import { buildZip, crc32 } from '../../src/export/zip';
+import type { PhotoRecord } from '../../src/library/types';
+
+const fp = (n: number) => n.toString(16).padStart(64, '0');
+const photo = (n: number, width = 4000, height = 3000): PhotoRecord =>
+  ({
+    id: `s|${n}.jpg`,
+    sourceId: 's',
+    path: `${n}.jpg`,
+    name: `${n}.jpg`,
+    size: 1,
+    lastModified: 0,
+    fingerprint: fp(n),
+    takenAt: n,
+    dateEstimated: false,
+    width,
+    height,
+    orientation: 1,
+    isPortrait: false,
+    status: 'ok',
+    favorite: false,
+    indexedAt: 0,
+  }) as unknown as PhotoRecord;
+
+// A tiny valid JPEG (1 × 1 px, white)
+const JPEG = Uint8Array.from(
+  atob(
+    '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=',
+  ),
+  (c) => c.charCodeAt(0),
+);
+
+describe('Print profiles (D-16)', () => {
+  it('UT-J4-01 Saal Digital: 30 × 30 cm and 19 × 19 cm, 3 mm of bleed, 200 MB at most', () => {
+    const spec = printSpec('saal', 'square-30')!;
+    expect(spec.trim).toEqual({ w: 300, h: 300 });
+    expect(spec.bleed).toEqual({ top: 3, bottom: 3, outside: 3, inside: 3 });
+    expect(spec.maxBytes).toBe(200 * 1024 * 1024);
+    expect(printSpec('saal', 'square-20')!.trim).toEqual({ w: 190, h: 190 });
+    expect(printSpec('saal', 'landscape-28')).toBeNull();
+  });
+
+  it('UT-J4-02 Blurb: 12 × 12 in, 0.125 in of bleed except on the binding edge', () => {
+    const spec = printSpec('blurb', 'square-30')!;
+    expect(spec.trim.w).toBeCloseTo(304.8);
+    expect(spec.bleed.inside).toBe(0);
+    expect(spec.bleed.outside).toBeCloseTo(3.175);
+    // Inside page 1 is a right-hand page: the bleed goes on the right
+    expect(sideBleed(spec.bleed, 1)).toEqual({ left: 0, right: spec.bleed.outside });
+    expect(sideBleed(spec.bleed, 2)).toEqual({ left: spec.bleed.outside, right: 0 });
+    expect(printSpec('blurb', 'landscape-28')).toBeNull();
+  });
+
+  it('UT-J4-03 generic: the album format as it is, plus 3 mm on every side', () => {
+    expect(printSpec('generic', 'landscape-28')!.trim).toEqual({ w: 280, h: 210 });
+    expect(printSpec('generic', 'square-20')!.bleed.inside).toBe(3);
+    // 30 cm + 2 × 3 mm at 300 dpi
+    expect(
+      pagePixels({
+        trim: { w: 300, h: 300 },
+        bleed: { top: 3, bottom: 3, left: 3, right: 3 },
+        dpi: 300,
+      }),
+    ).toEqual({ width: 3614, height: 3614 });
+  });
+});
+
+describe('Album formats (EV-05)', () => {
+  it('UT-J4-04 slots and print quality follow the page size of the format', () => {
+    const landscape = FORMAT_MM['landscape-28'];
+    expect(slotMm('single-full', 0, landscape)).toEqual({ w: 280 * 0.88, h: 210 * 0.88 });
+    // The same photo is sharper on a smaller page
+    const small = photo(1, 1000, 1000);
+    expect(lowQuality(small, 'single-full', 0, { zoom: 1, x: 0.5, y: 0.5 })).toBe(true);
+    expect(
+      lowQuality(small, 'grid-4', 0, { zoom: 1, x: 0.5, y: 0.5 }, FORMAT_MM['square-20']),
+    ).toBe(false);
+    // Cropping still always covers the slot
+    const style = cropStyle(photo(2), slotMm('two-side', 0, landscape), {
+      zoom: 1,
+      x: 0.5,
+      y: 0.5,
+    });
+    expect(style.width).toBeGreaterThanOrEqual(100);
+    expect(style.height).toBeGreaterThanOrEqual(100);
+  });
+
+  it('UT-J4-05 a backup keeps the format and the colophon; an older one becomes 30 × 30', () => {
+    const album = (extra: object) => ({
+      id: 'album:1',
+      title: 'Été',
+      items: [],
+      createdAt: 1,
+      updatedAt: 1,
+      ...extra,
+    });
+    const file = (albums: object[], schemaVersion = 2) =>
+      JSON.stringify({ app: 'ambrea', kind: 'backup', schemaVersion, albums, favorites: [] });
+    const kept = parseBackup(file([album({ format: 'landscape-28', colophon: false })]));
+    expect(kept.albums[0]!.format).toBe('landscape-28');
+    expect(kept.albums[0]!.colophon).toBe(false);
+    const old = parseBackup(file([album({})], 1));
+    expect(old.albums[0]!.format).toBe('square-30');
+    expect(old.albums[0]!.colophon).toBeUndefined();
+    const odd = parseBackup(file([album({ format: 'poster' })]));
+    expect(odd.albums[0]!.format).toBe('square-30');
+  });
+});
+
+describe('Albums saved before J4', () => {
+  it('UT-J4-09 an album without a format loads as 30 × 30 (review of PR #12)', async () => {
+    resetAlbumsForTests();
+    const db = await getDb();
+    await db.put('albums', {
+      id: 'album:old',
+      schemaVersion: 2,
+      title: 'Vieux',
+      createdAt: 1,
+      updatedAt: 1,
+      items: [],
+    } as never);
+    await useAlbums.getState().load();
+    const album = useAlbums.getState().albums.find((a) => a.id === 'album:old')!;
+    expect(album.format).toBe('square-30');
+    expect(exportWarnings(album, new Map())).toEqual({
+      lowQuality: 0,
+      emptySlots: 0,
+      firstPage: null,
+    });
+  });
+});
+
+describe('Export files', () => {
+  it('UT-J4-06 warnings: blurry photos and empty slots, with the first page concerned', () => {
+    const photos = [photo(1), photo(2, 300, 200), photo(3)];
+    const layout = autoFill(
+      photos.map((p) => ({ fingerprint: p.fingerprint!, takenAt: p.takenAt })),
+    );
+    // Empty one slot that does not hold the small photo
+    for (const page of layout.pages.slice(1)) {
+      const i = page.slots.findIndex((c) => c && c.fingerprint !== fp(2));
+      if (i >= 0) {
+        page.slots[i] = null;
+        break;
+      }
+    }
+    const album = {
+      id: 'album:1',
+      schemaVersion: 2,
+      title: 'Test',
+      format: 'square-30',
+      createdAt: 0,
+      updatedAt: 0,
+      items: [],
+      layout,
+    } as Album;
+    const byFingerprint = new Map(photos.map((p) => [p.fingerprint!, p]));
+    const w = exportWarnings(album, byFingerprint);
+    expect(w.emptySlots).toBeGreaterThanOrEqual(1);
+    expect(w.lowQuality).toBeGreaterThanOrEqual(1);
+    expect(w.firstPage).not.toBeNull();
+  });
+
+  it('UT-J4-07 PDF: one page per image, print boxes, no personal metadata', async () => {
+    const bytes = await buildPdf(
+      [
+        { jpeg: JPEG, widthMm: 306, heightMm: 306, trim: { x: 3, y: 3, w: 300, h: 300 } },
+        { jpeg: JPEG, widthMm: 306, heightMm: 306, trim: { x: 3, y: 3, w: 300, h: 300 } },
+      ],
+      { title: 'Été 2026', producer: 'Ambrea' },
+    );
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    expect(doc.getPageCount()).toBe(2);
+    const page = doc.getPage(0);
+    expect(page.getWidth()).toBeCloseTo((306 * 72) / 25.4, 1);
+    const trim = page.getTrimBox();
+    expect(trim.width).toBeCloseTo((300 * 72) / 25.4, 1);
+    expect(trim.x).toBeCloseTo((3 * 72) / 25.4, 1);
+    expect(doc.getProducer()).toBe('Ambrea');
+    expect(doc.getAuthor() ?? '').toBe('');
+    // No XMP or other metadata stream that could carry a path or a GPS position
+    expect(doc.catalog.get(PDFName.of('Metadata'))).toBeUndefined();
+  });
+
+  it('UT-J4-08 ZIP: stored entries with UTF-8 names and correct CRC', async () => {
+    expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926);
+    const zip = new Uint8Array(
+      await buildZip([
+        { name: 'Été - page 01.jpg', data: JPEG },
+        { name: 'Été - page 02.jpg', data: JPEG },
+      ]).arrayBuffer(),
+    );
+    const view = new DataView(zip.buffer);
+    expect(view.getUint32(0, true)).toBe(0x04034b50);
+    expect(view.getUint16(6, true) & 0x0800).toBe(0x0800);
+    const end = zip.length - 22;
+    expect(view.getUint32(end, true)).toBe(0x06054b50);
+    expect(view.getUint16(end + 10, true)).toBe(2);
+    const nameLength = view.getUint16(26, true);
+    expect(new TextDecoder().decode(zip.slice(30, 30 + nameLength))).toBe('Été - page 01.jpg');
+    expect(view.getUint32(14, true)).toBe(crc32(JPEG));
+  });
+});

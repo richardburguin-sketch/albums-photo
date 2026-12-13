@@ -129,7 +129,63 @@
     "saved": "Enregistré, pour toujours."
   },
   "export": {
-    "colophon": "Made with Ambrea"
+    "title": "Exporter l'album",
+    "kindLabel": "Que voulez-vous obtenir ?",
+    "kinds": {
+      "print": {
+        "title": "PDF pour l'imprimeur",
+        "help": "Prêt à imprimer, avec le fond perdu demandé par l'imprimeur."
+      },
+      "jpg": {
+        "title": "Images JPG page par page",
+        "help": "Pour les imprimeurs qui ne prennent pas de PDF. Toutes les pages dans un seul fichier .zip."
+      },
+      "share": {
+        "title": "PDF à partager",
+        "help": "Un fichier léger, à envoyer par e-mail à la famille."
+      }
+    },
+    "profileLabel": "Imprimeur",
+    "profiles": {
+      "saal": "Saal Digital",
+      "blurb": "Blurb",
+      "generic": "Autre imprimeur (générique)"
+    },
+    "printHelp": "Le fichier contient les pages intérieures. La couverture se commande à part : vous pourrez la télécharger juste après.",
+    "unavailable": "Cet imprimeur ne propose pas de livre de ce format. Choisissez « Autre imprimeur (générique) ».",
+    "colophon": "Ajouter la mention « {{colophon}} » en bas de la dernière page",
+    "warnings": {
+      "lowQuality_one": "{{count}} photo risque d'être floue à l'impression.",
+      "lowQuality_other": "{{count}} photos risquent d'être floues à l'impression.",
+      "emptySlots_one": "{{count}} case est vide : elle restera blanche.",
+      "emptySlots_other": "{{count}} cases sont vides : elles resteront blanches.",
+      "goTo": "Voir la page concernée"
+    },
+    "start": "Exporter",
+    "cancel": "Arrêter l'export",
+    "close": "Fermer",
+    "preparing": "Préparation…",
+    "progress": "Page {{done}} sur {{total}}",
+    "done": {
+      "title": "Votre fichier est prêt.",
+      "file": "Il se trouve dans vos téléchargements : {{name}} ({{size}} Mo).",
+      "reduced_one": "{{count}} photo vient d'un aperçu réduit, car son dossier d'origine n'était pas accessible : elle sera moins nette.",
+      "reduced_other": "{{count}} photos viennent d'un aperçu réduit, car leur dossier d'origine n'était pas accessible : elles seront moins nettes.",
+      "tooLarge": "Ce fichier dépasse la taille acceptée par l'imprimeur. Essayez avec moins de pages.",
+      "coverApart": "L'imprimeur vous demandera aussi la couverture, à part.",
+      "cover": "Télécharger la couverture (JPG)",
+      "missing_one": "{{count}} photo est introuvable (ni le fichier ni son aperçu) : sa case est restée blanche.",
+      "missing_other": "{{count}} photos sont introuvables (ni le fichier ni leur aperçu) : leurs cases sont restées blanches."
+    },
+    "error": "L'export n'a pas pu aller au bout. Réessayez ; si cela recommence, rechargez la page.",
+    "files": {
+      "print": "{{title}} - {{profile}} - pages intérieures.pdf",
+      "cover": "{{title}} - {{profile}} - couverture.jpg",
+      "jpg": "{{title}} - pages JPG.zip",
+      "page": "{{title}} - page {{number}}.jpg",
+      "share": "{{title}} - à partager.pdf"
+    },
+    "progressLabel": "Avancement de l'export"
   },
   "albums": {
     "title": "Mes albums",
@@ -176,6 +232,14 @@
     "toast": {
       "already": "Ces photos sont déjà dans l'album.",
       "deleted": "Album supprimé. Vos photos sont intactes."
+    },
+    "format": {
+      "label": "Format du livre",
+      "square-30": "Carré 30 × 30 cm",
+      "landscape-28": "Paysage 28 × 21 cm",
+      "square-20": "Carré 20 × 20 cm",
+      "help": "Le format ne peut plus être changé une fois l'album créé.",
+      "shown": "Format : {{format}}"
     }
   },
   "backup": {
@@ -230,7 +294,8 @@
       "addPage": "Ajouter une double page",
       "autofill": "Remplir automatiquement",
       "undoLabel": "Annuler la dernière action",
-      "redoLabel": "Rétablir l'action annulée"
+      "redoLabel": "Rétablir l'action annulée",
+      "export": "Exporter"
     },
     "refill": {
       "title": "Remplir à nouveau automatiquement ?",

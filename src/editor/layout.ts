@@ -5,6 +5,7 @@ import {
   type Crop,
   type Layout,
   type Page,
+  type PageSize,
   type SlotContent,
   type Template,
   type TemplateId,
@@ -12,8 +13,10 @@ import {
 
 export const TEMPLATES = templateData as Record<TemplateId, Template>;
 
-/** Side of the printed page in millimetres: square 30 × 30 cm (decision D-09). */
-export const PAGE_MM = 300;
+import { SQUARE_30 } from './types';
+
+/** Side of the printed page in millimetres for the default square 30 × 30 cm format (D-09). */
+export const PAGE_MM = SQUARE_30.w;
 /** Below this resolution a photo may look blurry once printed (TF-J3-14). */
 export const MIN_PRINT_DPI = 150;
 
@@ -303,9 +306,13 @@ export function autoFill(photos: FillPhoto[]): Layout {
 // ---------- Rendering helpers ----------
 
 /** Size of a slot in millimetres on the printed page */
-export function slotMm(template: TemplateId, slot: number): { w: number; h: number } {
+export function slotMm(
+  template: TemplateId,
+  slot: number,
+  size: PageSize = SQUARE_30,
+): { w: number; h: number } {
   const box = TEMPLATES[template].slots[slot];
-  return box ? { w: (box.w / 100) * PAGE_MM, h: (box.h / 100) * PAGE_MM } : { w: 0, h: 0 };
+  return box ? { w: (box.w / 100) * size.w, h: (box.h / 100) * size.h } : { w: 0, h: 0 };
 }
 
 /**
@@ -342,6 +349,7 @@ export function lowQuality(
   template: TemplateId,
   slot: number,
   crop: Crop,
+  size: PageSize = SQUARE_30,
 ): boolean {
-  return effectiveDpi(photo, slotMm(template, slot), crop) < MIN_PRINT_DPI;
+  return effectiveDpi(photo, slotMm(template, slot, size), crop) < MIN_PRINT_DPI;
 }

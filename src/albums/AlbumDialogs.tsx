@@ -2,12 +2,13 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../ui/Dialog';
 import { cleanTitle } from './store';
-import { ALBUM_TITLE_MAX } from './types';
+import { ALBUM_FORMATS, ALBUM_TITLE_MAX, type AlbumFormat } from './types';
 
 interface NameDialogProps {
   mode: 'create' | 'rename';
   initial?: string;
-  onSubmit(title: string): void;
+  /** The format is chosen only when the album is created (EV-05) */
+  onSubmit(title: string, format: AlbumFormat): void;
   onClose(): void;
 }
 
@@ -18,6 +19,7 @@ export function AlbumNameDialog({ mode, initial = '', onSubmit, onClose }: NameD
   const inputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
+  const [format, setFormat] = useState<AlbumFormat>('square-30');
   const valid = cleanTitle(title) !== '';
 
   const submit = (event?: React.FormEvent) => {
@@ -25,7 +27,7 @@ export function AlbumNameDialog({ mode, initial = '', onSubmit, onClose }: NameD
     // A double Entrée or double click creates one album only
     if (!valid || submitted) return;
     setSubmitted(true);
-    onSubmit(cleanTitle(title));
+    onSubmit(cleanTitle(title), format);
   };
 
   return (
@@ -64,6 +66,28 @@ export function AlbumNameDialog({ mode, initial = '', onSubmit, onClose }: NameD
           onChange={(event) => setTitle(event.target.value)}
           onFocus={(event) => event.target.select()}
         />
+        {mode === 'create' && (
+          <fieldset className="format-choice">
+            <legend className="field__label">{t('albums.format.label')}</legend>
+            {ALBUM_FORMATS.map((value) => (
+              <label key={value} className="format-choice__option">
+                <input
+                  type="radio"
+                  name={`${inputId}-format`}
+                  value={value}
+                  checked={format === value}
+                  onChange={() => setFormat(value)}
+                />
+                <span
+                  className={`format-choice__shape format-choice__shape--${value}`}
+                  aria-hidden="true"
+                />
+                <span>{t(`albums.format.${value}`)}</span>
+              </label>
+            ))}
+            <p className="field__help">{t('albums.format.help')}</p>
+          </fieldset>
+        )}
       </form>
     </Dialog>
   );
