@@ -1,6 +1,8 @@
 // UT-J4: export (J4, decision D-16) and album formats (EV-05)
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { parseBackup } from '../../src/albums/backup';
+import { resetAlbumsForTests, useAlbums } from '../../src/albums/store';
+import { getDb } from '../../src/storage/db';
 import { FORMAT_MM, type Album } from '../../src/albums/types';
 import { autoFill, cropStyle, lowQuality, slotMm } from '../../src/editor/layout';
 import { exportWarnings } from '../../src/export/exportAlbum';
@@ -113,6 +115,29 @@ describe('Album formats (EV-05)', () => {
     expect(old.albums[0]!.colophon).toBeUndefined();
     const odd = parseBackup(file([album({ format: 'poster' })]));
     expect(odd.albums[0]!.format).toBe('square-30');
+  });
+});
+
+describe('Albums saved before J4', () => {
+  it('UT-J4-09 an album without a format loads as 30 × 30 (review of PR #12)', async () => {
+    resetAlbumsForTests();
+    const db = await getDb();
+    await db.put('albums', {
+      id: 'album:old',
+      schemaVersion: 2,
+      title: 'Vieux',
+      createdAt: 1,
+      updatedAt: 1,
+      items: [],
+    } as never);
+    await useAlbums.getState().load();
+    const album = useAlbums.getState().albums.find((a) => a.id === 'album:old')!;
+    expect(album.format).toBe('square-30');
+    expect(exportWarnings(album, new Map())).toEqual({
+      lowQuality: 0,
+      emptySlots: 0,
+      firstPage: null,
+    });
   });
 });
 

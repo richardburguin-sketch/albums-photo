@@ -173,7 +173,9 @@
       "reduced_other": "{{count}} photos come from a small preview, as their original folder was not reachable: they will be less sharp.",
       "tooLarge": "This file is bigger than the printer accepts. Try with fewer pages.",
       "coverApart": "The printer will also ask for the cover, separately.",
-      "cover": "Download the cover (JPG)"
+      "cover": "Download the cover (JPG)",
+      "missing_one": "{{count}} photo could not be found (neither the file nor its preview): its slot stayed white.",
+      "missing_other": "{{count}} photos could not be found (neither the file nor their preview): their slots stayed white."
     },
     "error": "The export could not finish. Please try again; if it happens again, reload the page.",
     "files": {
@@ -182,7 +184,8 @@
       "jpg": "{{title}} - JPG pages.zip",
       "page": "{{title}} - page {{number}}.jpg",
       "share": "{{title}} - to share.pdf"
-    }
+    },
+    "progressLabel": "Export progress"
   },
   "albums": {
     "title": "My albums",

@@ -11,7 +11,7 @@
 | J3 | Recetté le 13/12 (24 OK, 1 bloqué, 0 KO) ; correctif 0.5.1 (A-J3-02 à 05) ; clôture après RM-02 |
 | Décisions récentes | D-14 J3 ; D-15 harnais v1.3 « mode économe » ; D-16 J4 (3 profils, JPG, PDF de partage, EV-05) |
 | Bibliothèque de référence | `D:\Photos`, **6 992 photos** ; album « Test J3 » gardé comme jeu de test jusqu'au nettoyage de TF-J4 |
-| Tests automatiques | 147 (106 unitaires, 41 E2E) |
+| Tests automatiques | 148 (107 unitaires, 41 E2E) |
 | Harnais | v1.3 – `docs/harnais-de-pratiques.md` (§ 10 : mode économe) |
 | Source de vérité | Ce dépôt (`docs/`). Drive `Ambrea` et projet Claude = copies de lecture, rafraîchies à chaque clôture de jalon |
 

@@ -173,7 +173,9 @@
       "reduced_other": "{{count}} photos viennent d'un aperçu réduit, car leur dossier d'origine n'était pas accessible : elles seront moins nettes.",
       "tooLarge": "Ce fichier dépasse la taille acceptée par l'imprimeur. Essayez avec moins de pages.",
       "coverApart": "L'imprimeur vous demandera aussi la couverture, à part.",
-      "cover": "Télécharger la couverture (JPG)"
+      "cover": "Télécharger la couverture (JPG)",
+      "missing_one": "{{count}} photo est introuvable (ni le fichier ni son aperçu) : sa case est restée blanche.",
+      "missing_other": "{{count}} photos sont introuvables (ni le fichier ni leur aperçu) : leurs cases sont restées blanches."
     },
     "error": "L'export n'a pas pu aller au bout. Réessayez ; si cela recommence, rechargez la page.",
     "files": {
@@ -182,7 +184,8 @@
       "jpg": "{{title}} - pages JPG.zip",
       "page": "{{title}} - page {{number}}.jpg",
       "share": "{{title}} - à partager.pdf"
-    }
+    },
+    "progressLabel": "Avancement de l'export"
   },
   "albums": {
     "title": "Mes albums",

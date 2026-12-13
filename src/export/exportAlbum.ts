@@ -1,10 +1,10 @@
-import { FORMAT_MM, type Album } from '../albums/types';
+import { FORMAT_MM, withFormat, type Album } from '../albums/types';
 import { TEMPLATES, lowQuality } from '../editor/layout';
 import type { Page, PageSize } from '../editor/types';
 import { loadThumbnailUrl } from '../library/thumbnailCache';
 import type { PhotoRecord } from '../library/types';
 import { liveSource } from '../sources/registry';
-import { buildPdf, type PdfPage } from './pdf';
+import { PdfBuilder } from './pdf';
 import { printSpec, sideBleed, type PrintProfileId } from './profiles';
 import { canvasJpeg, drawPage, loadFonts, type Picture } from './render';
 import { buildZip } from './zip';
@@ -32,7 +32,7 @@ export function exportWarnings(
   album: Album,
   byFingerprint: Map<string, PhotoRecord>,
 ): ExportWarnings {
-  const size = FORMAT_MM[album.format];
+  const size = FORMAT_MM[withFormat(album).format];
   const result: ExportWarnings = { lowQuality: 0, emptySlots: 0, firstPage: null };
   album.layout?.pages.forEach((page, index) => {
     TEMPLATES[page.template].slots.forEach((_, slot) => {
@@ -73,6 +73,8 @@ export interface ExportResult {
   pages: number;
   /** Photos drawn from their small preview because the original file was not reachable */
   reduced: number;
+  /** Photos found neither as a file nor as a preview: their slot stayed white */
+  missing: number;
   /** Bigger than what the printer accepts */
   tooLarge: boolean;
 }
@@ -152,19 +154,26 @@ async function loadPicture(
   };
 }
 
+interface Counter {
+  reduced: Set<string>;
+  missing: Set<string>;
+}
+
 async function renderPlanned(
   planned: PlannedPage,
   request: ExportRequest,
   canvas: HTMLCanvasElement,
-  counter: { reduced: Set<string> },
+  counter: Counter,
 ): Promise<Uint8Array> {
   const pictures = new Map<string, Picture & { close(): void }>();
   for (const content of planned.page.slots) {
     if (!content || pictures.has(content.fingerprint)) continue;
     const photo = request.byFingerprint.get(content.fingerprint);
-    if (!photo) continue;
-    const picture = await loadPicture(photo);
-    if (!picture) continue;
+    const picture = photo ? await loadPicture(photo) : null;
+    if (!picture) {
+      counter.missing.add(content.fingerprint);
+      continue;
+    }
     if (picture.reduced) counter.reduced.add(content.fingerprint);
     pictures.set(content.fingerprint, picture);
   }
@@ -193,15 +202,39 @@ const throwIfAborted = (signal?: AbortSignal) => {
  * (rule 1). The canvas is reused page after page so memory stays low on a big album.
  */
 export async function exportAlbum(request: ExportRequest): Promise<ExportResult> {
-  const { album, kind, profile, signal } = request;
+  const album = withFormat(request.album);
+  const { kind, profile, signal } = request;
   const planned = plan(album, kind, profile);
   await loadFonts();
   const canvas = document.createElement('canvas');
-  const counter = { reduced: new Set<string>() };
-  const jpegs: Uint8Array[] = [];
+  const counter: Counter = { reduced: new Set(), missing: new Set() };
+  const req = { ...request, album };
+  // Pages go into the PDF (or a Blob for the archive) as soon as they are drawn: no list of
+  // every page in memory on a big album (review of PR #12, finding 2)
+  const pdf =
+    kind === 'jpg'
+      ? null
+      : await PdfBuilder.create({ title: album.title, producer: request.producer });
+  const images: { name: string; data: Blob }[] = [];
   for (let i = 0; i < planned.length; i++) {
     throwIfAborted(signal);
-    jpegs.push(await renderPlanned(planned[i]!, request, canvas, counter));
+    const p = planned[i]!;
+    const jpeg = await renderPlanned(p, req, canvas, counter);
+    if (pdf) {
+      await pdf.addPage({
+        jpeg,
+        widthMm: p.trim.w + p.bleed.left + p.bleed.right,
+        heightMm: p.trim.h + p.bleed.top + p.bleed.bottom,
+        ...(kind === 'print'
+          ? { trim: { x: p.bleed.left, y: p.bleed.top, w: p.trim.w, h: p.trim.h } }
+          : {}),
+      });
+    } else {
+      images.push({
+        name: request.jpegName?.(i + 1, planned.length) ?? `${i + 1}.jpg`,
+        data: new Blob([jpeg as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' }),
+      });
+    }
     request.onProgress?.(i + 1, planned.length);
   }
   throwIfAborted(signal);
@@ -209,40 +242,29 @@ export async function exportAlbum(request: ExportRequest): Promise<ExportResult>
   canvas.height = 0;
 
   let blob: Blob;
-  if (kind === 'jpg') {
-    blob = buildZip(
-      jpegs.map((data, i) => ({
-        name: request.jpegName?.(i + 1, jpegs.length) ?? `${i + 1}.jpg`,
-        data,
-      })),
-    );
+  if (pdf) {
+    blob = new Blob([(await pdf.save()) as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
   } else {
-    const pages: PdfPage[] = jpegs.map((jpeg, i) => {
-      const p = planned[i]!;
-      return {
-        jpeg,
-        widthMm: p.trim.w + p.bleed.left + p.bleed.right,
-        heightMm: p.trim.h + p.bleed.top + p.bleed.bottom,
-        ...(kind === 'print'
-          ? { trim: { x: p.bleed.left, y: p.bleed.top, w: p.trim.w, h: p.trim.h } }
-          : {}),
-      };
-    });
-    const bytes = await buildPdf(pages, { title: album.title, producer: request.producer });
-    blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
+    const entries = [];
+    for (const image of images) {
+      entries.push({ name: image.name, data: new Uint8Array(await image.data.arrayBuffer()) });
+    }
+    blob = buildZip(entries);
   }
   const maxBytes = kind === 'print' ? printSpec(profile, album.format)?.maxBytes : undefined;
   return {
     blob,
     pages: planned.length,
     reduced: counter.reduced.size,
+    missing: counter.missing.size,
     tooLarge: maxBytes !== undefined && blob.size > maxBytes,
   };
 }
 
 /** The cover alone, as a JPEG with the printer's bleed, for printers that want it apart. */
 export async function exportCover(request: ExportRequest): Promise<Blob> {
-  const { album, profile } = request;
+  const album = withFormat(request.album);
+  const { profile } = request;
   const spec = printSpec(profile, album.format);
   const cover = album.layout?.pages[0];
   if (!spec || !cover) throw new ExportUnavailable(profile);
@@ -256,9 +278,9 @@ export async function exportCover(request: ExportRequest): Promise<Blob> {
       bleed: { top: spec.bleed.top, bottom: spec.bleed.bottom, left: bleed, right: bleed },
       colophon: false,
     },
-    { ...request, kind: 'print' },
+    { ...request, album, kind: 'print' },
     canvas,
-    { reduced: new Set() },
+    { reduced: new Set(), missing: new Set() },
   );
   canvas.width = 0;
   return new Blob([jpeg as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' });

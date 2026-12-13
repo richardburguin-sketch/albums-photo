@@ -29,6 +29,10 @@ export const FORMAT_MM: Record<AlbumFormat, { w: number; h: number }> = {
 export const isAlbumFormat = (value: unknown): value is AlbumFormat =>
   typeof value === 'string' && (ALBUM_FORMATS as readonly string[]).includes(value);
 
+/** Albums saved before J4 have no (or an unknown) format: they are square 30 × 30 cm. */
+export const withFormat = (album: Album): Album =>
+  isAlbumFormat(album.format) ? album : { ...album, format: 'square-30' };
+
 /** 2 since J3: optional page layout. A version 1 album is a version 2 album without pages. */
 export const ALBUM_SCHEMA_VERSION = 2;
 

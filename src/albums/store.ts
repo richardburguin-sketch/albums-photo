@@ -4,7 +4,13 @@ import { setUsageProvider } from '../library/usage';
 import { removeFingerprint } from '../editor/layout';
 import type { Layout } from '../editor/types';
 import { getDb } from '../storage/db';
-import { ALBUM_SCHEMA_VERSION, ALBUM_TITLE_MAX, type Album, type AlbumFormat } from './types';
+import {
+  ALBUM_SCHEMA_VERSION,
+  ALBUM_TITLE_MAX,
+  withFormat,
+  type Album,
+  type AlbumFormat,
+} from './types';
 
 export interface AddResult {
   added: number;
@@ -81,7 +87,8 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
     usage: new Map(),
 
     async load() {
-      const albums = await (await getDb()).getAll('albums');
+      // Albums made before J4 get their format here (review of PR #12, finding 1)
+      const albums = (await (await getDb()).getAll('albums')).map(withFormat);
       commit(albums);
       set({ ready: true });
     },

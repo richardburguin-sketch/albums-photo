@@ -25,8 +25,13 @@ type Phase =
 
 const KINDS: ExportKind[] = ['print', 'jpg', 'share'];
 
-/** Characters Windows does not accept in a file name */
-const safeName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, '-').trim();
+/** Characters and endings Windows does not accept in a file name */
+const safeName = (name: string) =>
+  name
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\\/:*?"<>|]+/g, '-')
+    .replace(/[. ]+$/, '')
+    .trim();
 
 function download(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -38,6 +43,14 @@ function download(blob: Blob, fileName: string) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
+
+/** Page count read out to screen readers: by steps of about 10 %, and the last page */
+const announced = (done: number, total: number) => {
+  if (total <= 0) return 0;
+  if (done >= total) return total;
+  const step = Math.ceil(total / 10);
+  return Math.floor(done / step) * step;
+};
 
 const megabytes = (bytes: number) => Math.max(0.1, Math.round(bytes / 1e5) / 10);
 
@@ -101,12 +114,13 @@ export function ExportDialog({
   };
 
   const start = async () => {
-    // First, while the click still counts as a user gesture: read access to the folders
-    await ensureReadAccess(photoSources());
+    // Shown at once, so a double click does not start a second export (review of PR #12)
+    setPhase({ name: 'running', done: 0, total: 0 });
     const controller = new AbortController();
     abort.current = controller;
-    setPhase({ name: 'running', done: 0, total: 0 });
     try {
+      // While the click still counts as a user gesture: read access to the folders
+      await ensureReadAccess(photoSources());
       const result = await exportAlbum({
         ...request(kind),
         signal: controller.signal,
@@ -127,9 +141,20 @@ export function ExportDialog({
     }
   };
 
+  const [coverError, setCoverError] = useState(false);
   const downloadCover = async () => {
-    const blob = await exportCover(request('print'));
-    download(blob, safeName(t('export.files.cover', { title: album.title, profile: profileName })));
+    setCoverError(false);
+    try {
+      await ensureReadAccess(photoSources());
+      const blob = await exportCover(request('print'));
+      download(
+        blob,
+        safeName(t('export.files.cover', { title: album.title, profile: profileName })),
+      );
+    } catch (error) {
+      console.error('Ambrea: cover export failed', error);
+      setCoverError(true);
+    }
   };
 
   const running = phase.name === 'running';
@@ -174,13 +199,26 @@ export function ExportDialog({
       }
     >
       {phase.name === 'running' && (
-        <div className="export__progress" role="status">
-          <p>
+        <div className="export__progress">
+          <p aria-hidden="true">
             {phase.total > 0
               ? t('export.progress', { done: phase.done, total: phase.total })
               : t('export.preparing')}
           </p>
-          <progress max={phase.total || 1} value={phase.done} />
+          <progress
+            max={phase.total || 1}
+            value={phase.done}
+            aria-label={t('export.progressLabel')}
+          />
+          {/* Screen readers hear the progress by steps of 10 %, not at every page */}
+          <p className="visually-hidden" role="status">
+            {announced(phase.done, phase.total) > 0
+              ? t('export.progress', {
+                  done: announced(phase.done, phase.total),
+                  total: phase.total,
+                })
+              : t('export.preparing')}
+          </p>
         </div>
       )}
 
@@ -200,6 +238,11 @@ export function ExportDialog({
               {t('export.done.reduced', { count: phase.result.reduced })}
             </p>
           )}
+          {phase.result.missing > 0 && (
+            <p className="export__warn">
+              {t('export.done.missing', { count: phase.result.missing })}
+            </p>
+          )}
           {phase.result.tooLarge && <p className="export__warn">{t('export.done.tooLarge')}</p>}
           {kind === 'print' && (
             <>
@@ -211,6 +254,11 @@ export function ExportDialog({
               >
                 {t('export.done.cover')}
               </button>
+              {coverError && (
+                <p className="export__warn" role="alert">
+                  {t('export.error')}
+                </p>
+              )}
             </>
           )}
         </div>

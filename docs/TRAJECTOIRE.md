@@ -55,6 +55,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-J3-02 à 05 | Clavier de l'éditeur (flèches depuis le bandeau, focus après « Vider la case », ordre de tabulation) ; EN « Slot » | Recette J3 | 0.5.1 | Livrée |
 | EV-18 | Ordre recto / verso : l'éditeur montre la page 2 à gauche, alors qu'à l'impression la 1re page intérieure est à droite (fond perdu Blurb calculé côté imprimé) ; aligner l'affichage sur le livre imprimé | Développement J4 | Après RM-04 | À arbitrer |
 | EV-19 | Taille des PDF imprimeur sur un très grand album (pages en image à 300 dpi) ; découpage ou compression si RM-04 bute sur la limite de 200 Mo | Développement J4 | Après RM-04 | À arbitrer |
+| EV-21 | Fenêtre d'export plus simple pour une non-technicienne : choisir par intention (« Imprimer un livre », « Envoyer à la famille ») et replier le choix de l'imprimeur | Relecture PR #12 | Après RM-02 / RM-04 | À arbitrer |
 | EV-20 | Migrer dans `docs/tests/` le reste des fichiers de tests (tests fonctionnels J0 à J3, recette utilisateur, README) | ETAT (mode économe) | Avant clôture J4 | Planifiée |
 
 ## Prochaines étapes

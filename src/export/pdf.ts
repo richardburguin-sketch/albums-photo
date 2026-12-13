@@ -13,27 +13,31 @@ export interface PdfPage {
 }
 
 /**
- * Builds a PDF with one full-page image per page. Pages are drawn by Ambrea at the print
+ * PDF with one full-page image per page, built page after page so a big album never holds
+ * every page twice in memory (review of PR #12). Pages are drawn by Ambrea at the print
  * resolution, so fonts are part of the images and nothing depends on the printer's fonts.
  * No metadata from the photos reaches the file: images are re-encoded from a canvas, which
  * drops EXIF and GPS data (TF-J4-12).
  */
-export async function buildPdf(
-  pages: PdfPage[],
-  info: { title: string; producer: string },
-): Promise<Uint8Array> {
-  const doc = await PDFDocument.create();
-  doc.setTitle(info.title);
-  doc.setProducer(info.producer);
-  doc.setCreator(info.producer);
-  doc.setAuthor('');
-  doc.setSubject('');
-  doc.setKeywords([]);
-  for (const p of pages) {
+export class PdfBuilder {
+  private constructor(private readonly doc: PDFDocument) {}
+
+  static async create(info: { title: string; producer: string }): Promise<PdfBuilder> {
+    const doc = await PDFDocument.create();
+    doc.setTitle(info.title);
+    doc.setProducer(info.producer);
+    doc.setCreator(info.producer);
+    doc.setAuthor('');
+    doc.setSubject('');
+    doc.setKeywords([]);
+    return new PdfBuilder(doc);
+  }
+
+  async addPage(p: PdfPage): Promise<void> {
     const width = p.widthMm * PT_PER_MM;
     const height = p.heightMm * PT_PER_MM;
-    const page = doc.addPage([width, height]);
-    const image = await doc.embedJpg(p.jpeg);
+    const page = this.doc.addPage([width, height]);
+    const image = await this.doc.embedJpg(p.jpeg);
     page.drawImage(image, { x: 0, y: 0, width, height });
     if (p.trim) {
       // PDF boxes start at the bottom-left corner
@@ -46,5 +50,18 @@ export async function buildPdf(
       );
     }
   }
-  return doc.save();
+
+  save(): Promise<Uint8Array> {
+    return this.doc.save();
+  }
+}
+
+/** Whole PDF from a list of pages (small documents, tests) */
+export async function buildPdf(
+  pages: PdfPage[],
+  info: { title: string; producer: string },
+): Promise<Uint8Array> {
+  const builder = await PdfBuilder.create(info);
+  for (const page of pages) await builder.addPage(page);
+  return builder.save();
 }
