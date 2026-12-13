@@ -107,8 +107,8 @@ export function favoriteFingerprints(): string[] {
 }
 
 /**
- * Automatic de-duplication (decision D-10, EV-14): files with the same content fingerprint are
- * shown once — the first in gallery order. Nothing is deleted; unsupported files are kept.
+ * Native de-duplication (decisions D-10 then D-13): files with the same content fingerprint are
+ * always shown once — the first in gallery order. Nothing is deleted; unsupported files are kept.
  */
 export function dedupePhotos(photos: PhotoRecord[]): PhotoRecord[] {
   const seen = new Set<string>();

@@ -2,7 +2,7 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.5** | 13/12/2026 | Décision D-10 (copies identiques), dépôt renommé `ambrea` – POC en cours (J0, J1, J1.5 et J2 livrés) |
+| **v0.6** | 13/12/2026 | Décision D-13 : dédoublonnage natif ; décisions de cadrage de J3 – POC en cours (J0, J1, J1.5 et J2 livrés) |
 
 > Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
@@ -15,7 +15,8 @@
 | v0.2 | 12/12/2026 | Plusieurs utilisateurs avec leur compte Google ; partage nominatif ; menus « Mes albums » et « Partagés avec moi » ; bascule FR/EN ; contraintes Google Photos et Drive ; service en ligne Supabase ; 15 idées du marché | `Archives/cahier-des-charges-v0.2.md` |
 | v0.3 | 12/12/2026 | Décision D-01 : partage **album par album uniquement**. Décision D-02 : reconnaissance des visages **en local seulement, sur activation explicite** (nouveau § 5.7). Idées du marché déplacées dans un document dédié. Ajout d'un journal des décisions (§ 12) | `archives/cahier-des-charges-v0.3.md` |
 | v0.4 | 12/12/2026 | Nom de l'application : **Ambrea** (D-06). Nouveau § 13 « Identité de marque et design system » : devise, positionnement, logos, palette « Light & Airy » (D-07), intégration « Warm » (D-08), impression via des partenaires et mention « Made with Ambrea » (D-09). Exigence non fonctionnelle « Respect du design system ». Nouveau § 14 « Avancement du POC » | `Archives/cahier-des-charges-v0.4.md` |
-| **v0.5** | 13/12/2026 | Décision **D-10** : regroupement des **copies identiques** par une option « Dédoublonnage automatique », les quasi-doublons restant en V1 (§ 5.2). Décision **D-11** : dépôt et adresse renommés `ambrea` (point ouvert n° 6 clos). Décision **D-12** : harnais de pratiques et Trajectoire adoptés. § 14 mis à jour (J1.5 et J2 livrés) | – (version en vigueur) |
+| v0.5 | 13/12/2026 | Décision **D-10** : regroupement des **copies identiques** par une option « Dédoublonnage automatique », les quasi-doublons restant en V1 (§ 5.2). Décision **D-11** : dépôt et adresse renommés `ambrea` (point ouvert n° 6 clos). Décision **D-12** : harnais de pratiques et Trajectoire adoptés. § 14 mis à jour (J1.5 et J2 livrés) | `Archives/cahier-des-charges-v0.5.md` |
+| **v0.6** | 13/12/2026 | Décision **D-13** : dédoublonnage des copies identiques **natif**, sans option (remplace l'option de D-10). Décision **D-14** : cadrage de J3 (6 modèles de page, remplissage automatique, vue en double page). § 5.2 et § 14 mis à jour | – (version en vigueur) |
 
 ---
 
@@ -112,7 +113,7 @@ Barre d'application : recherche, **sélecteur de langue FR | EN**, avatar et men
 | Badge « dans N albums » et filtre « jamais utilisée » | MVP |
 | Filtres : période, source, orientation | MVP |
 | Regroupement automatique par événement (photos proches dans le temps) | V1 |
-| Copies identiques (même fichier) regroupées à l'affichage, option « Dédoublonnage automatique » cochable au choix d'un dossier (D-10) | POC (v0.4.1) |
+| Copies identiques (même fichier) regroupées à l'affichage, de façon native et toujours active (D-10, D-13) | POC (v0.4.2) |
 | Doublons et rafales (empreinte visuelle) : garder la meilleure | V1 |
 | Détection du flou | V2 |
 | « Meilleurs moments » : présélection automatique d'un événement | V2 |
@@ -252,6 +253,8 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-10 | 13/12/2026 | **Copies identiques** : option « Dédoublonnage automatique », proposée là où l'on choisit un dossier, cochée par défaut et décochable ; les fichiers au contenu identique ne s'affichent qu'une fois. Rien n'est supprimé ni déplacé. Les quasi-doublons (rafales, retouches) restent en V1 | Règle n° 6 du `CLAUDE.md` amendée ; § 5.2 ; v0.4.1 ; avertissement quand un dossier choisi en contient un déjà ajouté |
 | D-11 | 13/12/2026 | Dépôt GitHub et adresse renommés **`ambrea`** : https://richardburguin-sketch.github.io/ambrea/ | Base du navigateur conservée sous son nom technique d'origine, pour garder les bibliothèques déjà analysées |
 | D-12 | 13/12/2026 | **Harnais de pratiques** (cycle de jalon en 8 étapes, relecture hors contexte avec revue de sécurité, recette commune, fiche utilisatrice) et **Trajectoire** (plan d'évolution version après version) adoptés comme cadre de travail durable | `00 Pilotage/` ; résumé dans le `CLAUDE.md` du dépôt |
+| D-13 | 13/12/2026 | **Dédoublonnage natif** : les copies identiques ne s'affichent qu'une fois, toujours, sans case à cocher. Remplace l'option prévue par D-10. Rien n'est supprimé ni déplacé sur le disque | Règle n° 6 du `CLAUDE.md` ; v0.4.2 ; l'avertissement « dossier imbriqué » est conservé |
+| D-14 | 13/12/2026 | **Cadrage de J3 (éditeur)** : 6 modèles de page pour le POC (1 photo pleine page, 1 photo avec légende, 2 côte à côte, 1 grande et 1 petite, grille de 4, couverture) ; **remplissage automatique** inclus ; **vue en double page** comme un livre ouvert | § 5.4 ; les autres modèles du § 5.4 viendront après le POC ; campagne TF-J3 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 
@@ -302,8 +305,8 @@ Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `toke
 | J0 | 0.1 | Socle : Vite + React + TypeScript, FR/EN, tests, CI, déploiement GitHub Pages | Livré |
 | J1 | 0.2 – 0.2.1 | Bibliothèque : dossier local en lecture seule, indexation, galerie, favoris, vue grand format ; dates lues dans le nom de fichier | Livré, recetté |
 | J1.5 | 0.3 | Design system Ambrea, nom, adresse `/ambrea/` | Livré, recetté (RM-DS-01 validé) |
-| J2 | 0.4 – 0.4.1 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP ; arrêter l'analyse, gérer ses dossiers, dédoublonnage automatique | Livré, recetté (21/21) ; v0.4.1 en recette ; fiche utilisatrice RM-J2 à faire |
-| J3 | 0.5 | Éditeur de pages | À venir |
+| J2 | 0.4 – 0.4.2 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP ; arrêter l'analyse, gérer ses dossiers, dédoublonnage natif | Livré, recetté (21/21) ; re-recette v0.4.2 et fiche utilisatrice RM-J2 à faire |
+| J3 | 0.5 | Éditeur de pages : 6 modèles, légendes, recadrage, remplissage automatique, vue en double page (D-14) | En cours |
 | J4 | 0.6 | Export PDF / JPG | À venir |
 | J5 | 1.0 | Recette et rapport | À venir |
 

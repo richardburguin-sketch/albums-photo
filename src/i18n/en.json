@@ -69,10 +69,6 @@
     "addDialogText_one": "Which album should this photo go in?",
     "addDialogText_other": "Which album should these {{count}} photos go in?",
     "newAlbum": "New album…",
-    "dedupe": {
-      "label": "Automatic de-duplication",
-      "hint": "Identical copies of the same photo are shown only once. Nothing is deleted from your disk."
-    },
     "hiddenCopies_one": "{{count}} identical copy hidden",
     "hiddenCopies_other": "{{count}} identical copies hidden"
   },
@@ -203,10 +199,9 @@
       "title": "Some photos are already in your library",
       "contains": "The folder “{{picked}}” contains “{{existing}}”, already in your library.",
       "inside": "The folder “{{picked}}” is inside “{{existing}}”, already in your library.",
-      "dedupeOn": "With automatic de-duplication, each photo will be shown only once.",
-      "dedupeOff": "Automatic de-duplication is off: these photos will appear twice.",
       "continue": "Continue",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "dedupe": "Each photo will be shown only once: identical copies are grouped automatically."
     },
     "removeError": "The folder could not be removed. Please try again."
   }

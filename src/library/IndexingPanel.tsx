@@ -3,6 +3,7 @@ import { currentLanguage } from '../i18n';
 import { formatNumber } from '../i18n/format';
 import { pickFolder } from './folderPicker';
 import { LocalFolderSource } from '../sources/LocalFolderSource';
+import { folderName } from './FolderDialogs';
 import { useLibrary } from './store';
 
 /** Progress of the indexing, its result, and the "resume" banner after an interruption. */
@@ -33,7 +34,7 @@ export function IndexingPanel() {
         <div className="indexing__card">
           <p className="indexing__title">
             {indexing.status === 'scanning'
-              ? t('indexing.scanning', { folder: indexing.sourceLabel })
+              ? t('indexing.scanning', { folder: folderName({ label: indexing.sourceLabel }, t) })
               : t('indexing.progress', {
                   done: formatNumber(indexing.done, language),
                   total: formatNumber(indexing.total, language),
@@ -99,7 +100,10 @@ export function IndexingPanel() {
           <div key={state.sourceId} className="indexing__card indexing__card--warning">
             <p>
               {t('indexing.interrupted', {
-                folder: sources.find((s) => s.id === state.sourceId)?.label ?? '',
+                folder: (() => {
+                  const record = sources.find((s) => s.id === state.sourceId);
+                  return record ? folderName(record, t) : '';
+                })(),
                 done: formatNumber(state.done, language),
                 total: formatNumber(state.total, language),
               })}

@@ -9,9 +9,7 @@ import { IndexingPanel } from './IndexingPanel';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 import { PhotoViewer } from './PhotoViewer';
 import { pickFolder } from './folderPicker';
-import { DedupeOption } from './DedupeOption';
 import { FoldersDialog } from './FolderDialogs';
-import { useSettings } from './settings';
 import { dedupePhotos, filterPhotos, useLibrary, type LibraryFilter } from './store';
 
 const FILTERS: LibraryFilter[] = ['all', 'favorites', 'unused'];
@@ -20,9 +18,8 @@ const FILTERS: LibraryFilter[] = ['all', 'favorites', 'unused'];
 export function LibraryView() {
   const { t } = useTranslation();
   const allPhotos = useLibrary((s) => s.photos);
-  const dedupe = useSettings((s) => s.dedupe);
-  // Identical copies shown once when "Dédoublonnage automatique" is on (D-10)
-  const photos = useMemo(() => (dedupe ? dedupePhotos(allPhotos) : allPhotos), [allPhotos, dedupe]);
+  // Identical copies are always shown once: native de-duplication (decision D-13)
+  const photos = useMemo(() => dedupePhotos(allPhotos), [allPhotos]);
   const hiddenCopies = allPhotos.length - photos.length;
   const [managingFolders, setManagingFolders] = useState(false);
   const manageRef = useRef<HTMLButtonElement>(null);
@@ -50,7 +47,7 @@ export function LibraryView() {
     if (!selecting) setSelected(new Set());
   }, [selecting]);
 
-  // Photos hidden meanwhile (de-duplication ticked, folder removed) leave the selection, so the
+  // Photos hidden meanwhile (folder removed, identical copy now shown in its place) leave the selection, so the
   // count on the button is always what will be added
   useEffect(() => {
     setSelected((current) => {
@@ -161,7 +158,6 @@ export function LibraryView() {
               {t('library.pickFolder')}
             </button>
           </div>
-          <DedupeOption compact />
         </div>
       </div>
 

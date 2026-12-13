@@ -25,8 +25,10 @@ export async function findNesting(
         return { kind: 'contains', existing: record };
       if (existing.handle.resolve && (await existing.handle.resolve(picked)))
         return { kind: 'inside', existing: record };
-    } catch {
-      // A folder that cannot be compared (permission gone): no warning for it
+    } catch (error) {
+      // A folder that cannot be compared (permission gone): no warning for it. Logged, so a
+      // missing warning can be diagnosed in the console (A-v041-03)
+      console.warn('Ambrea: folder comparison failed', error);
     }
   }
   return null;

@@ -4,7 +4,6 @@ import type { TFunction } from 'i18next';
 import { Dialog } from '../ui/Dialog';
 import { useToast } from '../ui/toast';
 import { useFolderPrompt } from './folderPrompt';
-import { useSettings } from './settings';
 import { useLibrary } from './store';
 import type { SourceRecord } from './types';
 
@@ -31,6 +30,18 @@ export function FoldersDialog({
   const removeSource = useLibrary((s) => s.removeSource);
   const show = useToast((s) => s.show);
   const [confirming, setConfirming] = useState<SourceRecord | null>(null);
+  // After "Annuler", focus returns to the row of the folder that was chosen
+  const [lastChosen, setLastChosen] = useState<string | null>(null);
+  const rowRefs = useRef(new Map<string, HTMLButtonElement>());
+  // Read when the list opens again, once its buttons exist
+  const lastChosenRef = useMemo(
+    () => ({
+      get current() {
+        return lastChosen ? (rowRefs.current.get(lastChosen) ?? null) : null;
+      },
+    }),
+    [lastChosen],
+  );
   const cancelRef = useRef<HTMLButtonElement>(null);
   const counts = useMemo(() => {
     const map = new Map<string, number>();
@@ -43,6 +54,7 @@ export function FoldersDialog({
   if (confirming) {
     return (
       <Dialog
+        key="confirm"
         title={t('folders.confirmTitle', { name: folderName(confirming, t) })}
         onClose={() => setConfirming(null)}
         initialFocus={cancelRef}
@@ -83,8 +95,10 @@ export function FoldersDialog({
 
   return (
     <Dialog
+      key="list"
       title={t('folders.title')}
       onClose={onClose}
+      initialFocus={lastChosen ? lastChosenRef : undefined}
       returnFocusTo={returnFocusTo}
       testId="folders-dialog"
       actions={
@@ -94,7 +108,7 @@ export function FoldersDialog({
       }
     >
       <p>{t('folders.intro')}</p>
-      {busy && <p className="option__hint">{t('folders.busy')}</p>}
+      {busy && <p className="folders__busy">{t('folders.busy')}</p>}
       <ul className="choice-list">
         {sources.map((source) => (
           <li key={source.id} className="choice-list__row">
@@ -107,7 +121,14 @@ export function FoldersDialog({
               className="button button--quiet"
               disabled={busy}
               aria-label={t('folders.removeLabel', { name: folderName(source, t) })}
-              onClick={() => setConfirming(source)}
+              ref={(el) => {
+                if (el) rowRefs.current.set(source.id, el);
+                else rowRefs.current.delete(source.id);
+              }}
+              onClick={() => {
+                setLastChosen(source.id);
+                setConfirming(source);
+              }}
             >
               {t('folders.remove')}
             </button>
@@ -123,7 +144,6 @@ export function NestedFolderDialog() {
   const { t } = useTranslation();
   const pending = useFolderPrompt((s) => s.pending);
   const answer = useFolderPrompt((s) => s.answer);
-  const dedupe = useSettings((s) => s.dedupe);
   const cancelRef = useRef<HTMLButtonElement>(null);
   if (!pending) return null;
   const { nesting, pickedLabel } = pending;
@@ -159,7 +179,7 @@ export function NestedFolderDialog() {
           values,
         )}
       </p>
-      <p>{t(dedupe ? 'folders.nested.dedupeOn' : 'folders.nested.dedupeOff')}</p>
+      <p>{t('folders.nested.dedupe')}</p>
     </Dialog>
   );
 }

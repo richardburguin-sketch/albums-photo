@@ -11,9 +11,7 @@ test.describe('J2 campaign fixes', () => {
     await page.goto('./');
   });
 
-  test('EV-14 a folder added twice is shown once with "Dédoublonnage automatique"', async ({
-    page,
-  }) => {
+  test('EV-14 / D-13 a folder added twice is shown once, natively', async ({ page }) => {
     await loadFolder(page);
     await page.getByRole('button', { name: 'OK' }).click();
     // The 2024 sub-folder, added on its own: its photos are already in the library
@@ -21,13 +19,9 @@ test.describe('J2 campaign fixes', () => {
     const summary = page.getByTestId('library-summary');
     await expect(summary).toContainText(`${photos.length} photos`);
     await expect(summary).toContainText(`${in2024} copies identiques masquées`);
-    await page.getByRole('checkbox', { name: 'Dédoublonnage automatique' }).uncheck();
-    await expect(summary).toContainText(`${photos.length + in2024} photos`);
-    // The choice is kept after a reload
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
     await page.reload();
-    await expect(
-      page.getByRole('checkbox', { name: 'Dédoublonnage automatique' }),
-    ).not.toBeChecked();
+    await expect(summary).toContainText(`${in2024} copies identiques masquées`);
   });
 
   test('EV-13 "Gérer mes dossiers" removes a folder; "Arrêter l\'analyse" is offered', async ({

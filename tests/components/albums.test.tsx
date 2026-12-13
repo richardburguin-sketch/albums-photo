@@ -191,21 +191,18 @@ describe('Albums', () => {
     ).toBeInTheDocument();
   });
 
-  // v0.4.1 (J2 campaign): de-duplication option and folder management
-  it('CT-J2-06 "Dédoublonnage automatique" hides identical copies and can be unticked', async () => {
-    const user = userEvent.setup();
+  // v0.4.1 (J2 campaign): native de-duplication and folder management
+  it('CT-J2-06 identical copies are always shown once (native de-duplication, D-13)', async () => {
     const photos = makePhotos(4);
     const copies = photos.slice(0, 2).map((p) => ({ ...p, id: `t|${p.path}`, sourceId: 't' }));
     await seedLibrary([...photos, ...copies]);
     render(<LibraryView />);
-    const summary = screen.getByTestId('library-summary');
-    expect(summary).toHaveTextContent('4 photos · 2 copies identiques masquées');
-    const box = screen.getByRole('checkbox', { name: 'Dédoublonnage automatique' });
-    expect(box).toBeChecked();
-    await user.click(box);
-    expect(summary).toHaveTextContent('6 photos');
-    expect(summary).not.toHaveTextContent('masquées');
-    await user.click(box);
+    expect(screen.getByTestId('library-summary')).toHaveTextContent(
+      '4 photos · 2 copies identiques masquées',
+    );
+    // No option to tick any more: it is a built-in behaviour
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('photo-tile')).toHaveLength(4);
   });
 
   it('CT-J2-07 "Gérer mes dossiers" removes a folder after confirmation, files untouched', async () => {
@@ -232,8 +229,16 @@ describe('Albums', () => {
     await user.click(within(dialog).getByRole('button', { name: /Retirer le dossier Racine/ }));
     dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent('Les photos restent sur votre disque');
+    // A-v041-02: the confirmation really opens, with the focus on "Annuler"
+    expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveFocus();
     await user.click(within(dialog).getByRole('button', { name: 'Annuler' }));
     expect(useLibrary.getState().photos).toHaveLength(8);
+    // Back to the list, focus on the row of the folder that was chosen
+    expect(
+      within(screen.getByRole('dialog', { name: 'Mes dossiers de photos' })).getByRole('button', {
+        name: /Retirer le dossier Racine/,
+      }),
+    ).toHaveFocus();
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: /Retirer le dossier Racine/ }),
     );
