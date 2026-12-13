@@ -4,7 +4,6 @@ import type { TFunction } from 'i18next';
 import { Dialog } from '../ui/Dialog';
 import { useToast } from '../ui/toast';
 import { useFolderPrompt } from './folderPrompt';
-import { useSettings } from './settings';
 import { useLibrary } from './store';
 import type { SourceRecord } from './types';
 
@@ -43,6 +42,7 @@ export function FoldersDialog({
   if (confirming) {
     return (
       <Dialog
+        key="confirm"
         title={t('folders.confirmTitle', { name: folderName(confirming, t) })}
         onClose={() => setConfirming(null)}
         initialFocus={cancelRef}
@@ -83,6 +83,7 @@ export function FoldersDialog({
 
   return (
     <Dialog
+      key="list"
       title={t('folders.title')}
       onClose={onClose}
       returnFocusTo={returnFocusTo}
@@ -123,7 +124,6 @@ export function NestedFolderDialog() {
   const { t } = useTranslation();
   const pending = useFolderPrompt((s) => s.pending);
   const answer = useFolderPrompt((s) => s.answer);
-  const dedupe = useSettings((s) => s.dedupe);
   const cancelRef = useRef<HTMLButtonElement>(null);
   if (!pending) return null;
   const { nesting, pickedLabel } = pending;
@@ -159,7 +159,7 @@ export function NestedFolderDialog() {
           values,
         )}
       </p>
-      <p>{t(dedupe ? 'folders.nested.dedupeOn' : 'folders.nested.dedupeOff')}</p>
+      <p>{t('folders.nested.dedupe')}</p>
     </Dialog>
   );
 }

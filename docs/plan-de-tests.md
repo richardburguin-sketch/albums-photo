@@ -56,7 +56,7 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | UT-J2-07 | Sauvegarde forgée (revue de sécurité) | Fichier refusé s'il n'est pas une sauvegarde Ambrea, identifiants et empreintes vérifiés, champs inconnus ignorés, taille limitée |
 | UT-J2-08 | Sauvegarde avec des favoris dont la photo n'est plus dans la bibliothèque | Favoris tous exportés (relecture PR #6) |
 | UT-J2-09 | Import d'une sauvegarde plus ancienne qu'un album local | La version la plus récente de l'album est conservée (relecture PR #6) |
-| UT-J2-10 | Dédoublonnage automatique (D-10) | Une seule photo par empreinte ; fichiers non pris en charge conservés ; rien n'est supprimé |
+| UT-J2-10 | Dédoublonnage natif (D-10, D-13) | Une seule photo par empreinte ; fichiers non pris en charge conservés ; rien n'est supprimé |
 | UT-J2-11 | Retirer un dossier (EV-13) | Photos, miniatures et état d'analyse du dossier retirés ; favoris et photos d'albums conservés |
 | UT-J2-12 | Arrêter l'analyse (EV-13) | Arrêt pendant la recherche : rien à reprendre ; arrêt pendant l'analyse : bandeau « Reprendre » |
 | UT-J2-13 | Dossier imbriqué (EV-14) | Détecte un dossier choisi qui contient, ou se trouve dans, un dossier déjà ajouté |
@@ -81,8 +81,8 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | CT-J2-03 | Album | « Ajouter des photos » depuis un album ; suppression avec confirmation | Retour à l'album avec les photos ; « Annuler » ne supprime rien ; la bibliothèque reste intacte |
 | CT-J2-04 | Album | « Ajouter des photos » avec une bibliothèque vide | Bandeau avec « Annuler » et bouton « Ajouter un dossier de photos » : jamais d'impasse |
 | CT-J2-05 | Albums | Double Entrée sur « Créer » ; photo introuvable | Un seul album créé ; bouton « Retirer la photo introuvable de l'album » |
-| CT-J2-06 | Bibliothèque | Case « Dédoublonnage automatique » | Copies masquées et comptées ; décocher les réaffiche |
-| CT-J2-07 | Bibliothèque | « Gérer mes dossiers » puis « Retirer ce dossier » | Confirmation ; « Annuler » ne change rien ; dossier retiré, notification |
+| CT-J2-06 | Bibliothèque | Copies identiques (dédoublonnage natif, D-13) | Copies masquées et comptées ; aucune case à cocher |
+| CT-J2-07 | Bibliothèque | « Gérer mes dossiers » puis « Retirer ce dossier » | Confirmation avec le focus sur « Annuler » (A-v041-02) ; « Annuler » ne change rien et garde le focus dans la fenêtre ; dossier retiré, notification |
 
 ## 3. Parcours de bout en bout (E2E – Playwright)
 
@@ -107,7 +107,7 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | E2E-J2-02 | Recharger ; ouvrir l'album ; renommer ; supprimer | Album conservé ; vue grand format limitée à l'album ; suppression confirmée |
 | E2E-J2-03 | Politique de sécurité (CSP) | Balise présente dans la page publiée ; aucune requête bloquée ni envoyée ailleurs |
 | RESP-01 | Accueil, bibliothèque et albums en tablette (1024 × 768, 768 × 1024) et smartphone (412 × 915) | Aucun défilement horizontal ; navigation accessible ; captures jointes (EV-10) |
-| E2E-J2-04 | Un sous-dossier ajouté en plus du dossier parent | Copies masquées avec le dédoublonnage, affichées sans ; choix conservé après rechargement |
+| E2E-J2-04 | Un sous-dossier ajouté en plus du dossier parent | Copies masquées nativement, y compris après rechargement ; aucune case à cocher |
 | E2E-J2-05 | « Arrêter l'analyse » visible pendant l'analyse ; « Gérer mes dossiers » retire un dossier | Dossier retiré, copies plus comptées |
 | E2E-J2-06 | Barre de sélection dans une fenêtre peu haute | Toujours visible après défilement (A-J2-02) |
 

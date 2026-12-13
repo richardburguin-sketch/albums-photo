@@ -69,10 +69,6 @@
     "addDialogText_one": "Dans quel album ajouter cette photo ?",
     "addDialogText_other": "Dans quel album ajouter ces {{count}} photos ?",
     "newAlbum": "Nouvel album…",
-    "dedupe": {
-      "label": "Dédoublonnage automatique",
-      "hint": "Les copies identiques d'une même photo ne s'affichent qu'une fois. Rien n'est supprimé de votre disque."
-    },
     "hiddenCopies_one": "{{count}} copie identique masquée",
     "hiddenCopies_other": "{{count}} copies identiques masquées"
   },
@@ -203,10 +199,9 @@
       "title": "Des photos sont déjà dans votre bibliothèque",
       "contains": "Le dossier « {{picked}} » contient « {{existing}} », déjà dans votre bibliothèque.",
       "inside": "Le dossier « {{picked}} » se trouve dans « {{existing}} », déjà dans votre bibliothèque.",
-      "dedupeOn": "Avec le dédoublonnage automatique, chaque photo ne s'affichera qu'une fois.",
-      "dedupeOff": "Le dédoublonnage automatique est désactivé : ces photos apparaîtront en double.",
       "continue": "Continuer",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "dedupe": "Chaque photo ne s'affichera qu'une fois : les copies identiques sont regroupées automatiquement."
     },
     "removeError": "Le dossier n'a pas pu être retiré. Réessayez."
   }
