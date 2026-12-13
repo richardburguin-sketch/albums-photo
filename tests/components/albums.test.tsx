@@ -191,7 +191,7 @@ describe('Albums', () => {
     ).toBeInTheDocument();
   });
 
-  // v0.4.1 (J2 campaign): de-duplication option and folder management
+  // v0.4.1 (J2 campaign): native de-duplication and folder management
   it('CT-J2-06 identical copies are always shown once (native de-duplication, D-13)', async () => {
     const photos = makePhotos(4);
     const copies = photos.slice(0, 2).map((p) => ({ ...p, id: `t|${p.path}`, sourceId: 't' }));
@@ -233,10 +233,12 @@ describe('Albums', () => {
     expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveFocus();
     await user.click(within(dialog).getByRole('button', { name: 'Annuler' }));
     expect(useLibrary.getState().photos).toHaveLength(8);
-    // Back to the list, focus kept inside the dialog
-    expect(screen.getByRole('dialog', { name: 'Mes dossiers de photos' })).toContainElement(
-      document.activeElement as HTMLElement,
-    );
+    // Back to the list, focus on the row of the folder that was chosen
+    expect(
+      within(screen.getByRole('dialog', { name: 'Mes dossiers de photos' })).getByRole('button', {
+        name: /Retirer le dossier Racine/,
+      }),
+    ).toHaveFocus();
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: /Retirer le dossier Racine/ }),
     );

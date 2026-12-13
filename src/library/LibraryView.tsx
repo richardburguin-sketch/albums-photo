@@ -47,7 +47,7 @@ export function LibraryView() {
     if (!selecting) setSelected(new Set());
   }, [selecting]);
 
-  // Photos hidden meanwhile (de-duplication ticked, folder removed) leave the selection, so the
+  // Photos hidden meanwhile (folder removed, identical copy now shown in its place) leave the selection, so the
   // count on the button is always what will be added
   useEffect(() => {
     setSelected((current) => {

@@ -100,10 +100,10 @@ export function IndexingPanel() {
           <div key={state.sourceId} className="indexing__card indexing__card--warning">
             <p>
               {t('indexing.interrupted', {
-                folder: folderName(
-                  { label: sources.find((s) => s.id === state.sourceId)?.label ?? '' },
-                  t,
-                ),
+                folder: (() => {
+                  const record = sources.find((s) => s.id === state.sourceId);
+                  return record ? folderName(record, t) : '';
+                })(),
                 done: formatNumber(state.done, language),
                 total: formatNumber(state.total, language),
               })}

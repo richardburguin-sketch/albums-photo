@@ -697,6 +697,11 @@ button:focus-visible {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.folders__busy {
+  margin: 0 0 var(--amb-space-3);
+  color: var(--amb-text-muted);
+  font-size: var(--amb-text-sm);
+}
 .choice-list__row {
   display: flex;
   flex-wrap: wrap;
