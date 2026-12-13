@@ -25,8 +25,41 @@ interface EditorState {
 
 /** Every change is saved at once: nothing to lose if the tab is closed (UT-J3-08). */
 function persist(albumId: string | null, layout: Layout | null) {
+  cancelPending();
   if (albumId && layout) void useAlbums.getState().setLayout(albumId, layout);
 }
+
+/**
+ * During a gesture (dragging a crop, typing a caption) the album is saved at most every 300 ms,
+ * and at once when the gesture ends or the page is left (review of PR #9, C-1).
+ */
+const GESTURE_SAVE_DELAY = 300;
+let pending: { timer: ReturnType<typeof setTimeout>; albumId: string; layout: Layout } | null =
+  null;
+
+function cancelPending() {
+  if (pending) clearTimeout(pending.timer);
+  pending = null;
+}
+
+function persistSoon(albumId: string | null, layout: Layout | null) {
+  if (!albumId || !layout) return;
+  if (pending) clearTimeout(pending.timer);
+  pending = {
+    albumId,
+    layout,
+    timer: setTimeout(() => flushPending(), GESTURE_SAVE_DELAY),
+  };
+}
+
+/** Writes a save waiting for its delay, if any */
+export function flushPending(): void {
+  const waiting = pending;
+  cancelPending();
+  if (waiting) void useAlbums.getState().setLayout(waiting.albumId, waiting.layout);
+}
+
+if (typeof window !== 'undefined') window.addEventListener('pagehide', flushPending);
 
 export const useEditor = create<EditorState>()((set, get) => ({
   albumId: null,
@@ -39,6 +72,7 @@ export const useEditor = create<EditorState>()((set, get) => ({
 
   close: () => {
     get().end();
+    flushPending();
     set({ albumId: null, layout: null, past: [], future: [], gestureStart: null });
   },
 
@@ -63,12 +97,13 @@ export const useEditor = create<EditorState>()((set, get) => ({
   preview: (next) => {
     if (!get().gestureStart) get().begin();
     set({ layout: next });
-    persist(get().albumId, next);
+    persistSoon(get().albumId, next);
   },
 
   end: () => {
     const { gestureStart, layout, past } = get();
     if (!gestureStart) return;
+    flushPending();
     set({
       gestureStart: null,
       ...(layout !== gestureStart
@@ -98,5 +133,6 @@ export const useEditor = create<EditorState>()((set, get) => ({
 
 /** Tests only */
 export function resetEditorForTests(): void {
+  cancelPending();
   useEditor.setState({ albumId: null, layout: null, past: [], future: [], gestureStart: null });
 }

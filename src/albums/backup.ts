@@ -85,8 +85,12 @@ function parseSlot(value: unknown, items: Set<string>): SlotContent | null {
   };
 }
 
-function parsePage(value: unknown, index: number, items: Set<string>): Page {
-  if (!isRecord(value) || typeof value.template !== 'string' || !(value.template in TEMPLATES))
+function parsePage(value: unknown, index: number, items: Set<string>, seen: Set<string>): Page {
+  if (
+    !isRecord(value) ||
+    typeof value.template !== 'string' ||
+    !Object.hasOwn(TEMPLATES, value.template)
+  )
     throw new BackupError('page');
   const template = value.template as TemplateId;
   if ((index === 0) !== (template === 'cover')) throw new BackupError('page template');
@@ -94,7 +98,11 @@ function parsePage(value: unknown, index: number, items: Set<string>): Page {
   const slots = Array.isArray(value.slots) ? value.slots : [];
   const texts = Array.isArray(value.texts) ? value.texts : [];
   return {
-    id: typeof value.id === 'string' && PAGE_ID.test(value.id) ? value.id : emptyPage(template).id,
+    // Page ids are React keys: a missing, invalid or repeated one gets a new id (C-5)
+    id:
+      typeof value.id === 'string' && PAGE_ID.test(value.id) && !seen.has(value.id)
+        ? value.id
+        : emptyPage(template).id,
     template,
     slots: model.slots.map((_, i) => parseSlot(slots[i] ?? null, items)),
     texts: model.texts.map((box, i) => {
@@ -109,7 +117,12 @@ function parseLayout(value: unknown, items: Set<string>): Layout | undefined {
   if (value === undefined || value === null) return undefined;
   if (!isRecord(value) || !Array.isArray(value.pages)) throw new BackupError('layout');
   if (value.pages.length === 0 || value.pages.length > MAX_PAGES) throw new BackupError('layout');
-  const pages = value.pages.map((page, i) => parsePage(page, i, items));
+  const seen = new Set<string>();
+  const pages = value.pages.map((page, i) => {
+    const parsed = parsePage(page, i, items, seen);
+    seen.add(parsed.id);
+    return parsed;
+  });
   // Inside pages come by two
   if ((pages.length - 1) % 2 === 1) pages.push(emptyPage('single-caption'));
   return { pages };

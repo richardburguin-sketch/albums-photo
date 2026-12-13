@@ -227,14 +227,14 @@
       "label": "Actions de mise en page",
       "undo": "Annuler",
       "redo": "Rétablir",
-      "addPage": "Ajouter une page",
+      "addPage": "Ajouter une double page",
       "autofill": "Remplir automatiquement",
       "undoLabel": "Annuler la dernière action",
       "redoLabel": "Rétablir l'action annulée"
     },
     "refill": {
       "title": "Remplir à nouveau automatiquement ?",
-      "text": "La mise en page actuelle sera remplacée. Vous pourrez revenir en arrière avec « Annuler ».",
+      "text": "La mise en page actuelle sera remplacée. Tant que vous restez sur cet écran, « Annuler » permet de revenir en arrière.",
       "confirm": "Remplir",
       "cancel": "Annuler"
     },
@@ -271,7 +271,8 @@
       "single-caption": "Une photo et sa légende",
       "two-side": "Deux photos côte à côte",
       "large-small": "Une grande et une petite",
-      "grid-4": "Quatre photos"
+      "grid-4": "Quatre photos",
+      "captionLost": "La légende de cette page sera retirée."
     },
     "slot": {
       "label": "Case {{number}} sur {{total}}, {{photo}}",
@@ -279,7 +280,7 @@
       "missing": "photo introuvable",
       "change": "Changer la photo",
       "crop": "Recadrer",
-      "clear": "Retirer la photo",
+      "clear": "Vider la case",
       "lowQuality": "Cette photo risque d'être floue à l'impression",
       "actionsLabel": "Actions sur la photo"
     },
@@ -305,12 +306,25 @@
       "choose": "Choisir une photo pour la case",
       "chooseHint": "Cliquez sur une photo pour la mettre dans la case choisie, ou faites-la glisser sur une case.",
       "cancel": "Annuler",
-      "dragLabel": "Photo {{photo}} : glisser sur une case",
-      "place": "Mettre {{photo}} dans la case"
+      "place": "Mettre {{photo}} dans la case",
+      "placedLabel": "{{photo}}, déjà placée",
+      "selectFirst": "Pour placer une photo, choisissez d'abord une case de la page."
     },
     "narrow": "Pour mettre en page confortablement, préférez un ordinateur ou une tablette.",
     "toast": {
       "filled": "Enregistré, pour toujours."
+    },
+    "dnd": {
+      "photoRole": "photo à placer",
+      "spreadRole": "double page",
+      "photoInstructions": "Pour placer cette photo au clavier, choisissez d'abord une case de la page, puis cette photo.",
+      "spreadInstructions": "Pour changer l'ordre des pages au clavier, utilisez les boutons « Déplacer vers la gauche » et « Déplacer vers la droite ».",
+      "picked": "Photo saisie : déposez-la sur une case.",
+      "over": "Au-dessus de la case {{number}}, page {{page}}.",
+      "dropped": "Photo placée dans la case {{number}}, page {{page}}.",
+      "cancelled": "Déplacement annulé.",
+      "spreadPicked": "Double page saisie.",
+      "spreadMoved": "Double page déplacée."
     }
   }
 }

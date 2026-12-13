@@ -86,6 +86,9 @@ describe('Page editor (J3)', () => {
       'Toutes les photos sont placées.',
     );
     await waitFor(() => expect(placedFingerprints(album(id).layout!).size).toBe(13));
+    // Drag and drop help is in French and points to the keyboard way (review B-1)
+    expect(document.body.textContent).not.toMatch(/To pick up|draggable item/);
+    expect(document.body.textContent).toContain('choisissez d’abord une case'.replace('’', "'"));
   });
 
   // CT-J3-02

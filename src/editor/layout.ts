@@ -113,12 +113,20 @@ export function changeTemplate(layout: Layout, pageIndex: number, template: Temp
     return {
       ...page,
       template,
-      slots: t.slots.map((_, i) => (placed[i] ? { ...placed[i], crop: CENTERED } : null)),
+      // Photos keep their crop: it still fills the new box, whatever its shape
+      slots: t.slots.map((_, i) => placed[i] ?? null),
       texts: t.texts.map((box, i) =>
         box.role === 'title' ? (page.texts[i] ?? null) : (oldTexts[i] ?? ''),
       ),
     };
   });
+}
+
+/** True when a template change would drop a written caption (shown in the chooser, C-6) */
+export function captionLost(page: Page, template: TemplateId): boolean {
+  const written = page.texts.filter((text) => text !== null && text.trim() !== '').length;
+  const room = TEMPLATES[template].texts.filter((box) => box.role === 'caption').length;
+  return written > room;
 }
 
 export function placePhoto(
@@ -196,6 +204,20 @@ export function unplaced(layout: Layout, fingerprints: string[]): string[] {
 export interface FillPhoto {
   fingerprint: string;
   takenAt: number;
+}
+
+/**
+ * Album photos for the automatic fill, with their date. A photo missing from the library
+ * (folder removed) goes last, so it never ends up on the cover (review of PR #9, C-2).
+ */
+export function fillPhotos(
+  fingerprints: string[],
+  lookup: (fingerprint: string) => { takenAt: number } | undefined,
+): FillPhoto[] {
+  return fingerprints.map((fingerprint) => ({
+    fingerprint,
+    takenAt: lookup(fingerprint)?.takenAt ?? Number.MAX_SAFE_INTEGER,
+  }));
 }
 
 /** Order of the inside templates used by the automatic fill, so the book has some rhythm. */

@@ -5,14 +5,16 @@ import {
   useDraggable,
   useSensor,
   useSensors,
+  type Announcements,
   type DragEndEvent,
+  type ScreenReaderInstructions,
 } from '@dnd-kit/core';
 import { SortableContext, horizontalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { useAlbums } from '../albums/store';
-import type { Album } from '../albums/types';
 import { useNav } from '../app/nav';
 import { usePhotoLabel } from '../library/PhotoTile';
 import { photosByFingerprint, useLibrary } from '../library/store';
@@ -25,9 +27,11 @@ import {
   TEMPLATES,
   addSpread,
   autoFill,
+  captionLost,
   changeTemplate,
   clearSlot,
   emptyPage,
+  fillPhotos,
   moveSpread,
   placePhoto,
   placedFingerprints,
@@ -40,7 +44,14 @@ import {
 } from './layout';
 import { PageView, type SlotRef } from './PageView';
 import { useEditor } from './store';
-import { INSIDE_TEMPLATES, MAX_ZOOM, type Crop, type Layout, type TemplateId } from './types';
+import {
+  INSIDE_TEMPLATES,
+  MAX_ZOOM,
+  type Crop,
+  type Layout,
+  type Page,
+  type TemplateId,
+} from './types';
 
 type Mode = 'idle' | 'choose' | 'crop';
 
@@ -72,15 +83,16 @@ function TemplatePreview({ template }: { template: TemplateId }) {
 }
 
 function TemplateDialog({
-  current,
+  page,
   onChoose,
   onClose,
 }: {
-  current: TemplateId;
+  page: Page;
   onChoose(template: TemplateId): void;
   onClose(): void;
 }) {
   const { t } = useTranslation();
+  const current = page.template;
   return (
     <Dialog
       title={t('editor.templates.title')}
@@ -110,6 +122,9 @@ function TemplateDialog({
                     – {t('editor.templates.current')}
                   </span>
                 )}
+                {template !== current && captionLost(page, template) && (
+                  <span className="template-choice__warn">{t('editor.templates.captionLost')}</span>
+                )}
               </span>
             </button>
           </li>
@@ -119,7 +134,7 @@ function TemplateDialog({
   );
 }
 
-function PanelPhoto({
+const PanelPhoto = memo(function PanelPhoto({
   fingerprint,
   photo,
   placed,
@@ -151,15 +166,18 @@ function PanelPhoto({
         ref={setNodeRef}
         type="button"
         className="panel-photo__button"
+        {...listeners}
+        {...attributes}
+        aria-roledescription={t('editor.dnd.photoRole')}
         aria-label={
           canPlace
             ? t('editor.photos.place', { photo: label })
-            : t('editor.photos.dragLabel', { photo: label })
+            : placed
+              ? t('editor.photos.placedLabel', { photo: label })
+              : label
         }
         data-testid="panel-photo"
         data-fingerprint={fingerprint}
-        {...listeners}
-        {...attributes}
         // Keyboard and click: put the photo in the chosen box (dnd-kit keeps the pointer drag)
         onClick={() => canPlace && onPlace(fingerprint)}
         onKeyDown={(event) => {
@@ -174,26 +192,50 @@ function PanelPhoto({
       {placed && <span className="panel-photo__placed">{t('editor.photos.placed')}</span>}
     </li>
   );
+});
+
+interface StripItemProps {
+  spread: number;
+  /** dnd-kit id, made of the page ids so it follows the spread when it moves (null: the cover) */
+  sortId: string | null;
+  pages: Page[];
+  firstIndex: number;
+  albumTitle: string;
+  byFingerprint: Map<string, PhotoRecord>;
+  current: boolean;
+  onGo(spread: number): void;
+  label: string;
 }
 
-function StripItem({
+/** Strip entries are redrawn only when one of their pages changes (200 photos, C-1) */
+function sameStripItem(a: StripItemProps, b: StripItemProps): boolean {
+  return (
+    a.spread === b.spread &&
+    a.sortId === b.sortId &&
+    a.firstIndex === b.firstIndex &&
+    a.albumTitle === b.albumTitle &&
+    a.byFingerprint === b.byFingerprint &&
+    a.current === b.current &&
+    a.label === b.label &&
+    a.onGo === b.onGo &&
+    a.pages.length === b.pages.length &&
+    a.pages.every((page, i) => page === b.pages[i])
+  );
+}
+
+const StripItem = memo(function StripItem({
   spread,
-  layout,
-  album,
+  sortId,
+  pages,
+  firstIndex,
+  albumTitle,
   byFingerprint,
   current,
   onGo,
   label,
-}: {
-  spread: number;
-  layout: Layout;
-  album: Album;
-  byFingerprint: Map<string, PhotoRecord>;
-  current: boolean;
-  onGo(): void;
-  label: string;
-}) {
-  const sortable = useSortable({ id: `spread:${spread}`, disabled: spread === 0 });
+}: StripItemProps) {
+  const { t } = useTranslation();
+  const sortable = useSortable({ id: sortId ?? 'cover', disabled: sortId === null });
   const style = {
     transform: CSS.Transform.toString(sortable.transform),
     transition: sortable.transition,
@@ -204,17 +246,18 @@ function StripItem({
         type="button"
         className="strip__button"
         aria-current={current ? 'true' : undefined}
-        onClick={onGo}
-        {...(spread === 0 ? {} : sortable.listeners)}
-        {...(spread === 0 ? {} : sortable.attributes)}
+        onClick={() => onGo(spread)}
+        {...(sortId === null ? {} : sortable.listeners)}
+        {...(sortId === null ? {} : sortable.attributes)}
+        aria-roledescription={sortId === null ? undefined : t('editor.dnd.spreadRole')}
       >
         <span className="strip__pages" aria-hidden="true">
-          {spreadPages(layout, spread).map((index) => (
+          {pages.map((page, i) => (
             <PageView
-              key={layout.pages[index]!.id}
-              page={layout.pages[index]!}
-              pageIndex={index}
-              albumTitle={album.title}
+              key={page.id}
+              page={page}
+              pageIndex={firstIndex + i}
+              albumTitle={albumTitle}
               byFingerprint={byFingerprint}
             />
           ))}
@@ -223,7 +266,13 @@ function StripItem({
       </button>
     </li>
   );
-}
+}, sameStripItem);
+
+/** Ids used by the strip: the ids of a spread's pages, so they follow the spread when it moves */
+const spreadSortId = (layout: Layout, spread: number) =>
+  `spread:${spreadPages(layout, spread)
+    .map((i) => layout.pages[i]!.id)
+    .join('+')}`;
 
 /** Page editor of an album (J3): double-page view, templates, crops, captions, undo / redo. */
 export function EditorView({ id }: { id: string }) {
@@ -232,8 +281,22 @@ export function EditorView({ id }: { id: string }) {
   const photos = useLibrary((s) => s.photos);
   const go = useNav((s) => s.go);
   const show = useToast((s) => s.show);
-  const editor = useEditor();
-  const layout = editor.albumId === id ? editor.layout : null;
+  const editor = useEditor(
+    useShallow((s) => ({
+      albumId: s.albumId,
+      layout: s.layout,
+      canUndo: s.past.length > 0 || s.gestureStart !== null,
+      canRedo: s.future.length > 0,
+      apply: s.apply,
+      begin: s.begin,
+      preview: s.preview,
+      end: s.end,
+      undo: s.undo,
+      redo: s.redo,
+    })),
+  );
+  // Before the editor opens the album (first render), show its saved pages, not the welcome
+  const layout = editor.albumId === id ? editor.layout : (album?.layout ?? null);
   const [spread, setSpread] = useState(0);
   const [selected, setSelected] = useState<SlotRef | null>(null);
   const [mode, setMode] = useState<Mode>('idle');
@@ -242,7 +305,8 @@ export function EditorView({ id }: { id: string }) {
   const pagesRef = useRef<HTMLDivElement>(null);
 
   const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
-  const fingerprints = useMemo(() => album?.items.map((i) => i.fingerprint) ?? [], [album]);
+  const items = album?.items;
+  const fingerprints = useMemo(() => items?.map((i) => i.fingerprint) ?? [], [items]);
 
   // Opens the album in the editor once; later album saves come from the editor itself
   useEffect(() => {
@@ -274,16 +338,15 @@ export function EditorView({ id }: { id: string }) {
     setMode('idle');
   };
 
+  // The welcome screen goes away with its buttons: keep the keyboard focus on the page (C-3)
+  const focusTitle = () =>
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('.editor__title')?.focus());
+
   const fill = () => {
-    const next = autoFill(
-      fingerprints.map((fingerprint) => ({
-        fingerprint,
-        takenAt: byFingerprint.get(fingerprint)?.takenAt ?? 0,
-      })),
-    );
-    editor.apply(next);
+    editor.apply(autoFill(fillPhotos(fingerprints, (f) => byFingerprint.get(f))));
     goSpread(0);
     show('editor.toast.filled');
+    focusTitle();
   };
 
   const startBlank = () => {
@@ -291,6 +354,19 @@ export function EditorView({ id }: { id: string }) {
       pages: [emptyPage('cover'), emptyPage('single-caption'), emptyPage('single-caption')],
     });
     goSpread(0);
+    focusTitle();
+  };
+
+  // After an undo or a redo the chosen box may no longer exist: start again from nothing
+  const undo = () => {
+    editor.undo();
+    setSelected(null);
+    setMode('idle');
+  };
+  const redo = () => {
+    editor.redo();
+    setSelected(null);
+    setMode('idle');
   };
 
   const place = (fingerprint: string, target: SlotRef | null = selected) => {
@@ -299,6 +375,14 @@ export function EditorView({ id }: { id: string }) {
     setSelected(target);
     setMode('idle');
   };
+
+  // Stable callbacks for the memoised panel and strip entries
+  const latest = useRef({ place, goSpread });
+  useEffect(() => {
+    latest.current = { place, goSpread };
+  });
+  const onPlace = useCallback((fingerprint: string) => latest.current.place(fingerprint), []);
+  const onGo = useCallback((s: number) => latest.current.goSpread(s), []);
 
   const selectedContent =
     layout && selected ? (layout.pages[selected.page]?.slots[selected.slot] ?? null) : null;
@@ -357,12 +441,16 @@ export function EditorView({ id }: { id: string }) {
       if (ctrl && event.key.toLowerCase() === 'z' && !event.shiftKey) {
         event.preventDefault();
         useEditor.getState().undo();
+        setSelected(null);
+        setMode('idle');
       } else if (
         ctrl &&
         (event.key.toLowerCase() === 'y' || (event.key.toLowerCase() === 'z' && event.shiftKey))
       ) {
         event.preventDefault();
         useEditor.getState().redo();
+        setSelected(null);
+        setMode('idle');
       } else if (
         !ctrl &&
         mode !== 'crop' &&
@@ -392,8 +480,9 @@ export function EditorView({ id }: { id: string }) {
 
   const onStripEnd = (event: DragEndEvent) => {
     if (!layout || !event.over) return;
-    const from = Number(String(event.active.id).split(':')[1]);
-    const to = Number(String(event.over.id).split(':')[1]);
+    const ids = Array.from({ length: spreadCount(layout) }, (_, s) => spreadSortId(layout, s));
+    const from = ids.indexOf(String(event.active.id));
+    const to = ids.indexOf(String(event.over.id));
     if (from > 0 && to > 0 && from !== to) {
       editor.apply(moveSpread(layout, from, to));
       setSpread(to);
@@ -403,7 +492,39 @@ export function EditorView({ id }: { id: string }) {
   if (!album) return null;
 
   const placed = layout ? placedFingerprints(layout) : new Set<string>();
-  const notPlaced = layout ? unplaced(layout, fingerprints).length : fingerprints.length;
+  // Photos missing from the library are not shown in the panel: do not count them either
+  const present = fingerprints.filter((f) => byFingerprint.has(f));
+  const notPlaced = layout ? unplaced(layout, present).length : present.length;
+
+  // dnd-kit's built-in texts are English and mention a keyboard drag that does not exist here
+  const photoAnnouncements: Announcements = {
+    onDragStart: () => t('editor.dnd.picked'),
+    onDragOver: ({ over }) => {
+      const target = over?.data.current as SlotRef | undefined;
+      return target
+        ? t('editor.dnd.over', { number: target.slot + 1, page: target.page + 1 })
+        : undefined;
+    },
+    onDragEnd: ({ over }) => {
+      const target = over?.data.current as SlotRef | undefined;
+      return target
+        ? t('editor.dnd.dropped', { number: target.slot + 1, page: target.page + 1 })
+        : t('editor.dnd.cancelled');
+    },
+    onDragCancel: () => t('editor.dnd.cancelled'),
+  };
+  const photoInstructions: ScreenReaderInstructions = {
+    draggable: t('editor.dnd.photoInstructions'),
+  };
+  const stripAnnouncements: Announcements = {
+    onDragStart: () => t('editor.dnd.spreadPicked'),
+    onDragOver: () => undefined,
+    onDragEnd: ({ over }) => (over ? t('editor.dnd.spreadMoved') : t('editor.dnd.cancelled')),
+    onDragCancel: () => t('editor.dnd.cancelled'),
+  };
+  const stripInstructions: ScreenReaderInstructions = {
+    draggable: t('editor.dnd.spreadInstructions'),
+  };
 
   if (!layout) {
     return (
@@ -442,7 +563,14 @@ export function EditorView({ id }: { id: string }) {
   const indexes = spreadPages(layout, current);
 
   return (
-    <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+    <DndContext
+      sensors={sensors}
+      onDragEnd={onDragEnd}
+      accessibility={{
+        announcements: photoAnnouncements,
+        screenReaderInstructions: photoInstructions,
+      }}
+    >
       <main className="editor">
         <div className="editor__top">
           <button
@@ -456,13 +584,13 @@ export function EditorView({ id }: { id: string }) {
           <h1 className="editor__title" data-focus-fallback tabIndex={-1}>
             {t('editor.title')} – {album.title}
           </h1>
-          <div className="editor__toolbar" role="toolbar" aria-label={t('editor.toolbar.label')}>
+          <div className="editor__toolbar" role="group" aria-label={t('editor.toolbar.label')}>
             <button
               type="button"
               className="button button--secondary"
               aria-label={t('editor.toolbar.undoLabel')}
-              disabled={editor.past.length === 0 && !editor.gestureStart}
-              onClick={() => editor.undo()}
+              disabled={!editor.canUndo}
+              onClick={undo}
             >
               {t('editor.toolbar.undo')}
             </button>
@@ -470,8 +598,8 @@ export function EditorView({ id }: { id: string }) {
               type="button"
               className="button button--secondary"
               aria-label={t('editor.toolbar.redoLabel')}
-              disabled={editor.future.length === 0}
-              onClick={() => editor.redo()}
+              disabled={!editor.canRedo}
+              onClick={redo}
             >
               {t('editor.toolbar.redo')}
             </button>
@@ -703,6 +831,9 @@ export function EditorView({ id }: { id: string }) {
                 ? t('editor.photos.unplaced', { count: notPlaced })
                 : t('editor.photos.allPlaced')}
             </p>
+            {!selected && notPlaced > 0 && (
+              <p className="panel__hint">{t('editor.photos.selectFirst')}</p>
+            )}
             {mode === 'choose' && selected && (
               <div className="panel__choose" role="status">
                 <strong>{t('editor.photos.choose')}</strong>
@@ -729,37 +860,42 @@ export function EditorView({ id }: { id: string }) {
                     fingerprint={fingerprint}
                     photo={byFingerprint.get(fingerprint) ?? null}
                     placed={placed.has(fingerprint)}
-                    canPlace={mode === 'choose' && selected !== null}
-                    onPlace={(f) => place(f)}
+                    canPlace={selected !== null}
+                    onPlace={onPlace}
                   />
                 ))}
             </ul>
           </aside>
         </div>
 
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onStripEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={onStripEnd}
+          accessibility={{
+            announcements: stripAnnouncements,
+            screenReaderInstructions: stripInstructions,
+          }}
+        >
+          {/* The cover is not sortable: it always stays first */}
           <SortableContext
-            items={Array.from({ length: count }, (_, s) => `spread:${s}`)}
+            items={Array.from({ length: count - 1 }, (_, i) => spreadSortId(layout, i + 1))}
             strategy={horizontalListSortingStrategy}
           >
             <nav className="strip" aria-label={t('editor.spread.stripLabel')}>
               <ol className="strip__list">
                 {Array.from({ length: count }, (_, s) => (
                   <StripItem
-                    key={
-                      s === 0
-                        ? 'cover'
-                        : spreadPages(layout, s)
-                            .map((i) => layout.pages[i]!.id)
-                            .join('+')
-                    }
+                    key={s === 0 ? 'cover' : spreadSortId(layout, s)}
                     spread={s}
-                    layout={layout}
-                    album={album}
+                    sortId={s === 0 ? null : spreadSortId(layout, s)}
+                    pages={spreadPages(layout, s).map((i) => layout.pages[i]!)}
+                    firstIndex={spreadPages(layout, s)[0]!}
+                    albumTitle={album.title}
                     byFingerprint={byFingerprint}
                     current={s === current}
                     label={spreadLabel(s)}
-                    onGo={() => goSpread(s)}
+                    onGo={onGo}
                   />
                 ))}
               </ol>
@@ -770,7 +906,7 @@ export function EditorView({ id }: { id: string }) {
 
         {dialog === 'template' && layout.pages[templatePage] && (
           <TemplateDialog
-            current={layout.pages[templatePage]!.template}
+            page={layout.pages[templatePage]!}
             onClose={() => setDialog(null)}
             onChoose={(template) => {
               setDialog(null);

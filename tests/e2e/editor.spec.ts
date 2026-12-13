@@ -44,7 +44,7 @@ test.describe('Page editor (J3)', () => {
     await noSeriousViolation(page);
 
     // A new spread, then drag a photo from the panel onto its empty box
-    await page.getByRole('button', { name: 'Ajouter une page' }).click();
+    await page.getByRole('button', { name: 'Ajouter une double page' }).click();
     await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 4-5 sur \d+$/);
     const target = page.getByTestId('slot').first();
     await expect(target).toHaveAccessibleName(/vide/);
@@ -115,7 +115,7 @@ test.describe('Page editor (J3)', () => {
 
     // Auto-fill again asks first, then places every photo
     await page
-      .getByRole('toolbar')
+      .getByRole('group', { name: 'Actions de mise en page' })
       .getByRole('button', { name: 'Remplir automatiquement' })
       .click();
     await page.getByRole('dialog').getByRole('button', { name: 'Remplir' }).click();
