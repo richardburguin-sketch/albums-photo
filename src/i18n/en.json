@@ -68,7 +68,13 @@
     "addDialogTitle": "Add to an album",
     "addDialogText_one": "Which album should this photo go in?",
     "addDialogText_other": "Which album should these {{count}} photos go in?",
-    "newAlbum": "New album…"
+    "newAlbum": "New album…",
+    "dedupe": {
+      "label": "Automatic de-duplication",
+      "hint": "Identical copies of the same photo are shown only once. Nothing is deleted from your disk."
+    },
+    "hiddenCopies_one": "{{count}} identical copy hidden",
+    "hiddenCopies_other": "{{count}} identical copies hidden"
   },
   "gallery": {
     "label": "Photos sorted by date",
@@ -102,7 +108,8 @@
     "resume": "Resume",
     "error": "The analysis could not finish. Check that the folder is still available, then try again.",
     "skippedFolders_one": "{{count}} folder could not be read and was skipped (system or protected folder).",
-    "skippedFolders_other": "{{count}} folders could not be read and were skipped (system or protected folders)."
+    "skippedFolders_other": "{{count}} folders could not be read and were skipped (system or protected folders).",
+    "stop": "Stop the analysis"
   },
   "viewer": {
     "label": "Large photo view",
@@ -173,5 +180,31 @@
     "hint": "The backup holds your albums and favourites, not your photos.",
     "imported": "Backup imported: {{albums}} album(s), {{favorites}} favourite(s).",
     "invalid": "This file is not a valid Ambrea backup."
+  },
+  "folders": {
+    "manage": "Manage my folders",
+    "title": "My photo folders",
+    "intro": "The folders Ambrea reads to show your photos.",
+    "count_one": "{{count}} photo",
+    "count_other": "{{count}} photos",
+    "driveRoot": "Root of a drive",
+    "remove": "Remove this folder",
+    "removeLabel": "Remove the folder {{name}}",
+    "busy": "Analysis in progress: stop it before removing this folder.",
+    "close": "Close",
+    "confirmTitle": "Remove the folder “{{name}}” from Ambrea?",
+    "confirmText": "The photos stay on your disk: they only disappear from Ambrea. Your albums and favourites are kept; if you add this folder again, its photos will come back.",
+    "confirm": "Remove",
+    "cancel": "Cancel",
+    "removed": "Folder removed. Your photos are still on your disk.",
+    "nested": {
+      "title": "Some photos are already in your library",
+      "contains": "The folder “{{picked}}” contains “{{existing}}”, already in your library.",
+      "inside": "The folder “{{picked}}” is inside “{{existing}}”, already in your library.",
+      "dedupeOn": "With automatic de-duplication, each photo will be shown only once.",
+      "dedupeOff": "Automatic de-duplication is off: these photos will appear twice.",
+      "continue": "Continue",
+      "cancel": "Cancel"
+    }
   }
 }

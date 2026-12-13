@@ -15,6 +15,7 @@ export function IndexingPanel() {
   const error = useLibrary((s) => s.error);
   const dismissSummary = useLibrary((s) => s.dismissSummary);
   const indexFolder = useLibrary((s) => s.indexFolder);
+  const stopIndexing = useLibrary((s) => s.stopIndexing);
   const busy = indexing.status === 'scanning' || indexing.status === 'indexing';
 
   const resume = async (sourceId: string) => {
@@ -64,6 +65,9 @@ export function IndexingPanel() {
             </div>
           )}
           <p className="indexing__hint">{t('indexing.keepOpen')}</p>
+          <button type="button" className="button button--secondary" onClick={stopIndexing}>
+            {t('indexing.stop')}
+          </button>
         </div>
       )}
 

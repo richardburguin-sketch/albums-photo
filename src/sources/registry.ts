@@ -14,6 +14,10 @@ export function registerSource(source: PhotoSource): void {
   live.set(source.id, source);
 }
 
+export function unregisterSource(id: string): void {
+  live.delete(id);
+}
+
 export async function saveSource(source: PhotoSource): Promise<SourceRecord> {
   const db = await getDb();
   const existing = await db.get('sources', source.id);

@@ -25,15 +25,15 @@ npm run perf       # PERF-01 : indexation de 1 000 photos (hors verify)
 
 ## Avancement du POC
 
-| Étape | Contenu                                                  | État          |
-| ----- | -------------------------------------------------------- | ------------- |
-| J0    | Socle : Vite + React + TS, FR/EN, tests, CI, déploiement | ✅            |
-| J1    | Bibliothèque : dossier local, indexation, galerie        | ✅            |
-| J1.5  | Design system Ambrea : marque, couleurs, polices, logos  | ✅            |
-| J2    | Albums multiples, barre latérale, sauvegarde             | 🧪 en recette |
-| J3    | Éditeur de pages                                         | ⏳            |
-| J4    | Export PDF / JPG                                         | ⏳            |
-| J5    | Recette et rapport                                       | ⏳            |
+| Étape | Contenu                                                                         | État          |
+| ----- | ------------------------------------------------------------------------------- | ------------- |
+| J0    | Socle : Vite + React + TS, FR/EN, tests, CI, déploiement                        | ✅            |
+| J1    | Bibliothèque : dossier local, indexation, galerie                               | ✅            |
+| J1.5  | Design system Ambrea : marque, couleurs, polices, logos                         | ✅            |
+| J2    | Albums multiples, barre latérale, sauvegarde ; v0.4.1 : dossiers, dédoublonnage | 🧪 en recette |
+| J3    | Éditeur de pages                                                                | ⏳            |
+| J4    | Export PDF / JPG                                                                | ⏳            |
+| J5    | Recette et rapport                                                              | ⏳            |
 
 ## Bibliothèque (J1)
 

@@ -9,14 +9,22 @@ import { IndexingPanel } from './IndexingPanel';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 import { PhotoViewer } from './PhotoViewer';
 import { pickFolder } from './folderPicker';
-import { filterPhotos, useLibrary, type LibraryFilter } from './store';
+import { DedupeOption } from './DedupeOption';
+import { FoldersDialog } from './FolderDialogs';
+import { useSettings } from './settings';
+import { dedupePhotos, filterPhotos, useLibrary, type LibraryFilter } from './store';
 
 const FILTERS: LibraryFilter[] = ['all', 'favorites', 'unused'];
 
 /** "Ma bibliothèque": all indexed photos, by year and month. */
 export function LibraryView() {
   const { t } = useTranslation();
-  const photos = useLibrary((s) => s.photos);
+  const allPhotos = useLibrary((s) => s.photos);
+  const dedupe = useSettings((s) => s.dedupe);
+  // Identical copies shown once when "Dédoublonnage automatique" is on (D-10)
+  const photos = useMemo(() => (dedupe ? dedupePhotos(allPhotos) : allPhotos), [allPhotos, dedupe]);
+  const hiddenCopies = allPhotos.length - photos.length;
+  const [managingFolders, setManagingFolders] = useState(false);
   const sources = useLibrary((s) => s.sources);
   const filter = useLibrary((s) => s.filter);
   const setFilter = useLibrary((s) => s.setFilter);
@@ -115,16 +123,31 @@ export function LibraryView() {
           <p className="library__summary" data-testid="library-summary">
             {t('library.count', { count: supported })}
             {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
+            {hiddenCopies > 0 && ` · ${t('library.hiddenCopies', { count: hiddenCopies })}`}
           </p>
         </div>
-        <button
-          type="button"
-          // A single primary (amber) button per screen: it becomes secondary once photos are in
-          className={photos.length === 0 ? 'button' : 'button button--secondary'}
-          onClick={() => void pickFolder()}
-        >
-          {t('library.pickFolder')}
-        </button>
+        <div className="library__sources">
+          <div className="library__source-buttons">
+            {sources.length > 0 && (
+              <button
+                type="button"
+                className="button button--quiet"
+                onClick={() => setManagingFolders(true)}
+              >
+                {t('folders.manage')}
+              </button>
+            )}
+            <button
+              type="button"
+              // A single primary (amber) button per screen: it becomes secondary once photos are in
+              className={photos.length === 0 ? 'button' : 'button button--secondary'}
+              onClick={() => void pickFolder()}
+            >
+              {t('library.pickFolder')}
+            </button>
+          </div>
+          <DedupeOption compact />
+        </div>
       </div>
 
       <IndexingPanel />
@@ -230,6 +253,8 @@ export function LibraryView() {
           )}
         </>
       )}
+
+      {managingFolders && <FoldersDialog onClose={() => setManagingFolders(false)} />}
 
       {choosingAlbum && (
         <AddToAlbumDialog

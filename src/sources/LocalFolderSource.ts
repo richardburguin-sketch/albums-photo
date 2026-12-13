@@ -20,6 +20,8 @@ export interface ReadOnlyDirectoryHandle {
   getDirectoryHandle(name: string): Promise<ReadOnlyDirectoryHandle>;
   getFileHandle(name: string): Promise<ReadOnlyFileHandle>;
   isSameEntry?(other: ReadOnlyDirectoryHandle): Promise<boolean>;
+  /** Path of a descendant from this folder, or null (read-only, used for EV-14) */
+  resolve?(possibleDescendant: ReadOnlyDirectoryHandle): Promise<string[] | null>;
   queryPermission?(descriptor: ReadPermission): Promise<PermissionState>;
   requestPermission?(descriptor: ReadPermission): Promise<PermissionState>;
 }

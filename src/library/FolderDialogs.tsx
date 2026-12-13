@@ -1,0 +1,152 @@
+import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { Dialog } from '../ui/Dialog';
+import { useToast } from '../ui/toast';
+import { useFolderPrompt } from './folderPrompt';
+import { useSettings } from './settings';
+import { useLibrary } from './store';
+import type { SourceRecord } from './types';
+
+/** Readable name of a source folder: the root of a drive has no name of its own. */
+export function folderName(record: Pick<SourceRecord, 'label'>, t: TFunction): string {
+  return !record.label || record.label === '\\' || record.label === '/'
+    ? t('folders.driveRoot')
+    : record.label;
+}
+
+/** "Mes dossiers de photos": the folders read by Ambrea, each removable (EV-13). */
+export function FoldersDialog({ onClose }: { onClose(): void }) {
+  const { t } = useTranslation();
+  const sources = useLibrary((s) => s.sources);
+  const photos = useLibrary((s) => s.photos);
+  const indexing = useLibrary((s) => s.indexing);
+  const removeSource = useLibrary((s) => s.removeSource);
+  const show = useToast((s) => s.show);
+  const [confirming, setConfirming] = useState<SourceRecord | null>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const counts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of photos)
+      if (p.status === 'ok') map.set(p.sourceId, (map.get(p.sourceId) ?? 0) + 1);
+    return map;
+  }, [photos]);
+  const busy = indexing.status === 'scanning' || indexing.status === 'indexing';
+
+  if (confirming) {
+    return (
+      <Dialog
+        title={t('folders.confirmTitle', { name: folderName(confirming, t) })}
+        onClose={() => setConfirming(null)}
+        initialFocus={cancelRef}
+        testId="remove-folder-dialog"
+        actions={
+          <>
+            <button
+              ref={cancelRef}
+              type="button"
+              className="button button--secondary"
+              onClick={() => setConfirming(null)}
+            >
+              {t('folders.cancel')}
+            </button>
+            <button
+              type="button"
+              className="button button--danger"
+              onClick={() => {
+                const id = confirming.id;
+                setConfirming(null);
+                void removeSource(id).then(() => show('folders.removed'));
+              }}
+            >
+              {t('folders.confirm')}
+            </button>
+          </>
+        }
+      >
+        <p>{t('folders.confirmText')}</p>
+      </Dialog>
+    );
+  }
+
+  return (
+    <Dialog
+      title={t('folders.title')}
+      onClose={onClose}
+      testId="folders-dialog"
+      actions={
+        <button type="button" className="button button--secondary" onClick={onClose}>
+          {t('folders.close')}
+        </button>
+      }
+    >
+      <p>{t('folders.intro')}</p>
+      {busy && <p className="option__hint">{t('folders.busy')}</p>}
+      <ul className="choice-list">
+        {sources.map((source) => (
+          <li key={source.id} className="choice-list__row">
+            <span className="choice-list__title">{folderName(source, t)}</span>
+            <span className="choice-list__meta">
+              {t('folders.count', { count: counts.get(source.id) ?? 0 })}
+            </span>
+            <button
+              type="button"
+              className="button button--quiet"
+              disabled={busy}
+              aria-label={t('folders.removeLabel', { name: folderName(source, t) })}
+              onClick={() => setConfirming(source)}
+            >
+              {t('folders.remove')}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Dialog>
+  );
+}
+
+/** Warning before adding a folder that contains, or sits in, a folder already added (EV-14). */
+export function NestedFolderDialog() {
+  const { t } = useTranslation();
+  const pending = useFolderPrompt((s) => s.pending);
+  const answer = useFolderPrompt((s) => s.answer);
+  const dedupe = useSettings((s) => s.dedupe);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  if (!pending) return null;
+  const { nesting, pickedLabel } = pending;
+  const values = {
+    picked: folderName({ label: pickedLabel }, t),
+    existing: folderName(nesting.existing, t),
+  };
+  return (
+    <Dialog
+      title={t('folders.nested.title')}
+      onClose={() => answer(false)}
+      initialFocus={cancelRef}
+      testId="nested-folder-dialog"
+      actions={
+        <>
+          <button
+            ref={cancelRef}
+            type="button"
+            className="button button--secondary"
+            onClick={() => answer(false)}
+          >
+            {t('folders.nested.cancel')}
+          </button>
+          <button type="button" className="button" onClick={() => answer(true)}>
+            {t('folders.nested.continue')}
+          </button>
+        </>
+      }
+    >
+      <p>
+        {t(
+          nesting.kind === 'contains' ? 'folders.nested.contains' : 'folders.nested.inside',
+          values,
+        )}
+      </p>
+      <p>{t(dedupe ? 'folders.nested.dedupeOn' : 'folders.nested.dedupeOff')}</p>
+    </Dialog>
+  );
+}

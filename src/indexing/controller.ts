@@ -56,6 +56,18 @@ export async function indexSource(
     if (signal?.aborted) break;
   }
 
+  // Stopped while listing the files: nothing was indexed, nothing to resume
+  if (signal?.aborted) {
+    return {
+      total: entries.length,
+      indexed: 0,
+      added: 0,
+      skipped: 0,
+      aborted: true,
+      skippedFolders: source.skippedFolders ?? 0,
+    };
+  }
+
   const db = await getDb();
   const known = new Map(
     (await db.getAllFromIndex('photos', 'bySource', source.id)).map((r) => [r.path, r]),

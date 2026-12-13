@@ -68,7 +68,13 @@
     "addDialogTitle": "Ajouter à un album",
     "addDialogText_one": "Dans quel album ajouter cette photo ?",
     "addDialogText_other": "Dans quel album ajouter ces {{count}} photos ?",
-    "newAlbum": "Nouvel album…"
+    "newAlbum": "Nouvel album…",
+    "dedupe": {
+      "label": "Dédoublonnage automatique",
+      "hint": "Les copies identiques d'une même photo ne s'affichent qu'une fois. Rien n'est supprimé de votre disque."
+    },
+    "hiddenCopies_one": "{{count}} copie identique masquée",
+    "hiddenCopies_other": "{{count}} copies identiques masquées"
   },
   "gallery": {
     "label": "Photos classées par date",
@@ -102,7 +108,8 @@
     "resume": "Reprendre",
     "error": "L'analyse n'a pas pu se terminer. Vérifiez que le dossier est toujours accessible, puis réessayez.",
     "skippedFolders_one": "{{count}} dossier n'a pas pu être lu et a été ignoré (dossier système ou protégé).",
-    "skippedFolders_other": "{{count}} dossiers n'ont pas pu être lus et ont été ignorés (dossiers système ou protégés)."
+    "skippedFolders_other": "{{count}} dossiers n'ont pas pu être lus et ont été ignorés (dossiers système ou protégés).",
+    "stop": "Arrêter l'analyse"
   },
   "viewer": {
     "label": "Photo en grand",
@@ -173,5 +180,31 @@
     "hint": "La sauvegarde contient vos albums et vos favoris, pas vos photos.",
     "imported": "Sauvegarde importée : {{albums}} album(s), {{favorites}} favori(s).",
     "invalid": "Ce fichier n'est pas une sauvegarde Ambrea valide."
+  },
+  "folders": {
+    "manage": "Gérer mes dossiers",
+    "title": "Mes dossiers de photos",
+    "intro": "Les dossiers qu'Ambrea lit pour afficher vos photos.",
+    "count_one": "{{count}} photo",
+    "count_other": "{{count}} photos",
+    "driveRoot": "Racine d'un disque",
+    "remove": "Retirer ce dossier",
+    "removeLabel": "Retirer le dossier {{name}}",
+    "busy": "Analyse en cours : arrêtez-la avant de retirer ce dossier.",
+    "close": "Fermer",
+    "confirmTitle": "Retirer le dossier « {{name}} » d'Ambrea ?",
+    "confirmText": "Les photos restent sur votre disque : elles disparaissent seulement d'Ambrea. Vos albums et vos favoris sont conservés ; si vous rajoutez ce dossier, ses photos y reviendront.",
+    "confirm": "Retirer",
+    "cancel": "Annuler",
+    "removed": "Dossier retiré. Vos photos sont toujours sur votre disque.",
+    "nested": {
+      "title": "Des photos sont déjà dans votre bibliothèque",
+      "contains": "Le dossier « {{picked}} » contient « {{existing}} », déjà dans votre bibliothèque.",
+      "inside": "Le dossier « {{picked}} » se trouve dans « {{existing}} », déjà dans votre bibliothèque.",
+      "dedupeOn": "Avec le dédoublonnage automatique, chaque photo ne s'affichera qu'une fois.",
+      "dedupeOff": "Le dédoublonnage automatique est désactivé : ces photos apparaîtront en double.",
+      "continue": "Continuer",
+      "cancel": "Annuler"
+    }
   }
 }

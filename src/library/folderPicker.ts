@@ -1,6 +1,8 @@
 import { FileInputSource } from '../sources/FileInputSource';
 import { LocalFolderSource, supportsDirectoryPicker } from '../sources/LocalFolderSource';
+import { findNesting } from '../sources/nesting';
 import { localFolderSourceFor } from '../sources/registry';
+import { useFolderPrompt } from './folderPrompt';
 import { useLibrary } from './store';
 
 let fallbackInput: HTMLInputElement | null = null;
@@ -20,7 +22,14 @@ export async function pickFolder(): Promise<boolean> {
     try {
       const handle = await LocalFolderSource.pick();
       if (!handle) return false;
-      void useLibrary.getState().indexFolder(await localFolderSourceFor(handle));
+      const source = await localFolderSourceFor(handle);
+      const { sources } = useLibrary.getState();
+      // A new folder that contains, or sits in, a folder already added: warn first (EV-14)
+      if (!sources.some((s) => s.id === source.id)) {
+        const nesting = await findNesting(handle, sources);
+        if (nesting && !(await useFolderPrompt.getState().ask(source.label, nesting))) return false;
+      }
+      void useLibrary.getState().indexFolder(source);
       return true;
     } catch {
       // Picker refused (e.g. embedded page): use the fallback below
