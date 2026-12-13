@@ -168,7 +168,7 @@
       "removeMissingLabel": "Remove the missing photo from the album",
       "usedInLayout": {
         "title": "Remove this photo from the album?",
-        "text": "This photo is used in the page layout: its box will become empty. The photo stays in your library.",
+        "text": "This photo is used in the page layout: its slot will become empty. The photo stays in your library.",
         "confirm": "Remove",
         "cancel": "Cancel"
       }
@@ -275,12 +275,12 @@
       "captionLost": "This page's caption will be removed."
     },
     "slot": {
-      "label": "Box {{number}} of {{total}}, {{photo}}",
-      "empty": "Box {{number}} of {{total}}, empty: choose a photo",
+      "label": "Slot {{number}} of {{total}}, {{photo}}",
+      "empty": "Slot {{number}} of {{total}}, empty: choose a photo",
       "missing": "photo not found",
       "change": "Change the photo",
       "crop": "Crop",
-      "clear": "Empty the box",
+      "clear": "Remove photo",
       "lowQuality": "This photo may look blurry once printed",
       "actionsLabel": "Photo actions"
     },
@@ -303,12 +303,12 @@
       "unplaced_other": "{{count}} photos not placed",
       "allPlaced": "All the photos are placed.",
       "placed": "already placed",
-      "choose": "Choose a photo for the box",
-      "chooseHint": "Click a photo to put it in the chosen box, or drag it onto a box.",
+      "choose": "Choose a photo for the slot",
+      "chooseHint": "Click a photo to put it in the chosen slot, or drag it onto a slot.",
       "cancel": "Cancel",
-      "place": "Put {{photo}} in the box",
+      "place": "Put {{photo}} in the slot",
       "placedLabel": "{{photo}}, already placed",
-      "selectFirst": "To place a photo, first choose a box on the page."
+      "selectFirst": "To place a photo, first choose a slot on the page."
     },
     "narrow": "For a comfortable layout, prefer a computer or a tablet.",
     "toast": {
@@ -317,11 +317,11 @@
     "dnd": {
       "photoRole": "photo to place",
       "spreadRole": "spread",
-      "photoInstructions": "To place this photo with the keyboard, first choose a box on the page, then this photo.",
+      "photoInstructions": "To place this photo with the keyboard, first choose a slot on the page, then this photo.",
       "spreadInstructions": "To change the order of the pages with the keyboard, use the “Move left” and “Move right” buttons.",
-      "picked": "Photo picked up: drop it on a box.",
-      "over": "Over box {{number}}, page {{page}}.",
-      "dropped": "Photo placed in box {{number}}, page {{page}}.",
+      "picked": "Photo picked up: drop it on a slot.",
+      "over": "Over slot {{number}}, page {{page}}.",
+      "dropped": "Photo placed in slot {{number}}, page {{page}}.",
       "cancelled": "Move cancelled.",
       "spreadPicked": "Spread picked up.",
       "spreadMoved": "Spread moved."

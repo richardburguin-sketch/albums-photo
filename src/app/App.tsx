@@ -17,7 +17,7 @@ import { useNav, type View } from './nav';
 import { Sidebar } from './Sidebar';
 
 const STEPS = ['library', 'albums', 'editor', 'export'] as const;
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.5.1';
 
 export function App() {
   const { t } = useTranslation();

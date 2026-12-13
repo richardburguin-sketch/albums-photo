@@ -40,4 +40,10 @@ describe('i18n', () => {
     expect(formatLongDate(date, 'fr')).toBe('14 juillet 2024');
     expect(formatLongDate(date, 'en')).toBe('July 14, 2024');
   });
+
+  // A-J3-05: the English editor talks about photo slots, not boxes
+  it('uses "slot" rather than "box" in the English editor texts', () => {
+    const enTexts = Object.values(flatten(en as Tree)).join(' ');
+    expect(enTexts).not.toMatch(/\bbox(es)?\b/i);
+  });
 });

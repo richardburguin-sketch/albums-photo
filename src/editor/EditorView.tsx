@@ -457,13 +457,19 @@ export function EditorView({ id }: { id: string }) {
         (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
       ) {
         const target = event.target as HTMLElement | null;
-        if (target?.closest('.strip, .panel, .editor__slot-actions, input[type="range"]')) return;
+        if (target?.closest('.panel, .editor__slot-actions, input[type="range"]')) return;
         event.preventDefault();
         setSpread((s) =>
           Math.max(0, Math.min(count - 1, s + (event.key === 'ArrowLeft' ? -1 : 1))),
         );
         setSelected(null);
         setMode('idle');
+        // From the strip, the keyboard focus follows the spread shown (A-J3-02)
+        if (target?.closest('.strip')) {
+          requestAnimationFrame(() =>
+            document.querySelector<HTMLElement>('.strip__button[aria-current="true"]')?.focus(),
+          );
+        }
       }
     };
     window.addEventListener('keydown', onKey);
@@ -685,6 +691,56 @@ export function EditorView({ id }: { id: string }) {
                       }
                       onTextBlur={() => editor.end()}
                     />
+                    {/* Slot actions come right after the chosen page in the tab order (A-J3-04) */}
+                    {selected?.page === index && selectedContent && mode !== 'crop' && (
+                      <div
+                        className="editor__slot-actions"
+                        role="group"
+                        aria-label={t('editor.slot.actionsLabel')}
+                      >
+                        <button
+                          type="button"
+                          className="button button--secondary"
+                          onClick={() => setMode('choose')}
+                        >
+                          {t('editor.slot.change')}
+                        </button>
+                        <button
+                          type="button"
+                          className="button button--secondary"
+                          disabled={!byFingerprint.get(selectedContent.fingerprint)}
+                          onClick={() => {
+                            setMode('crop');
+                            editor.begin();
+                            // Keyboard users can move the picture right away
+                            requestAnimationFrame(() =>
+                              pagesRef.current
+                                ?.querySelector<HTMLElement>('.slot--selected')
+                                ?.focus(),
+                            );
+                          }}
+                        >
+                          {t('editor.slot.crop')}
+                        </button>
+                        <button
+                          type="button"
+                          className="button button--quiet"
+                          onClick={() => {
+                            editor.apply(clearSlot(layout, selected.page, selected.slot));
+                            setMode('choose');
+                            // Keep the keyboard focus on the emptied slot (A-J3-03)
+                            requestAnimationFrame(() =>
+                              pagesRef.current
+                                ?.querySelector<HTMLElement>('.slot--selected')
+                                ?.focus(),
+                            );
+                          }}
+                        >
+                          {t('editor.slot.clear')}
+                        </button>
+                      </div>
+                    )}
+
                     <div className="spread__page-actions">
                       <span className="spread__page-number">
                         {index === 0
@@ -709,47 +765,6 @@ export function EditorView({ id }: { id: string }) {
                 );
               })}
             </div>
-
-            {selected && selectedContent && mode !== 'crop' && (
-              <div
-                className="editor__slot-actions"
-                role="group"
-                aria-label={t('editor.slot.actionsLabel')}
-              >
-                <button
-                  type="button"
-                  className="button button--secondary"
-                  onClick={() => setMode('choose')}
-                >
-                  {t('editor.slot.change')}
-                </button>
-                <button
-                  type="button"
-                  className="button button--secondary"
-                  disabled={!byFingerprint.get(selectedContent.fingerprint)}
-                  onClick={() => {
-                    setMode('crop');
-                    editor.begin();
-                    // Keyboard users can move the picture right away
-                    requestAnimationFrame(() =>
-                      pagesRef.current?.querySelector<HTMLElement>('.slot--selected')?.focus(),
-                    );
-                  }}
-                >
-                  {t('editor.slot.crop')}
-                </button>
-                <button
-                  type="button"
-                  className="button button--quiet"
-                  onClick={() => {
-                    editor.apply(clearSlot(layout, selected.page, selected.slot));
-                    setMode('choose');
-                  }}
-                >
-                  {t('editor.slot.clear')}
-                </button>
-              </div>
-            )}
 
             {selected && selectedContent && mode === 'crop' && (
               <div className="editor__crop" role="group" aria-label={t('editor.crop.title')}>

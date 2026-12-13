@@ -121,4 +121,39 @@ test.describe('Page editor (J3)', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Remplir' }).click();
     await expect(page.getByTestId('unplaced-count')).toHaveText('Toutes les photos sont placées.');
   });
+
+  test('E2E-J3-03 keyboard fixes of v0.5.1 (A-J3-02, A-J3-03, A-J3-04)', async ({ page }) => {
+    await albumWithPhotos(page, 'Clavier', 6);
+    await page.getByRole('button', { name: 'Mettre en page' }).click();
+    await page.getByRole('button', { name: 'Remplir automatiquement' }).click();
+
+    // A-J3-02: after a click on a thumbnail of the strip, the arrows still change spread
+    await page.getByRole('button', { name: /^Pages 2-3 sur/ }).click();
+    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 2-3 sur/);
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByTestId('spread-position')).toHaveText('Couverture');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 2-3 sur/);
+    // The focus follows the spread shown
+    await expect(page.locator('.strip__button[aria-current="true"]')).toBeFocused();
+
+    // A-J3-04: the slot actions come right after the chosen page, before the next page
+    const firstSlot = page.getByTestId('page').first().getByTestId('slot').first();
+    await firstSlot.click();
+    const order = await page.evaluate(() => {
+      const all = [...document.querySelectorAll<HTMLElement>('button, input, textarea')];
+      const change = all.findIndex((e) => e.textContent?.trim() === 'Changer la photo');
+      const page3 = all.findIndex(
+        (e) => e.getAttribute('aria-label') === 'Changer de modèle (page 3)',
+      );
+      return { change, page3 };
+    });
+    expect(order.change).toBeGreaterThan(-1);
+    expect(order.change).toBeLessThan(order.page3);
+
+    // A-J3-03: after « Vider la case », the focus stays on the emptied slot
+    await page.getByRole('button', { name: 'Vider la case' }).click();
+    await expect(firstSlot).toHaveAccessibleName(/vide/);
+    await expect(firstSlot).toBeFocused();
+  });
 });
