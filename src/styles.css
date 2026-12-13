@@ -1277,7 +1277,8 @@ button:focus-visible {
   background: var(--amb-white);
   color: var(--amb-ink);
   border-left: 4px solid var(--amb-warning);
-  font-size: var(--amb-text-xs);
+  font-size: var(--amb-text-md);
+  line-height: 1.3;
   text-align: left;
 }
 .page__text {
@@ -1399,7 +1400,7 @@ textarea.page__text:focus {
 }
 .panel-photo__placed {
   display: block;
-  font-size: var(--amb-text-xs);
+  font-size: var(--amb-text-sm);
   color: var(--amb-text-muted);
 }
 .strip {
@@ -1448,7 +1449,7 @@ textarea.page__text:focus {
   font-size: 4px;
 }
 .strip__label {
-  font-size: var(--amb-text-xs);
+  font-size: var(--amb-text-sm);
 }
 .strip__hint {
   margin: 0;
@@ -1552,4 +1553,126 @@ textarea.page__text:focus {
 .slot__warn,
 .slot__missing {
   z-index: 2;
+}
+.template-choice__warn {
+  display: block;
+  color: var(--amb-text-muted);
+  font-size: var(--amb-text-sm);
+}
+.panel__hint {
+  margin: 0 0 var(--amb-space-3);
+}
+
+/* ---------- Small screens: room for the photos (A-J3-01) ---------- */
+@media (max-width: 900px) {
+  /* The bars fold away while browsing and come back when scrolling up */
+  .appbar,
+  .sidebar,
+  .library__header,
+  .library__toolbar {
+    max-height: 240px;
+    transition:
+      max-height 0.2s ease,
+      padding 0.2s ease,
+      margin 0.2s ease,
+      opacity 0.2s ease;
+  }
+  .shell--chrome-hidden .appbar,
+  .shell--chrome-hidden .sidebar,
+  .shell--chrome-hidden .library__header,
+  .shell--chrome-hidden .library__toolbar {
+    max-height: 0;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    border-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .shell--chrome-hidden .library {
+    padding-top: var(--amb-space-2);
+  }
+  /* The page itself must not jump back when the bars fold away */
+  html {
+    overflow-anchor: none;
+  }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .appbar,
+  .sidebar,
+  .library__header,
+  .library__toolbar {
+    transition: none;
+  }
+}
+@media (max-width: 600px) {
+  .appbar {
+    min-height: 48px;
+    padding: var(--amb-space-1) var(--amb-space-3);
+  }
+  .sidebar {
+    padding: 0 var(--amb-space-2);
+  }
+  .sidebar__item {
+    padding: var(--amb-space-1) var(--amb-space-2);
+  }
+  .library {
+    width: calc(100% - 16px);
+    padding-top: var(--amb-space-3);
+  }
+  .library__header {
+    align-items: center;
+    gap: var(--amb-space-1) var(--amb-space-3);
+  }
+  .library__header h1 {
+    font-size: var(--amb-text-lg);
+  }
+  .library__summary {
+    font-size: var(--amb-text-sm);
+  }
+  .library__sources,
+  .library__source-buttons {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--amb-space-2);
+  }
+  .library__source-buttons .button {
+    min-height: var(--amb-touch-target);
+    padding: var(--amb-space-1) var(--amb-space-3);
+    font-size: var(--amb-text-sm);
+  }
+  .library__toolbar {
+    flex-wrap: nowrap;
+    gap: var(--amb-space-2);
+    margin: var(--amb-space-2) 0;
+  }
+  .library__toolbar .segmented {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .library__toolbar .segmented__option {
+    flex: none;
+    white-space: nowrap;
+    padding: 6px 12px;
+    font-size: var(--amb-text-sm);
+  }
+  .library__toolbar > .button {
+    flex: none;
+    padding: var(--amb-space-1) var(--amb-space-3);
+    font-size: var(--amb-text-sm);
+  }
+  /* The version line is on the home page; the gallery keeps the bottom of the screen */
+  .shell--app .footer {
+    display: none;
+  }
+}
+/* Keyboard tips mean nothing on a touch screen */
+@media (pointer: coarse) {
+  .library__hint {
+    display: none;
+  }
 }

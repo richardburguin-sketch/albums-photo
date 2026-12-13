@@ -4,6 +4,7 @@ import { AlbumView } from '../albums/AlbumView';
 import { AlbumsView } from '../albums/AlbumsView';
 import { useAlbums } from '../albums/store';
 import { EditorView } from '../editor/EditorView';
+import { useAutoHideChrome } from './useAutoHideChrome';
 import { NestedFolderDialog } from '../library/FolderDialogs';
 import { FolderInput } from '../library/FolderInput';
 import { LibraryView } from '../library/LibraryView';
@@ -51,12 +52,24 @@ export function App() {
     document.title = appName;
   }, [appName]);
 
+  const chromeHidden = useAutoHideChrome(
+    view.name === 'album' || view.name === 'editor' ? `${view.name}:${view.id}` : view.name,
+  );
+
   const choose = async () => {
     if (await pickFolder()) go({ name: 'library' });
   };
 
   return (
-    <div className={view.name === 'library' ? 'shell shell--app' : 'shell'}>
+    <div
+      className={[
+        'shell',
+        view.name === 'library' ? 'shell--app' : '',
+        chromeHidden ? 'shell--chrome-hidden' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <header className="appbar">
         <div className="appbar__brand">
           <AmbreaWordmark size={24} title={t('app.name')} />

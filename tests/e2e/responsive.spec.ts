@@ -55,3 +55,48 @@ test('RESP-02 the page editor fits tablets and phones', async ({ page }, testInf
   else await expect(narrow).toBeHidden();
   await testInfo.attach('editeur', { body: await page.screenshot(), contentType: 'image/png' });
 });
+
+test('RESP-03 on small screens the photos get the room: the top folds away and comes back (A-J3-01)', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await page.goto('./');
+  await loadFolder(page, undefined, 100_000);
+  await page.getByRole('button', { name: 'OK' }).click();
+  const viewport = page.viewportSize()!;
+  const gallery = page.locator('.gallery');
+  const appbar = page.locator('.appbar');
+  const galleryTop = async () => (await gallery.boundingBox())!.y;
+
+  if (viewport.width <= 600) {
+    // Phone: the gallery starts in the top half of the screen and the version line is gone
+    expect(await galleryTop()).toBeLessThan(viewport.height * 0.5);
+    await expect(page.locator('.footer')).toBeHidden();
+  }
+  await testInfo.attach('bibliotheque-haut', {
+    body: await page.screenshot(),
+    contentType: 'image/png',
+  });
+
+  // Large tablets in landscape keep the side navigation: nothing folds away there
+  if (viewport.width > 900) return;
+  // Scrolling down through the photos folds the bars away
+  for (let i = 0; i < 4; i++) {
+    await gallery.evaluate((el) => el.scrollBy(0, 150));
+    await page.waitForTimeout(120);
+  }
+  await expect.poll(async () => (await appbar.boundingBox())?.height ?? 0).toBeLessThan(2);
+  expect(await galleryTop()).toBeLessThan(80);
+  await testInfo.attach('bibliotheque-defilement', {
+    body: await page.screenshot(),
+    contentType: 'image/png',
+  });
+
+  // Scrolling up brings them back
+  await page.waitForTimeout(400);
+  await gallery.evaluate((el) => el.scrollBy(0, -100));
+  await expect.poll(async () => (await appbar.boundingBox())?.height ?? 0).toBeGreaterThan(30);
+  await expect(
+    page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }),
+  ).toBeVisible();
+});
