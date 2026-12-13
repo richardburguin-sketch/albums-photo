@@ -40,6 +40,19 @@ interface Overlay {
 let started = false;
 /** Index of the history entry on screen */
 let currentIdx = 0;
+/** Address of each screen entry, by index: tells where one "back" would land */
+const entryUrls = new Map<number, string>();
+
+/** Index of the screen entry under the one on screen (dialogs and large views skipped) */
+function previousScreenIdx(): number | undefined {
+  let current: number | undefined;
+  for (let i = currentIdx; i >= 1; i--) {
+    if (!entryUrls.has(i)) continue;
+    if (current === undefined) current = i;
+    else return i;
+  }
+  return undefined;
+}
 /** Dialogs and large views open, innermost last */
 const overlays: Overlay[] = [];
 /** `history.back()` calls of our own whose popstate is still to come */
@@ -50,6 +63,43 @@ let exitArmed = false;
 let exitTimer: ReturnType<typeof setTimeout> | undefined;
 
 const EXIT_WINDOW_MS = 3000;
+/** An internal "back" whose popstate never came (rare browsers): stop waiting for it */
+const PENDING_BACK_TIMEOUT_MS = 600;
+let pendingTimer: ReturnType<typeof setTimeout> | undefined;
+
+function flushQueued(): void {
+  const changes = queued;
+  queued = [];
+  changes.forEach((change) => change());
+}
+
+/** Takes `steps` entries away from the history ourselves; their popstate is then ignored */
+function internalBack(steps: number): void {
+  if (steps <= 0) return;
+  // history.go(-n) fires a single popstate, whatever n
+  pendingBacks += 1;
+  clearTimeout(pendingTimer);
+  pendingTimer = setTimeout(() => {
+    if (pendingBacks === 0) return;
+    pendingBacks = 0;
+    flushQueued();
+  }, PENDING_BACK_TIMEOUT_MS);
+  window.history.go(-steps);
+}
+
+/**
+ * Leaving a screen also leaves the dialogs and large views opened on it: their history entries
+ * go too, so that one "back" later is one step (review of PR #13). Returns the entries taken away.
+ */
+function dropOverlays(): void {
+  if (!started) return;
+  let steps = 0;
+  while (overlays.length > 0) {
+    const overlay = overlays.pop()!;
+    if (overlay.idx >= 0 && overlay.idx <= currentIdx) steps += 1;
+  }
+  internalBack(steps);
+}
 
 export function urlFor(view: View | null, pickFor: string | null): string {
   if (pickFor) return `#/library/pick/${encodeURIComponent(pickFor)}`;
@@ -93,6 +143,8 @@ function push(url: string, kind: EntryKind = 'view'): void {
   if (!started) return;
   later(() => {
     currentIdx += 1;
+    for (const idx of [...entryUrls.keys()]) if (idx >= currentIdx) entryUrls.delete(idx);
+    if (kind === 'view') entryUrls.set(currentIdx, url);
     window.history.pushState(entry(kind, currentIdx), '', url);
   });
 }
@@ -105,6 +157,7 @@ function later(change: () => void): void {
 
 function replace(url: string): void {
   if (!started) return;
+  entryUrls.set(currentIdx, url);
   window.history.replaceState(entry('view', currentIdx), '', url);
 }
 
@@ -112,21 +165,26 @@ export const useNav = create<NavState>()((set, get) => ({
   view: null,
   pickFor: null,
   go: (view) => {
-    const { pickFor } = get();
-    if (pickFor && view.name === 'album' && view.id === pickFor && started && currentIdx >= 2) {
-      // Done choosing photos for the album: go back to its entry, so "back" afterwards does not
-      // reopen the choice of photos
-      set({ view, pickFor: null });
-      pendingBacks += 1;
-      window.history.back();
+    exitArmed = false;
+    const before = urlFor(get().view, get().pickFor);
+    const after = urlFor(view, null);
+    set({ view, pickFor: null });
+    if (after === before) return;
+    const target = previousScreenIdx();
+    if (started && target !== undefined && entryUrls.get(target) === after) {
+      // Going where "back" would go (« Retour à l'album », photos added, album deleted): go back
+      // in the history instead of stacking a new entry, so the next "back" is one step further
+      overlays.length = 0;
+      later(() => internalBack(currentIdx - target));
       return;
     }
-    const before = urlFor(get().view, pickFor);
-    set({ view, pickFor: null });
-    const after = urlFor(view, null);
-    if (after !== before) push(after);
+    dropOverlays();
+    push(after);
   },
   startPicking: (albumId) => {
+    if (get().pickFor === albumId) return;
+    exitArmed = false;
+    dropOverlays();
     set({ view: { name: 'library' }, pickFor: albumId });
     push(urlFor({ name: 'library' }, albumId));
   },
@@ -144,9 +202,8 @@ function onPopState(event: PopStateEvent): void {
   if (pendingBacks > 0) {
     pendingBacks -= 1;
     if (pendingBacks === 0) {
-      const changes = queued;
-      queued = [];
-      changes.forEach((change) => change());
+      clearTimeout(pendingTimer);
+      flushQueued();
     }
     return;
   }
@@ -174,6 +231,7 @@ function onPopState(event: PopStateEvent): void {
     useToast.getState().show('nav.exitHint');
     const { view, pickFor } = useNav.getState();
     currentIdx += 1;
+    entryUrls.set(currentIdx, urlFor(view, pickFor));
     window.history.pushState(entry('view', currentIdx), '', urlFor(view, pickFor));
     return;
   }
@@ -199,6 +257,7 @@ export function startHistory(): void {
   currentIdx = 0;
   window.history.replaceState(entry('guard', 0), '', url);
   currentIdx = 1;
+  entryUrls.set(1, url);
   window.history.pushState(entry('view', 1), '', url);
   window.addEventListener('popstate', onPopState);
 }
@@ -229,8 +288,7 @@ export function useBackCloses(onClose: () => void): void {
       const state = window.history.state as EntryState | null;
       // Only take our entry away if it is still the one on screen (nothing pushed since)
       if (overlay.idx >= 0 && state?.ambrea === 'overlay' && state.idx === overlay.idx) {
-        pendingBacks += 1;
-        window.history.back();
+        internalBack(1);
       }
     };
   }, []);
@@ -239,4 +297,18 @@ export function useBackCloses(onClose: () => void): void {
 /** Tests only */
 export function resetNavForTests(): void {
   useNav.setState({ view: null, pickFor: null });
+}
+
+/** Tests only: forgets the history set-up, so that `startHistory` can run again */
+export function resetHistoryForTests(): void {
+  if (started) window.removeEventListener('popstate', onPopState);
+  started = false;
+  currentIdx = 0;
+  overlays.length = 0;
+  pendingBacks = 0;
+  queued = [];
+  exitArmed = false;
+  entryUrls.clear();
+  clearTimeout(pendingTimer);
+  clearTimeout(exitTimer);
 }

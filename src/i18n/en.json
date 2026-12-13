@@ -57,7 +57,7 @@
       "noUnused": "All your photos are already in an album."
     },
     "select": "Select",
-    "selectHint": "Tap photos to choose them. Long press (or double-click) to enlarge.",
+    "selectHint": "Tap photos to choose them. Long press, double-click or Enter to enlarge.",
     "selectedCount_one": "{{count}} photo selected",
     "selectedCount_other": "{{count}} photos selected",
     "addToAlbum": "Add to an album…",

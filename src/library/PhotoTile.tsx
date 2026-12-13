@@ -144,8 +144,9 @@ function useLongPress(onLongPress: (() => void) | null) {
   const handlers = onLongPress
     ? {
         onPointerDown: (event: React.PointerEvent) => {
-          if (event.pointerType === 'mouse') return;
+          // Any new press starts afresh, mouse included (review of PR #13)
           fired.current = false;
+          if (event.pointerType === 'mouse') return;
           start.current = { x: event.clientX, y: event.clientY };
           clearTimeout(timer.current);
           timer.current = setTimeout(() => {
@@ -161,7 +162,10 @@ function useLongPress(onLongPress: (() => void) | null) {
             cancel();
         },
         onPointerUp: cancel,
-        onPointerCancel: cancel,
+        onPointerCancel: () => {
+          cancel();
+          fired.current = false;
+        },
         onPointerLeave: cancel,
       }
     : {};

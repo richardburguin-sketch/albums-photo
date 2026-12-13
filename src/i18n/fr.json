@@ -57,7 +57,7 @@
       "noUnused": "Toutes vos photos sont déjà dans un album."
     },
     "select": "Sélectionner",
-    "selectHint": "Touchez les photos pour les choisir. Appui long (ou double-clic) pour agrandir.",
+    "selectHint": "Touchez les photos pour les choisir. Appui long, double-clic ou Entrée pour agrandir.",
     "selectedCount_one": "{{count}} photo sélectionnée",
     "selectedCount_other": "{{count}} photos sélectionnées",
     "addToAlbum": "Ajouter à un album…",
