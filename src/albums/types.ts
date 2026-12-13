@@ -11,8 +11,23 @@ export interface AlbumItem {
   addedAt: number;
 }
 
-/** Print format of the POC: fixed square 30 × 30 cm (decision J2, EV-05). */
-export type AlbumFormat = 'square-30';
+/**
+ * Print format, chosen when the album is created and fixed afterwards (EV-05, decision D-16).
+ * Albums made before J4 are square 30 × 30 cm.
+ */
+export type AlbumFormat = 'square-30' | 'landscape-28' | 'square-20';
+
+export const ALBUM_FORMATS: readonly AlbumFormat[] = ['square-30', 'landscape-28', 'square-20'];
+
+/** Trim size of each format, in millimetres */
+export const FORMAT_MM: Record<AlbumFormat, { w: number; h: number }> = {
+  'square-30': { w: 300, h: 300 },
+  'landscape-28': { w: 280, h: 210 },
+  'square-20': { w: 200, h: 200 },
+};
+
+export const isAlbumFormat = (value: unknown): value is AlbumFormat =>
+  typeof value === 'string' && (ALBUM_FORMATS as readonly string[]).includes(value);
 
 /** 2 since J3: optional page layout. A version 1 album is a version 2 album without pages. */
 export const ALBUM_SCHEMA_VERSION = 2;
@@ -28,6 +43,8 @@ export interface Album {
   items: AlbumItem[];
   /** Pages of the album, once laid out in the editor (J3) */
   layout?: Layout;
+  /** « Made with Ambrea » on the last printed page; on unless set to false (D-09, J4) */
+  colophon?: boolean;
 }
 
 /** A favourite follows the photo content, not its path (EV-08). */

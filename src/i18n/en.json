@@ -129,7 +129,60 @@
     "saved": "Saved, forever."
   },
   "export": {
-    "colophon": "Made with Ambrea"
+    "title": "Export the album",
+    "kindLabel": "What would you like to get?",
+    "kinds": {
+      "print": {
+        "title": "PDF for the printer",
+        "help": "Ready to print, with the bleed the printer asks for."
+      },
+      "jpg": {
+        "title": "JPG images, page by page",
+        "help": "For printers that do not take PDF files. All the pages in a single .zip file."
+      },
+      "share": {
+        "title": "PDF to share",
+        "help": "A light file to send to the family by e-mail."
+      }
+    },
+    "profileLabel": "Printer",
+    "profiles": {
+      "saal": "Saal Digital",
+      "blurb": "Blurb",
+      "generic": "Other printer (generic)"
+    },
+    "printHelp": "The file holds the inside pages. The cover is ordered separately: you can download it right after.",
+    "unavailable": "This printer has no book in this format. Choose “Other printer (generic)”.",
+    "colophon": "Add “{{colophon}}” at the bottom of the last page",
+    "warnings": {
+      "lowQuality_one": "{{count}} photo may look blurry once printed.",
+      "lowQuality_other": "{{count}} photos may look blurry once printed.",
+      "emptySlots_one": "{{count}} slot is empty: it will stay white.",
+      "emptySlots_other": "{{count}} slots are empty: they will stay white.",
+      "goTo": "Show the page"
+    },
+    "start": "Export",
+    "cancel": "Stop the export",
+    "close": "Close",
+    "preparing": "Getting ready…",
+    "progress": "Page {{done}} of {{total}}",
+    "done": {
+      "title": "Your file is ready.",
+      "file": "You will find it in your downloads: {{name}} ({{size}} MB).",
+      "reduced_one": "{{count}} photo comes from a small preview, as its original folder was not reachable: it will be less sharp.",
+      "reduced_other": "{{count}} photos come from a small preview, as their original folder was not reachable: they will be less sharp.",
+      "tooLarge": "This file is bigger than the printer accepts. Try with fewer pages.",
+      "coverApart": "The printer will also ask for the cover, separately.",
+      "cover": "Download the cover (JPG)"
+    },
+    "error": "The export could not finish. Please try again; if it happens again, reload the page.",
+    "files": {
+      "print": "{{title}} - {{profile}} - inside pages.pdf",
+      "cover": "{{title}} - {{profile}} - cover.jpg",
+      "jpg": "{{title}} - JPG pages.zip",
+      "page": "{{title}} - page {{number}}.jpg",
+      "share": "{{title}} - to share.pdf"
+    }
   },
   "albums": {
     "title": "My albums",
@@ -176,6 +229,14 @@
     "toast": {
       "already": "These photos are already in the album.",
       "deleted": "Album deleted. Your photos are untouched."
+    },
+    "format": {
+      "label": "Book format",
+      "square-30": "Square 30 × 30 cm",
+      "landscape-28": "Landscape 28 × 21 cm",
+      "square-20": "Square 20 × 20 cm",
+      "help": "The format cannot be changed once the album is created.",
+      "shown": "Format: {{format}}"
     }
   },
   "backup": {
@@ -230,7 +291,8 @@
       "addPage": "Add two pages",
       "autofill": "Auto-fill",
       "undoLabel": "Undo the last action",
-      "redoLabel": "Redo the undone action"
+      "redoLabel": "Redo the undone action",
+      "export": "Export"
     },
     "refill": {
       "title": "Auto-fill again?",

@@ -165,3 +165,18 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 - `npm run verify` = lint + typecheck + UT + CT + E2E + A11Y, exécuté sur chaque PR (GitHub Actions).
 - PERF-01 à PERF-04 : tâche CI séparée et non bloquante, avec les résultats publiés en artefact et repris dans `docs/rapport-poc.md`.
 - Captures d'écran de référence des E2E versionnées ; toute différence visuelle doit être validée dans la PR.
+
+## J4 – Export (v0.6.0, D-16)
+
+| ID | Niveau | Ce qui est vérifié |
+|---|---|---|
+| UT-J4-01 à 03 | Unitaire | Profils Saal Digital, Blurb (pas de fond perdu côté reliure), générique ; taille des pages en pixels |
+| UT-J4-04 | Unitaire | Formats d'album (EV-05) : taille des cases et qualité d'impression selon le format |
+| UT-J4-05 | Unitaire | Sauvegarde : format et mention conservés ; ancienne sauvegarde → 30 × 30 |
+| UT-J4-06 | Unitaire | Avertissements avant export (photos floues, cases vides, page concernée) |
+| UT-J4-07 | Unitaire | PDF : une page par image, TrimBox / BleedBox, producteur « Ambrea », pas de métadonnées XMP |
+| UT-J4-08 | Unitaire | ZIP : CRC, noms UTF-8 |
+| E2E-J3-03 | E2E | Correctifs clavier 0.5.1 (A-J3-02 à 04) |
+| E2E-J4-01 | E2E | Format choisi à la création ; pages paysage ; Saal indisponible en paysage ; PDF générique 286 × 216 mm |
+| E2E-J4-02 | E2E | PDF Saal (intérieur pair, 306 mm, TrimBox), couverture JPG sans EXIF, archive JPG, PDF de partage ; accessibilité de la fenêtre |
+| E2E-J4-03 | E2E | Réglage « Made with Ambrea » gardé après rechargement |

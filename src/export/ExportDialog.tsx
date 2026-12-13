@@ -1,0 +1,303 @@
+import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useAlbums } from '../albums/store';
+import type { Album } from '../albums/types';
+import type { PhotoRecord } from '../library/types';
+import { brand } from '../ui/brand/tokens';
+import { Dialog } from '../ui/Dialog';
+import { ensureReadAccess } from './access';
+import {
+  ExportUnavailable,
+  exportAlbum,
+  exportCover,
+  exportWarnings,
+  type ExportKind,
+  type ExportRequest,
+  type ExportResult,
+} from './exportAlbum';
+import { PRINT_PROFILES, printSpec, type PrintProfileId } from './profiles';
+
+type Phase =
+  | { name: 'choose' }
+  | { name: 'running'; done: number; total: number }
+  | { name: 'done'; result: ExportResult; fileName: string }
+  | { name: 'error' };
+
+const KINDS: ExportKind[] = ['print', 'jpg', 'share'];
+
+/** Characters Windows does not accept in a file name */
+const safeName = (name: string) => name.replace(/[\\/:*?"<>|]+/g, '-').trim();
+
+function download(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+const megabytes = (bytes: number) => Math.max(0.1, Math.round(bytes / 1e5) / 10);
+
+/** « Exporter l'album » (J4, decision D-16): PDF for a printer, JPG page by page, light PDF. */
+export function ExportDialog({
+  album,
+  byFingerprint,
+  onClose,
+  onGoToPage,
+}: {
+  album: Album;
+  byFingerprint: Map<string, PhotoRecord>;
+  onClose(): void;
+  onGoToPage(pageIndex: number): void;
+}) {
+  const { t, i18n } = useTranslation();
+  const setColophon = useAlbums((s) => s.setColophon);
+  const [kind, setKind] = useState<ExportKind>('print');
+  const [profile, setProfile] = useState<PrintProfileId>('saal');
+  const [phase, setPhase] = useState<Phase>({ name: 'choose' });
+  const abort = useRef<AbortController | null>(null);
+  const colophon = album.colophon !== false;
+  const warnings = useMemo(() => exportWarnings(album, byFingerprint), [album, byFingerprint]);
+  const unavailable = kind === 'print' && !printSpec(profile, album.format);
+  const profileName = t(`export.profiles.${profile}`);
+
+  const fileName = (k: ExportKind) =>
+    safeName(
+      k === 'print'
+        ? t('export.files.print', { title: album.title, profile: profileName })
+        : k === 'jpg'
+          ? t('export.files.jpg', { title: album.title })
+          : t('export.files.share', { title: album.title }),
+    );
+
+  const request = (k: ExportKind): ExportRequest => ({
+    album,
+    byFingerprint,
+    kind: k,
+    profile,
+    colophon: colophon ? brand.colophon : null,
+    producer: brand.name,
+    jpegName: (n, total) =>
+      safeName(
+        t('export.files.page', {
+          title: album.title,
+          number: String(n).padStart(String(total).length < 2 ? 2 : String(total).length, '0'),
+        }),
+      ),
+  });
+
+  const photoSources = () => {
+    const ids: string[] = [];
+    for (const page of album.layout?.pages ?? []) {
+      for (const slot of page.slots) {
+        const photo = slot ? byFingerprint.get(slot.fingerprint) : undefined;
+        if (photo) ids.push(photo.sourceId);
+      }
+    }
+    return ids;
+  };
+
+  const start = async () => {
+    // First, while the click still counts as a user gesture: read access to the folders
+    await ensureReadAccess(photoSources());
+    const controller = new AbortController();
+    abort.current = controller;
+    setPhase({ name: 'running', done: 0, total: 0 });
+    try {
+      const result = await exportAlbum({
+        ...request(kind),
+        signal: controller.signal,
+        onProgress: (done, total) => setPhase({ name: 'running', done, total }),
+      });
+      const name = fileName(kind);
+      download(result.blob, name);
+      setPhase({ name: 'done', result, fileName: name });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        setPhase({ name: 'choose' });
+      } else {
+        console.error('Ambrea: export failed', error instanceof ExportUnavailable ? '' : error);
+        setPhase({ name: 'error' });
+      }
+    } finally {
+      abort.current = null;
+    }
+  };
+
+  const downloadCover = async () => {
+    const blob = await exportCover(request('print'));
+    download(blob, safeName(t('export.files.cover', { title: album.title, profile: profileName })));
+  };
+
+  const running = phase.name === 'running';
+  const number = new Intl.NumberFormat(i18n.language);
+
+  return (
+    <Dialog
+      title={t('export.title')}
+      onClose={() => {
+        abort.current?.abort();
+        onClose();
+      }}
+      testId="export-dialog"
+      actions={
+        running ? (
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => abort.current?.abort()}
+          >
+            {t('export.cancel')}
+          </button>
+        ) : phase.name === 'done' ? (
+          <button type="button" className="button" onClick={onClose}>
+            {t('export.close')}
+          </button>
+        ) : (
+          <>
+            <button type="button" className="button button--secondary" onClick={onClose}>
+              {t('export.close')}
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={unavailable}
+              onClick={() => void start()}
+            >
+              {t('export.start')}
+            </button>
+          </>
+        )
+      }
+    >
+      {phase.name === 'running' && (
+        <div className="export__progress" role="status">
+          <p>
+            {phase.total > 0
+              ? t('export.progress', { done: phase.done, total: phase.total })
+              : t('export.preparing')}
+          </p>
+          <progress max={phase.total || 1} value={phase.done} />
+        </div>
+      )}
+
+      {phase.name === 'done' && (
+        <div className="export__done" role="status">
+          <p>
+            <strong>{t('export.done.title')}</strong>
+          </p>
+          <p>
+            {t('export.done.file', {
+              name: phase.fileName,
+              size: number.format(megabytes(phase.result.blob.size)),
+            })}
+          </p>
+          {phase.result.reduced > 0 && (
+            <p className="export__warn">
+              {t('export.done.reduced', { count: phase.result.reduced })}
+            </p>
+          )}
+          {phase.result.tooLarge && <p className="export__warn">{t('export.done.tooLarge')}</p>}
+          {kind === 'print' && (
+            <>
+              <p>{t('export.done.coverApart')}</p>
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => void downloadCover()}
+              >
+                {t('export.done.cover')}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {phase.name === 'error' && (
+        <p className="export__warn" role="alert">
+          {t('export.error')}
+        </p>
+      )}
+
+      {phase.name === 'choose' && (
+        <>
+          {(warnings.lowQuality > 0 || warnings.emptySlots > 0) && (
+            <div className="export__warnings" role="note">
+              {warnings.lowQuality > 0 && (
+                <p>{t('export.warnings.lowQuality', { count: warnings.lowQuality })}</p>
+              )}
+              {warnings.emptySlots > 0 && (
+                <p>{t('export.warnings.emptySlots', { count: warnings.emptySlots })}</p>
+              )}
+              {warnings.firstPage !== null && (
+                <button
+                  type="button"
+                  className="button button--quiet"
+                  onClick={() => onGoToPage(warnings.firstPage!)}
+                >
+                  {t('export.warnings.goTo')}
+                </button>
+              )}
+            </div>
+          )}
+
+          <fieldset className="export__kinds">
+            <legend className="field__label">{t('export.kindLabel')}</legend>
+            {KINDS.map((k) => (
+              <label key={k} className="export__kind">
+                <input
+                  type="radio"
+                  name="export-kind"
+                  value={k}
+                  checked={kind === k}
+                  onChange={() => setKind(k)}
+                />
+                <span>
+                  <strong>{t(`export.kinds.${k}.title`)}</strong>
+                  <span className="field__help">{t(`export.kinds.${k}.help`)}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
+          {kind === 'print' && (
+            <div className="field">
+              <label className="field__label" htmlFor="export-profile">
+                {t('export.profileLabel')}
+              </label>
+              <select
+                id="export-profile"
+                className="field__input"
+                value={profile}
+                onChange={(event) => setProfile(event.target.value as PrintProfileId)}
+              >
+                {PRINT_PROFILES.map((p) => (
+                  <option key={p} value={p}>
+                    {t(`export.profiles.${p}`)}
+                  </option>
+                ))}
+              </select>
+              {unavailable ? (
+                <p className="export__warn">{t('export.unavailable')}</p>
+              ) : (
+                <p className="field__help">{t('export.printHelp')}</p>
+              )}
+            </div>
+          )}
+
+          <label className="export__colophon">
+            <input
+              type="checkbox"
+              checked={colophon}
+              onChange={(event) => void setColophon(album.id, event.target.checked)}
+            />
+            <span>{t('export.colophon', { colophon: brand.colophon })}</span>
+          </label>
+        </>
+      )}
+    </Dialog>
+  );
+}

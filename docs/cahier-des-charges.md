@@ -256,6 +256,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-13 | 13/12/2026 | **Dédoublonnage natif** : les copies identiques ne s'affichent qu'une fois, toujours, sans case à cocher. Remplace l'option prévue par D-10. Rien n'est supprimé ni déplacé sur le disque | Règle n° 6 du `CLAUDE.md` ; v0.4.2 ; l'avertissement « dossier imbriqué » est conservé |
 | D-14 | 13/12/2026 | **Cadrage de J3 (éditeur)** : 6 modèles de page pour le POC (1 photo pleine page, 1 photo avec légende, 2 côte à côte, 1 grande et 1 petite, grille de 4, couverture) ; **remplissage automatique** inclus ; **vue en double page** comme un livre ouvert | § 5.4 ; les autres modèles du § 5.4 viendront après le POC ; campagne TF-J3 |
 | D-15 | 13/12/2026 | **Harnais v1.3 « mode économe »** : le dépôt Git devient la seule source de vérité des documents (Drive et projet Claude = copies rafraîchies à la clôture des jalons) ; plus d'archives manuelles du cahier des charges (étiquettes Git `cdc-vX.Y`) ; voie rapide pour les correctifs ; développement dans Claude Code sur un PC local | Harnais § 5 et § 10 ; `docs/ETAT.md`, `docs/TRAJECTOIRE.md` |
+| D-16 | 13/12/2026 | **Cadrage de J4 (export)** : trois profils d'impression dès J4 (Saal Digital, Blurb « PDF to Book », générique 3 mm) ; PDF prêt à imprimer, JPG page par page (archive .zip), PDF de partage léger ; mention « Made with Ambrea » activée par défaut, désactivable par album ; **EV-05 intégré** : format choisi à la création (carré 30 × 30, paysage 28 × 21, carré 20 × 20), fixé ensuite ; les albums existants sont en 30 × 30. Pages dessinées par Ambrea à 300 dpi (polices dans l'image) ; couverture en fichier à part pour l'imprimeur ; aucune donnée EXIF ni GPS dans les fichiers | `docs/export-profils.md` ; `docs/tests/campagne-TF-J4.md` ; v0.6.0 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 
@@ -307,8 +308,8 @@ Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `toke
 | J1 | 0.2 – 0.2.1 | Bibliothèque : dossier local en lecture seule, indexation, galerie, favoris, vue grand format ; dates lues dans le nom de fichier | Livré, recetté |
 | J1.5 | 0.3 | Design system Ambrea, nom, adresse `/ambrea/` | Livré, recetté (RM-DS-01 validé) |
 | J2 | 0.4 – 0.4.2 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP ; arrêter l'analyse, gérer ses dossiers, dédoublonnage natif | Livré, recetté (21/21) ; re-recette v0.4.2 et fiche utilisatrice RM-J2 à faire |
-| J3 | 0.5 | Éditeur de pages : 6 modèles, légendes, recadrage, remplissage automatique, vue en double page (D-14) | Livré, recette à faire |
-| J4 | 0.6 | Export PDF / JPG | À venir |
+| J3 | 0.5 – 0.5.1 | Éditeur de pages : 6 modèles, légendes, recadrage, remplissage automatique, vue en double page (D-14) ; correctifs clavier (A-J3-02 à 05) | Livré, recetté (TF-J3 : 24 OK, 1 bloqué) ; fiche utilisatrice RM-02 à faire |
+| J4 | 0.6 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, mention « Made with Ambrea », formats d'album (EV-05) – D-16 | Développé (PR), recette TF-J4 à faire |
 | J5 | 1.0 | Recette et rapport | À venir |
 
 Application en ligne : https://richardburguin-sketch.github.io/ambrea/ · Rapports de recette : `04 Tests/Rapports/`.

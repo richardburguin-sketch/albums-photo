@@ -1,0 +1,265 @@
+import { FORMAT_MM, type Album } from '../albums/types';
+import { TEMPLATES, lowQuality } from '../editor/layout';
+import type { Page, PageSize } from '../editor/types';
+import { loadThumbnailUrl } from '../library/thumbnailCache';
+import type { PhotoRecord } from '../library/types';
+import { liveSource } from '../sources/registry';
+import { buildPdf, type PdfPage } from './pdf';
+import { printSpec, sideBleed, type PrintProfileId } from './profiles';
+import { canvasJpeg, drawPage, loadFonts, type Picture } from './render';
+import { buildZip } from './zip';
+
+export type ExportKind = 'print' | 'jpg' | 'share';
+
+/** Resolution and JPEG quality of each kind of export */
+const QUALITY: Record<ExportKind, { dpi: number; jpeg: number }> = {
+  print: { dpi: 300, jpeg: 0.92 },
+  jpg: { dpi: 300, jpeg: 0.92 },
+  share: { dpi: 110, jpeg: 0.75 },
+};
+
+export interface ExportWarnings {
+  /** Slots whose photo may look blurry once printed (below 150 dpi) */
+  lowQuality: number;
+  /** Slots left empty */
+  emptySlots: number;
+  /** First page (index) concerned by a warning, to go and look at it */
+  firstPage: number | null;
+}
+
+/** What the export screen tells before exporting (TF-J4-05) */
+export function exportWarnings(
+  album: Album,
+  byFingerprint: Map<string, PhotoRecord>,
+): ExportWarnings {
+  const size = FORMAT_MM[album.format];
+  const result: ExportWarnings = { lowQuality: 0, emptySlots: 0, firstPage: null };
+  album.layout?.pages.forEach((page, index) => {
+    TEMPLATES[page.template].slots.forEach((_, slot) => {
+      const content = page.slots[slot];
+      let warn = false;
+      if (!content) {
+        result.emptySlots++;
+        warn = true;
+      } else {
+        const photo = byFingerprint.get(content.fingerprint);
+        if (photo && lowQuality(photo, page.template, slot, content.crop, size)) {
+          result.lowQuality++;
+          warn = true;
+        }
+      }
+      if (warn && result.firstPage === null) result.firstPage = index;
+    });
+  });
+  return result;
+}
+
+export interface ExportRequest {
+  album: Album;
+  byFingerprint: Map<string, PhotoRecord>;
+  kind: ExportKind;
+  profile: PrintProfileId;
+  /** « Made with Ambrea », or null when the album has it turned off */
+  colophon: string | null;
+  /** Name of each JPEG inside the archive (`kind: 'jpg'`), from the page number */
+  jpegName?(pageNumber: number, total: number): string;
+  producer: string;
+  signal?: AbortSignal;
+  onProgress?(done: number, total: number): void;
+}
+
+export interface ExportResult {
+  blob: Blob;
+  pages: number;
+  /** Photos drawn from their small preview because the original file was not reachable */
+  reduced: number;
+  /** Bigger than what the printer accepts */
+  tooLarge: boolean;
+}
+
+export class ExportUnavailable extends Error {}
+
+interface PlannedPage {
+  page: Page;
+  trim: PageSize;
+  bleed: { top: number; bottom: number; left: number; right: number };
+  colophon: boolean;
+}
+
+const NO_BLEED = { top: 0, bottom: 0, left: 0, right: 0 };
+
+function plan(album: Album, kind: ExportKind, profile: PrintProfileId): PlannedPage[] {
+  const pages = album.layout?.pages ?? [];
+  if (kind !== 'print') {
+    const trim = FORMAT_MM[album.format];
+    return pages.map((page, i) => ({
+      page,
+      trim,
+      bleed: NO_BLEED,
+      colophon: i === pages.length - 1,
+    }));
+  }
+  const spec = printSpec(profile, album.format);
+  if (!spec) throw new ExportUnavailable(profile);
+  // The printer's cover is a separate file: the PDF holds the inside pages (an even number)
+  const inside = pages.slice(1);
+  return inside.map((page, i) => {
+    const { left, right } = sideBleed(spec.bleed, i + 1);
+    return {
+      page,
+      trim: spec.trim,
+      bleed: { top: spec.bleed.top, bottom: spec.bleed.bottom, left, right },
+      colophon: i === inside.length - 1,
+    };
+  });
+}
+
+/** Reads a photo for printing: the original file (read only), or its preview as a fallback. */
+async function loadPicture(
+  photo: PhotoRecord,
+): Promise<(Picture & { reduced: boolean; close(): void }) | null> {
+  const source = liveSource(photo.sourceId);
+  const file = source ? await source.getFile(photo.path) : null;
+  if (file) {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      return {
+        image: bitmap,
+        width: bitmap.width,
+        height: bitmap.height,
+        reduced: false,
+        close: () => bitmap.close(),
+      };
+    } catch {
+      // Not decodable by the browser: try the preview below
+    }
+  }
+  const url = await loadThumbnailUrl(photo.id);
+  if (!url) return null;
+  const img = new Image();
+  img.src = url;
+  try {
+    await img.decode();
+  } catch {
+    return null;
+  }
+  return {
+    image: img,
+    width: img.naturalWidth,
+    height: img.naturalHeight,
+    reduced: true,
+    close: () => undefined,
+  };
+}
+
+async function renderPlanned(
+  planned: PlannedPage,
+  request: ExportRequest,
+  canvas: HTMLCanvasElement,
+  counter: { reduced: Set<string> },
+): Promise<Uint8Array> {
+  const pictures = new Map<string, Picture & { close(): void }>();
+  for (const content of planned.page.slots) {
+    if (!content || pictures.has(content.fingerprint)) continue;
+    const photo = request.byFingerprint.get(content.fingerprint);
+    if (!photo) continue;
+    const picture = await loadPicture(photo);
+    if (!picture) continue;
+    if (picture.reduced) counter.reduced.add(content.fingerprint);
+    pictures.set(content.fingerprint, picture);
+  }
+  try {
+    drawPage(canvas, {
+      page: planned.page,
+      trim: planned.trim,
+      bleed: planned.bleed,
+      dpi: QUALITY[request.kind].dpi,
+      albumTitle: request.album.title,
+      colophon: planned.colophon ? request.colophon : null,
+      picture: (fingerprint) => pictures.get(fingerprint) ?? null,
+    });
+  } finally {
+    for (const picture of pictures.values()) picture.close();
+  }
+  return canvasJpeg(canvas, QUALITY[request.kind].jpeg);
+}
+
+const throwIfAborted = (signal?: AbortSignal) => {
+  if (signal?.aborted) throw new DOMException('Export cancelled', 'AbortError');
+};
+
+/**
+ * Exports an album, entirely in the browser (CLAUDE.md rule 3). Original files are only read
+ * (rule 1). The canvas is reused page after page so memory stays low on a big album.
+ */
+export async function exportAlbum(request: ExportRequest): Promise<ExportResult> {
+  const { album, kind, profile, signal } = request;
+  const planned = plan(album, kind, profile);
+  await loadFonts();
+  const canvas = document.createElement('canvas');
+  const counter = { reduced: new Set<string>() };
+  const jpegs: Uint8Array[] = [];
+  for (let i = 0; i < planned.length; i++) {
+    throwIfAborted(signal);
+    jpegs.push(await renderPlanned(planned[i]!, request, canvas, counter));
+    request.onProgress?.(i + 1, planned.length);
+  }
+  throwIfAborted(signal);
+  canvas.width = 0;
+  canvas.height = 0;
+
+  let blob: Blob;
+  if (kind === 'jpg') {
+    blob = buildZip(
+      jpegs.map((data, i) => ({
+        name: request.jpegName?.(i + 1, jpegs.length) ?? `${i + 1}.jpg`,
+        data,
+      })),
+    );
+  } else {
+    const pages: PdfPage[] = jpegs.map((jpeg, i) => {
+      const p = planned[i]!;
+      return {
+        jpeg,
+        widthMm: p.trim.w + p.bleed.left + p.bleed.right,
+        heightMm: p.trim.h + p.bleed.top + p.bleed.bottom,
+        ...(kind === 'print'
+          ? { trim: { x: p.bleed.left, y: p.bleed.top, w: p.trim.w, h: p.trim.h } }
+          : {}),
+      };
+    });
+    const bytes = await buildPdf(pages, { title: album.title, producer: request.producer });
+    blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
+  }
+  const maxBytes = kind === 'print' ? printSpec(profile, album.format)?.maxBytes : undefined;
+  return {
+    blob,
+    pages: planned.length,
+    reduced: counter.reduced.size,
+    tooLarge: maxBytes !== undefined && blob.size > maxBytes,
+  };
+}
+
+/** The cover alone, as a JPEG with the printer's bleed, for printers that want it apart. */
+export async function exportCover(request: ExportRequest): Promise<Blob> {
+  const { album, profile } = request;
+  const spec = printSpec(profile, album.format);
+  const cover = album.layout?.pages[0];
+  if (!spec || !cover) throw new ExportUnavailable(profile);
+  await loadFonts();
+  const canvas = document.createElement('canvas');
+  const bleed = spec.bleed.outside;
+  const jpeg = await renderPlanned(
+    {
+      page: cover,
+      trim: spec.trim,
+      bleed: { top: spec.bleed.top, bottom: spec.bleed.bottom, left: bleed, right: bleed },
+      colophon: false,
+    },
+    { ...request, kind: 'print' },
+    canvas,
+    { reduced: new Set() },
+  );
+  canvas.width = 0;
+  return new Blob([jpeg as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' });
+}

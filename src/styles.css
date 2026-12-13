@@ -1676,3 +1676,89 @@ textarea.page__text:focus {
     display: none;
   }
 }
+
+/* ---------- Album format choice (EV-05, J4) ---------- */
+.format-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--amb-space-2);
+  margin: var(--amb-space-3) 0 0;
+  padding: 0;
+  border: 0;
+}
+.format-choice__option {
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-3);
+  min-height: var(--amb-touch-target);
+  cursor: pointer;
+}
+.format-choice__shape {
+  display: inline-block;
+  flex: none;
+  border: 2px solid var(--amb-stone);
+  background: var(--amb-white);
+}
+.format-choice__shape--square-30 {
+  width: 30px;
+  height: 30px;
+}
+.format-choice__shape--landscape-28 {
+  width: 28px;
+  height: 21px;
+}
+.format-choice__shape--square-20 {
+  width: 20px;
+  height: 20px;
+}
+.field__help {
+  margin: 0;
+  color: var(--amb-text-muted);
+  font-size: var(--amb-text-sm);
+}
+
+/* ---------- Export dialog (J4) ---------- */
+.export__kinds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--amb-space-2);
+  margin: 0 0 var(--amb-space-4);
+  padding: 0;
+  border: 0;
+}
+.export__kind,
+.export__colophon {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--amb-space-3);
+  min-height: var(--amb-touch-target);
+  cursor: pointer;
+}
+.export__kind input,
+.export__colophon input {
+  margin-top: 0.3em;
+}
+.export__kind > span {
+  display: flex;
+  flex-direction: column;
+}
+.export__colophon {
+  margin-top: var(--amb-space-4);
+}
+.export__warnings {
+  margin-bottom: var(--amb-space-4);
+  padding: var(--amb-space-3);
+  border-radius: var(--amb-radius-md);
+  background: var(--amb-mist);
+}
+.export__warnings p,
+.export__done p {
+  margin: 0 0 var(--amb-space-2);
+}
+.export__warn {
+  color: var(--amb-warning);
+}
+.export__progress progress {
+  width: 100%;
+  accent-color: var(--amb-resin);
+}

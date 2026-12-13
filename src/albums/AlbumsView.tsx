@@ -1,3 +1,4 @@
+import type { AlbumFormat } from './types';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNav } from '../app/nav';
@@ -20,9 +21,9 @@ export function AlbumsView() {
   const [creating, setCreating] = useState(false);
   const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
 
-  const onCreate = async (title: string) => {
+  const onCreate = async (title: string, format: AlbumFormat) => {
     setCreating(false);
-    const album = await create(title);
+    const album = await create(title, format);
     if (album) show('toast.saved');
   };
 
@@ -79,7 +80,7 @@ export function AlbumsView() {
       {creating && (
         <AlbumNameDialog
           mode="create"
-          onSubmit={(title) => void onCreate(title)}
+          onSubmit={(title, format) => void onCreate(title, format)}
           onClose={() => setCreating(false)}
         />
       )}

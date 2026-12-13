@@ -5,7 +5,7 @@ import { usePhotoLabel } from '../library/PhotoTile';
 import type { PhotoRecord } from '../library/types';
 import { useThumbnailUrl } from '../library/useObjectUrls';
 import { TEMPLATES, cropStyle, lowQuality, slotMm } from './layout';
-import type { Box, Crop, Page } from './types';
+import { SQUARE_30, type Box, type Crop, type Page, type PageSize } from './types';
 
 export interface SlotRef {
   page: number;
@@ -27,14 +27,16 @@ function SlotPicture({
   page,
   slot,
   crop,
+  size,
 }: {
   photo: PhotoRecord;
   page: Page;
   slot: number;
   crop: Crop;
+  size: PageSize;
 }) {
   const url = useThumbnailUrl(photo.id);
-  const style = cropStyle(photo, slotMm(page.template, slot), crop);
+  const style = cropStyle(photo, slotMm(page.template, slot, size), crop);
   if (!url) return <span className="slot__placeholder" />;
   return (
     <img
@@ -61,6 +63,7 @@ interface SlotProps {
   selected: boolean;
   cropping: boolean;
   interactive: boolean;
+  size: PageSize;
   onSelect(ref: SlotRef): void;
   onCropPreview?(crop: Crop): void;
   onCropKey?(event: KeyboardEvent<HTMLElement>): void;
@@ -75,6 +78,7 @@ function Slot({
   selected,
   cropping,
   interactive,
+  size,
   onSelect,
   onCropPreview,
   onCropKey,
@@ -98,7 +102,7 @@ function Slot({
         photo: photo ? photoLabel : t('editor.slot.missing'),
       })
     : t('editor.slot.empty', { number: slot + 1, total });
-  const warn = content && photo && lowQuality(photo, page.template, slot, content.crop);
+  const warn = content && photo && lowQuality(photo, page.template, slot, content.crop, size);
   // The visible warning is part of the name (WCAG 2.5.3, label in name)
   const name = warn ? `${label}. ${t('editor.slot.lowQuality')}` : label;
 
@@ -112,7 +116,7 @@ function Slot({
     const start = drag.current;
     if (!start || !photo || !onCropPreview) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    const style = cropStyle(photo, slotMm(page.template, slot), start.crop);
+    const style = cropStyle(photo, slotMm(page.template, slot, size), start.crop);
     const overflowX = ((style.width - 100) / 100) * rect.width;
     const overflowY = ((style.height - 100) / 100) * rect.height;
     onCropPreview({
@@ -138,7 +142,7 @@ function Slot({
   const inner = (
     <>
       {content && photo && (
-        <SlotPicture photo={photo} page={page} slot={slot} crop={content.crop} />
+        <SlotPicture photo={photo} page={page} slot={slot} crop={content.crop} size={size} />
       )}
       {content && missing && <span className="slot__missing">{t('editor.slot.missing')}</span>}
       {!content && interactive && (
@@ -188,6 +192,8 @@ interface PageViewProps {
   pageIndex: number;
   albumTitle: string;
   byFingerprint: Map<string, PhotoRecord>;
+  /** Trim size of the album's pages (EV-05); square 30 × 30 cm by default */
+  size?: PageSize;
   interactive?: boolean;
   selected?: SlotRef | null;
   cropping?: boolean;
@@ -205,6 +211,7 @@ export function PageView({
   pageIndex,
   albumTitle,
   byFingerprint,
+  size = SQUARE_30,
   interactive = false,
   selected = null,
   cropping = false,
@@ -218,7 +225,11 @@ export function PageView({
   const { t } = useTranslation();
   const template = TEMPLATES[page.template];
   return (
-    <div className={`page page--${page.template}`} data-testid={interactive ? 'page' : undefined}>
+    <div
+      className={`page page--${page.template}`}
+      style={{ aspectRatio: `${size.w} / ${size.h}` }}
+      data-testid={interactive ? 'page' : undefined}
+    >
       {template.slots.map((_, slot) => {
         const content = page.slots[slot] ?? null;
         const photo = content ? (byFingerprint.get(content.fingerprint) ?? null) : null;
@@ -234,6 +245,7 @@ export function PageView({
             selected={isSelected}
             cropping={isSelected && cropping}
             interactive={interactive}
+            size={size}
             onSelect={onSelect}
             onCropPreview={onCropPreview}
             onCropKey={onCropKey}

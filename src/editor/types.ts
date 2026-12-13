@@ -63,5 +63,14 @@ export interface Layout {
   pages: Page[];
 }
 
+/** Size of the printed page (trim) in millimetres; depends on the album format (EV-05). */
+export interface PageSize {
+  w: number;
+  h: number;
+}
+
+/** Square 30 × 30 cm, the format of every album made before EV-05 (decision D-09). */
+export const SQUARE_30: PageSize = { w: 300, h: 300 };
+
 export const MAX_ZOOM = 4;
 export const MAX_TEXT = 300;
