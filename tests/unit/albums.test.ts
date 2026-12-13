@@ -59,7 +59,7 @@ describe('albums', () => {
     const { create, rename, remove } = useAlbums.getState();
     expect(await create('   ')).toBeNull();
     const album = (await create('  Noël   2026  '))!;
-    expect(album).toMatchObject({ title: 'Noël 2026', format: 'square-30', schemaVersion: 1 });
+    expect(album).toMatchObject({ title: 'Noël 2026', format: 'square-30', schemaVersion: 2 });
     expect(cleanTitle('x'.repeat(200))).toHaveLength(80);
 
     await rename(album.id, 'Noël en famille');
@@ -183,7 +183,7 @@ describe('review fixes (J2)', () => {
 describe('backup', () => {
   const album = {
     id: 'album:1234-abcd',
-    schemaVersion: 1,
+    schemaVersion: 2,
     title: 'Noël',
     format: 'square-30' as const,
     createdAt: 1,

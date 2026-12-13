@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import type { PhotoRecord } from '../library/types';
 import { setUsageProvider } from '../library/usage';
+import { removeFingerprint } from '../editor/layout';
+import type { Layout } from '../editor/types';
 import { getDb } from '../storage/db';
 import { ALBUM_SCHEMA_VERSION, ALBUM_TITLE_MAX, type Album } from './types';
 
@@ -19,7 +21,10 @@ interface AlbumsState {
   rename(id: string, title: string): Promise<void>;
   remove(id: string): Promise<void>;
   addPhotos(id: string, photos: PhotoRecord[]): Promise<AddResult>;
+  /** Removes a photo from the album, and from every page where it was placed */
   removePhoto(id: string, fingerprint: string): Promise<void>;
+  /** Saves the page layout of an album (J3) */
+  setLayout(id: string, layout: Layout): Promise<void>;
   /**
    * Adds albums from a backup. An album that exists here too keeps its most recent version, so
    * an old backup never wipes recent changes. Returns how many albums were written.
@@ -134,7 +139,14 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
       await update(id, (album) => ({
         ...album,
         items: album.items.filter((i) => i.fingerprint !== fingerprint),
+        ...(album.layout ? { layout: removeFingerprint(album.layout, fingerprint) } : {}),
       }));
+    },
+
+    async setLayout(id, layout) {
+      await update(id, (album) =>
+        album.layout === layout ? null : { ...album, schemaVersion: ALBUM_SCHEMA_VERSION, layout },
+      );
     },
 
     async importAlbums(albums) {

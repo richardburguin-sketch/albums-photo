@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNav } from '../app/nav';
+import { placedFingerprints } from '../editor/layout';
+import { Dialog } from '../ui/Dialog';
 import { PhotoViewer } from '../library/PhotoViewer';
 import { usePhotoLabel } from '../library/PhotoTile';
 import { photosByFingerprint, useLibrary } from '../library/store';
@@ -72,6 +74,8 @@ export function AlbumView({ id }: { id: string }) {
   const startPicking = useNav((s) => s.startPicking);
   const show = useToast((s) => s.show);
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
+  /** Photo placed on a page, waiting for the user to confirm its removal (TF-J3-15) */
+  const [removing, setRemoving] = useState<string | null>(null);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
@@ -82,6 +86,12 @@ export function AlbumView({ id }: { id: string }) {
   const viewable = useMemo(() => resolved.filter((p): p is PhotoRecord => p !== null), [resolved]);
 
   if (!album) return null;
+
+  const placed = album.layout ? placedFingerprints(album.layout) : new Set<string>();
+  const askRemove = (fingerprint: string) => {
+    if (placed.has(fingerprint)) setRemoving(fingerprint);
+    else void removePhoto(album.id, fingerprint);
+  };
 
   return (
     <main className="album">
@@ -108,8 +118,19 @@ export function AlbumView({ id }: { id: string }) {
           >
             {t('albums.album.rename')}
           </button>
-          <button type="button" className="button" onClick={() => startPicking(album.id)}>
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => startPicking(album.id)}
+          >
             {t('albums.album.addPhotos')}
+          </button>
+          <button
+            type="button"
+            className="button"
+            onClick={() => go({ name: 'editor', id: album.id })}
+          >
+            {t('editor.open')}
           </button>
         </div>
       </div>
@@ -129,7 +150,7 @@ export function AlbumView({ id }: { id: string }) {
                 item={item}
                 photo={photo}
                 onOpen={() => photo && setViewerIndex(viewable.indexOf(photo))}
-                onRemove={() => void removePhoto(album.id, item.fingerprint)}
+                onRemove={() => askRemove(item.fingerprint)}
               />
             );
           })}
@@ -163,6 +184,37 @@ export function AlbumView({ id }: { id: string }) {
             void remove(album.id).then(() => show('albums.toast.deleted'));
           }}
         />
+      )}
+      {removing && (
+        <Dialog
+          title={t('albums.album.usedInLayout.title')}
+          onClose={() => setRemoving(null)}
+          testId="remove-placed-dialog"
+          actions={
+            <>
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => setRemoving(null)}
+              >
+                {t('albums.album.usedInLayout.cancel')}
+              </button>
+              <button
+                type="button"
+                className="button button--danger"
+                onClick={() => {
+                  const fingerprint = removing;
+                  setRemoving(null);
+                  void removePhoto(album.id, fingerprint);
+                }}
+              >
+                {t('albums.album.usedInLayout.confirm')}
+              </button>
+            </>
+          }
+        >
+          <p>{t('albums.album.usedInLayout.text')}</p>
+        </Dialog>
       )}
       {viewerIndex !== null && viewerIndex >= 0 && (
         <PhotoViewer

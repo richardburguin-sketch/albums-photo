@@ -1,0 +1,848 @@
+import {
+  DndContext,
+  PointerSensor,
+  closestCenter,
+  useDraggable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import { SortableContext, horizontalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useAlbums } from '../albums/store';
+import type { Album } from '../albums/types';
+import { useNav } from '../app/nav';
+import { usePhotoLabel } from '../library/PhotoTile';
+import { photosByFingerprint, useLibrary } from '../library/store';
+import type { PhotoRecord } from '../library/types';
+import { useThumbnailUrl } from '../library/useObjectUrls';
+import { Dialog } from '../ui/Dialog';
+import { useToast } from '../ui/toast';
+import {
+  CENTERED,
+  TEMPLATES,
+  addSpread,
+  autoFill,
+  changeTemplate,
+  clearSlot,
+  emptyPage,
+  moveSpread,
+  placePhoto,
+  placedFingerprints,
+  removeSpread,
+  setCrop,
+  setText,
+  spreadCount,
+  spreadPages,
+  unplaced,
+} from './layout';
+import { PageView, type SlotRef } from './PageView';
+import { useEditor } from './store';
+import { INSIDE_TEMPLATES, MAX_ZOOM, type Crop, type Layout, type TemplateId } from './types';
+
+type Mode = 'idle' | 'choose' | 'crop';
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.isContentEditable);
+
+/** Small drawing of a template, for the template chooser */
+function TemplatePreview({ template }: { template: TemplateId }) {
+  const t = TEMPLATES[template];
+  return (
+    <span className="template-preview" aria-hidden="true">
+      {t.slots.map((box, i) => (
+        <span
+          key={`s${i}`}
+          className="template-preview__slot"
+          style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.w}%`, height: `${box.h}%` }}
+        />
+      ))}
+      {t.texts.map((box, i) => (
+        <span
+          key={`t${i}`}
+          className="template-preview__text"
+          style={{ left: `${box.x}%`, top: `${box.y + box.h / 3}%`, width: `${box.w}%` }}
+        />
+      ))}
+    </span>
+  );
+}
+
+function TemplateDialog({
+  current,
+  onChoose,
+  onClose,
+}: {
+  current: TemplateId;
+  onChoose(template: TemplateId): void;
+  onClose(): void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Dialog
+      title={t('editor.templates.title')}
+      onClose={onClose}
+      testId="template-dialog"
+      actions={
+        <button type="button" className="button button--secondary" onClick={onClose}>
+          {t('editor.templates.cancel')}
+        </button>
+      }
+    >
+      <ul className="template-list">
+        {INSIDE_TEMPLATES.map((template) => (
+          <li key={template}>
+            <button
+              type="button"
+              className="template-choice"
+              aria-current={template === current ? 'true' : undefined}
+              onClick={() => onChoose(template)}
+            >
+              <TemplatePreview template={template} />
+              <span>
+                {t(`editor.templates.${template}`)}
+                {template === current && (
+                  <span className="template-choice__current">
+                    {' '}
+                    – {t('editor.templates.current')}
+                  </span>
+                )}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Dialog>
+  );
+}
+
+function PanelPhoto({
+  fingerprint,
+  photo,
+  placed,
+  canPlace,
+  onPlace,
+}: {
+  fingerprint: string;
+  photo: PhotoRecord | null;
+  placed: boolean;
+  canPlace: boolean;
+  onPlace(fingerprint: string): void;
+}) {
+  const { t } = useTranslation();
+  const url = useThumbnailUrl(photo?.id ?? null);
+  const label = usePhotoLabel(
+    photo ?? ({ name: '', takenAt: 0, status: 'ok', dateEstimated: false } as PhotoRecord),
+  );
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: `photo:${fingerprint}`,
+    data: { fingerprint },
+    disabled: !photo,
+  });
+  if (!photo) return null;
+  return (
+    <li
+      className={`panel-photo${placed ? ' panel-photo--placed' : ''}${isDragging ? ' panel-photo--dragging' : ''}`}
+    >
+      <button
+        ref={setNodeRef}
+        type="button"
+        className="panel-photo__button"
+        aria-label={
+          canPlace
+            ? t('editor.photos.place', { photo: label })
+            : t('editor.photos.dragLabel', { photo: label })
+        }
+        data-testid="panel-photo"
+        data-fingerprint={fingerprint}
+        {...listeners}
+        {...attributes}
+        // Keyboard and click: put the photo in the chosen box (dnd-kit keeps the pointer drag)
+        onClick={() => canPlace && onPlace(fingerprint)}
+        onKeyDown={(event) => {
+          if (canPlace && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            onPlace(fingerprint);
+          }
+        }}
+      >
+        {url ? <img src={url} alt="" draggable={false} /> : <span className="tile__placeholder" />}
+      </button>
+      {placed && <span className="panel-photo__placed">{t('editor.photos.placed')}</span>}
+    </li>
+  );
+}
+
+function StripItem({
+  spread,
+  layout,
+  album,
+  byFingerprint,
+  current,
+  onGo,
+  label,
+}: {
+  spread: number;
+  layout: Layout;
+  album: Album;
+  byFingerprint: Map<string, PhotoRecord>;
+  current: boolean;
+  onGo(): void;
+  label: string;
+}) {
+  const sortable = useSortable({ id: `spread:${spread}`, disabled: spread === 0 });
+  const style = {
+    transform: CSS.Transform.toString(sortable.transform),
+    transition: sortable.transition,
+  };
+  return (
+    <li ref={sortable.setNodeRef} style={style} className="strip__item">
+      <button
+        type="button"
+        className="strip__button"
+        aria-current={current ? 'true' : undefined}
+        onClick={onGo}
+        {...(spread === 0 ? {} : sortable.listeners)}
+        {...(spread === 0 ? {} : sortable.attributes)}
+      >
+        <span className="strip__pages" aria-hidden="true">
+          {spreadPages(layout, spread).map((index) => (
+            <PageView
+              key={layout.pages[index]!.id}
+              page={layout.pages[index]!}
+              pageIndex={index}
+              albumTitle={album.title}
+              byFingerprint={byFingerprint}
+            />
+          ))}
+        </span>
+        <span className="strip__label">{label}</span>
+      </button>
+    </li>
+  );
+}
+
+/** Page editor of an album (J3): double-page view, templates, crops, captions, undo / redo. */
+export function EditorView({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const album = useAlbums((s) => s.albums.find((a) => a.id === id));
+  const photos = useLibrary((s) => s.photos);
+  const go = useNav((s) => s.go);
+  const show = useToast((s) => s.show);
+  const editor = useEditor();
+  const layout = editor.albumId === id ? editor.layout : null;
+  const [spread, setSpread] = useState(0);
+  const [selected, setSelected] = useState<SlotRef | null>(null);
+  const [mode, setMode] = useState<Mode>('idle');
+  const [dialog, setDialog] = useState<'template' | 'delete' | 'refill' | null>(null);
+  const [templatePage, setTemplatePage] = useState(0);
+  const pagesRef = useRef<HTMLDivElement>(null);
+
+  const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
+  const fingerprints = useMemo(() => album?.items.map((i) => i.fingerprint) ?? [], [album]);
+
+  // Opens the album in the editor once; later album saves come from the editor itself
+  useEffect(() => {
+    if (useEditor.getState().albumId !== id) {
+      const current = useAlbums.getState().albums.find((a) => a.id === id);
+      useEditor.getState().open(id, current?.layout ?? null);
+    }
+  }, [id]);
+  useEffect(() => () => useEditor.getState().close(), []);
+
+  const count = layout ? spreadCount(layout) : 0;
+  const current = Math.min(spread, Math.max(0, count - 1));
+  const totalPages = layout?.pages.length ?? 0;
+
+  const spreadLabel = (s: number) => {
+    if (!layout) return '';
+    if (s === 0) return t('editor.spread.cover');
+    const indexes = spreadPages(layout, s);
+    const first = indexes[0]! + 1;
+    const last = indexes[indexes.length - 1]! + 1;
+    return first === last
+      ? t('editor.spread.page', { first, total: totalPages })
+      : t('editor.spread.pages', { first, last, total: totalPages });
+  };
+
+  const goSpread = (s: number) => {
+    setSpread(Math.max(0, Math.min(count - 1, s)));
+    setSelected(null);
+    setMode('idle');
+  };
+
+  const fill = () => {
+    const next = autoFill(
+      fingerprints.map((fingerprint) => ({
+        fingerprint,
+        takenAt: byFingerprint.get(fingerprint)?.takenAt ?? 0,
+      })),
+    );
+    editor.apply(next);
+    goSpread(0);
+    show('editor.toast.filled');
+  };
+
+  const startBlank = () => {
+    editor.apply({
+      pages: [emptyPage('cover'), emptyPage('single-caption'), emptyPage('single-caption')],
+    });
+    goSpread(0);
+  };
+
+  const place = (fingerprint: string, target: SlotRef | null = selected) => {
+    if (!layout || !target) return;
+    editor.apply(placePhoto(layout, target.page, target.slot, fingerprint));
+    setSelected(target);
+    setMode('idle');
+  };
+
+  const selectedContent =
+    layout && selected ? (layout.pages[selected.page]?.slots[selected.slot] ?? null) : null;
+
+  const onSelect = (ref: SlotRef) => {
+    if (!layout) return;
+    if (mode === 'crop' && selected?.page === ref.page && selected.slot === ref.slot) return;
+    editor.end();
+    setSelected(ref);
+    setMode(layout.pages[ref.page]?.slots[ref.slot] ? 'idle' : 'choose');
+  };
+
+  const cropPreview = (crop: Crop) => {
+    if (!layout || !selected) return;
+    editor.preview(setCrop(layout, selected.page, selected.slot, crop));
+  };
+
+  const cropBy = (dz: number, dx: number, dy: number) => {
+    if (!selectedContent) return;
+    const c = selectedContent.crop;
+    cropPreview({ zoom: c.zoom + dz, x: c.x + dx, y: c.y + dy });
+  };
+
+  const onCropKey = (event: KeyboardEvent<HTMLElement>) => {
+    const moves: Record<string, [number, number, number]> = {
+      ArrowLeft: [0, -0.05, 0],
+      ArrowRight: [0, 0.05, 0],
+      ArrowUp: [0, 0, -0.05],
+      ArrowDown: [0, 0, 0.05],
+      '+': [0.1, 0, 0],
+      '=': [0.1, 0, 0],
+      '-': [-0.1, 0, 0],
+    };
+    const move = moves[event.key];
+    if (move) {
+      event.preventDefault();
+      event.stopPropagation();
+      cropBy(...move);
+    } else if (event.key === 'Escape' || event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+      finishCrop();
+    }
+  };
+
+  const finishCrop = () => {
+    editor.end();
+    setMode('idle');
+  };
+
+  // Keyboard: arrows change spread, Ctrl+Z / Ctrl+Y undo and redo (not while typing a text)
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (dialog || isTyping(event.target)) return;
+      const ctrl = event.ctrlKey || event.metaKey;
+      if (ctrl && event.key.toLowerCase() === 'z' && !event.shiftKey) {
+        event.preventDefault();
+        useEditor.getState().undo();
+      } else if (
+        ctrl &&
+        (event.key.toLowerCase() === 'y' || (event.key.toLowerCase() === 'z' && event.shiftKey))
+      ) {
+        event.preventDefault();
+        useEditor.getState().redo();
+      } else if (
+        !ctrl &&
+        mode !== 'crop' &&
+        (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+      ) {
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('.strip, .panel, .editor__slot-actions, input[type="range"]')) return;
+        event.preventDefault();
+        setSpread((s) =>
+          Math.max(0, Math.min(count - 1, s + (event.key === 'ArrowLeft' ? -1 : 1))),
+        );
+        setSelected(null);
+        setMode('idle');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dialog, mode, count]);
+
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+
+  const onDragEnd = (event: DragEndEvent) => {
+    const fingerprint = event.active.data.current?.fingerprint as string | undefined;
+    const target = event.over?.data.current as SlotRef | undefined;
+    if (fingerprint && target && typeof target.page === 'number') place(fingerprint, target);
+  };
+
+  const onStripEnd = (event: DragEndEvent) => {
+    if (!layout || !event.over) return;
+    const from = Number(String(event.active.id).split(':')[1]);
+    const to = Number(String(event.over.id).split(':')[1]);
+    if (from > 0 && to > 0 && from !== to) {
+      editor.apply(moveSpread(layout, from, to));
+      setSpread(to);
+    }
+  };
+
+  if (!album) return null;
+
+  const placed = layout ? placedFingerprints(layout) : new Set<string>();
+  const notPlaced = layout ? unplaced(layout, fingerprints).length : fingerprints.length;
+
+  if (!layout) {
+    return (
+      <main className="editor editor--welcome">
+        <button
+          type="button"
+          className="button button--quiet album__back"
+          onClick={() => go({ name: 'album', id })}
+        >
+          <span aria-hidden="true">← </span>
+          {t('editor.back')}
+        </button>
+        <div className="editor__welcome">
+          <h1 data-focus-fallback tabIndex={-1}>
+            {t('editor.welcome.title')}
+          </h1>
+          <p>{album.items.length > 0 ? t('editor.welcome.text') : t('editor.welcome.noPhotos')}</p>
+          <div className="editor__welcome-actions">
+            <button
+              type="button"
+              className="button button--large"
+              onClick={fill}
+              disabled={album.items.length === 0}
+            >
+              {t('editor.welcome.autofill')}
+            </button>
+            <button type="button" className="button button--secondary" onClick={startBlank}>
+              {t('editor.welcome.blank')}
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const indexes = spreadPages(layout, current);
+
+  return (
+    <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+      <main className="editor">
+        <div className="editor__top">
+          <button
+            type="button"
+            className="button button--quiet album__back"
+            onClick={() => go({ name: 'album', id })}
+          >
+            <span aria-hidden="true">← </span>
+            {t('editor.back')}
+          </button>
+          <h1 className="editor__title" data-focus-fallback tabIndex={-1}>
+            {t('editor.title')} – {album.title}
+          </h1>
+          <div className="editor__toolbar" role="toolbar" aria-label={t('editor.toolbar.label')}>
+            <button
+              type="button"
+              className="button button--secondary"
+              aria-label={t('editor.toolbar.undoLabel')}
+              disabled={editor.past.length === 0 && !editor.gestureStart}
+              onClick={() => editor.undo()}
+            >
+              {t('editor.toolbar.undo')}
+            </button>
+            <button
+              type="button"
+              className="button button--secondary"
+              aria-label={t('editor.toolbar.redoLabel')}
+              disabled={editor.future.length === 0}
+              onClick={() => editor.redo()}
+            >
+              {t('editor.toolbar.redo')}
+            </button>
+            <button
+              type="button"
+              className="button button--secondary"
+              onClick={() => {
+                editor.apply(addSpread(layout, current));
+                goSpread(current + 1);
+              }}
+            >
+              {t('editor.toolbar.addPage')}
+            </button>
+            <button
+              type="button"
+              className="button button--secondary"
+              onClick={() => setDialog('refill')}
+            >
+              {t('editor.toolbar.autofill')}
+            </button>
+            <button
+              type="button"
+              className="button button--secondary"
+              onClick={() => go({ name: 'album', id })}
+            >
+              {t('editor.done')}
+            </button>
+          </div>
+        </div>
+        <p className="editor__narrow">{t('editor.narrow')}</p>
+
+        <div className="editor__body">
+          <section className="editor__stage" aria-label={spreadLabel(current)}>
+            <div className="editor__nav">
+              <button
+                type="button"
+                className="button button--quiet"
+                aria-label={t('editor.spread.previous')}
+                disabled={current === 0}
+                onClick={() => goSpread(current - 1)}
+              >
+                ←
+              </button>
+              <p className="editor__position" data-testid="spread-position" aria-live="polite">
+                {spreadLabel(current)}
+              </p>
+              <button
+                type="button"
+                className="button button--quiet"
+                aria-label={t('editor.spread.next')}
+                disabled={current >= count - 1}
+                onClick={() => goSpread(current + 1)}
+              >
+                →
+              </button>
+            </div>
+
+            <div
+              ref={pagesRef}
+              className={`spread${current === 0 ? ' spread--cover' : ''}`}
+              data-testid="spread"
+            >
+              {indexes.map((index) => {
+                const page = layout.pages[index]!;
+                return (
+                  <div key={page.id} className="spread__page">
+                    <PageView
+                      page={page}
+                      pageIndex={index}
+                      albumTitle={album.title}
+                      byFingerprint={byFingerprint}
+                      interactive
+                      selected={selected}
+                      cropping={mode === 'crop'}
+                      onSelect={onSelect}
+                      onCropPreview={cropPreview}
+                      onCropKey={onCropKey}
+                      onTextFocus={() => editor.begin()}
+                      onTextChange={(box, text) =>
+                        editor.preview(
+                          setText(useEditor.getState().layout ?? layout, index, box, text),
+                        )
+                      }
+                      onTextBlur={() => editor.end()}
+                    />
+                    <div className="spread__page-actions">
+                      <span className="spread__page-number">
+                        {index === 0
+                          ? t('editor.page.coverLabel')
+                          : t('editor.page.label', { number: index + 1 })}
+                      </span>
+                      {index > 0 && (
+                        <button
+                          type="button"
+                          className="button button--quiet"
+                          aria-label={t('editor.page.changeTemplateLabel', { number: index + 1 })}
+                          onClick={() => {
+                            setTemplatePage(index);
+                            setDialog('template');
+                          }}
+                        >
+                          {t('editor.page.changeTemplate')}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {selected && selectedContent && mode !== 'crop' && (
+              <div
+                className="editor__slot-actions"
+                role="group"
+                aria-label={t('editor.slot.actionsLabel')}
+              >
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={() => setMode('choose')}
+                >
+                  {t('editor.slot.change')}
+                </button>
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  disabled={!byFingerprint.get(selectedContent.fingerprint)}
+                  onClick={() => {
+                    setMode('crop');
+                    editor.begin();
+                    // Keyboard users can move the picture right away
+                    requestAnimationFrame(() =>
+                      pagesRef.current?.querySelector<HTMLElement>('.slot--selected')?.focus(),
+                    );
+                  }}
+                >
+                  {t('editor.slot.crop')}
+                </button>
+                <button
+                  type="button"
+                  className="button button--quiet"
+                  onClick={() => {
+                    editor.apply(clearSlot(layout, selected.page, selected.slot));
+                    setMode('choose');
+                  }}
+                >
+                  {t('editor.slot.clear')}
+                </button>
+              </div>
+            )}
+
+            {selected && selectedContent && mode === 'crop' && (
+              <div className="editor__crop" role="group" aria-label={t('editor.crop.title')}>
+                <label className="editor__zoom">
+                  {t('editor.crop.zoom')}
+                  <input
+                    type="range"
+                    min={100}
+                    max={MAX_ZOOM * 100}
+                    step={5}
+                    value={Math.round(selectedContent.crop.zoom * 100)}
+                    onChange={(event) =>
+                      cropPreview({
+                        ...selectedContent.crop,
+                        zoom: Number(event.target.value) / 100,
+                      })
+                    }
+                  />
+                  <span>{Math.round(selectedContent.crop.zoom * 100)} %</span>
+                </label>
+                <button
+                  type="button"
+                  className="button button--quiet"
+                  onClick={() => cropPreview(CENTERED)}
+                >
+                  {t('editor.crop.reset')}
+                </button>
+                <button type="button" className="button" onClick={finishCrop}>
+                  {t('editor.crop.done')}
+                </button>
+                <p className="editor__help">
+                  {t('editor.crop.help')} {t('editor.crop.original')}
+                </p>
+              </div>
+            )}
+
+            {current > 0 && (
+              <div className="editor__spread-actions">
+                <button
+                  type="button"
+                  className="button button--quiet"
+                  disabled={current <= 1}
+                  onClick={() => {
+                    editor.apply(moveSpread(layout, current, current - 1));
+                    setSpread(current - 1);
+                  }}
+                >
+                  {t('editor.spread.moveLeft')}
+                </button>
+                <button
+                  type="button"
+                  className="button button--quiet"
+                  disabled={current >= count - 1}
+                  onClick={() => {
+                    editor.apply(moveSpread(layout, current, current + 1));
+                    setSpread(current + 1);
+                  }}
+                >
+                  {t('editor.spread.moveRight')}
+                </button>
+                <button
+                  type="button"
+                  className="button button--quiet"
+                  onClick={() => setDialog('delete')}
+                >
+                  {t('editor.spread.delete')}
+                </button>
+              </div>
+            )}
+          </section>
+
+          <aside
+            className={`panel${mode === 'choose' ? ' panel--choosing' : ''}`}
+            aria-label={t('editor.photos.title')}
+          >
+            <h2 className="panel__title">{t('editor.photos.title')}</h2>
+            <p className="panel__count" data-testid="unplaced-count">
+              {notPlaced > 0
+                ? t('editor.photos.unplaced', { count: notPlaced })
+                : t('editor.photos.allPlaced')}
+            </p>
+            {mode === 'choose' && selected && (
+              <div className="panel__choose" role="status">
+                <strong>{t('editor.photos.choose')}</strong>
+                <span>{t('editor.photos.chooseHint')}</span>
+                <button
+                  type="button"
+                  className="button button--quiet"
+                  onClick={() => {
+                    setMode('idle');
+                    if (!selectedContent) setSelected(null);
+                  }}
+                >
+                  {t('editor.photos.cancel')}
+                </button>
+              </div>
+            )}
+            <ul className="panel__photos">
+              {/* Photos not placed yet come first */}
+              {[...fingerprints]
+                .sort((a, b) => Number(placed.has(a)) - Number(placed.has(b)))
+                .map((fingerprint) => (
+                  <PanelPhoto
+                    key={fingerprint}
+                    fingerprint={fingerprint}
+                    photo={byFingerprint.get(fingerprint) ?? null}
+                    placed={placed.has(fingerprint)}
+                    canPlace={mode === 'choose' && selected !== null}
+                    onPlace={(f) => place(f)}
+                  />
+                ))}
+            </ul>
+          </aside>
+        </div>
+
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onStripEnd}>
+          <SortableContext
+            items={Array.from({ length: count }, (_, s) => `spread:${s}`)}
+            strategy={horizontalListSortingStrategy}
+          >
+            <nav className="strip" aria-label={t('editor.spread.stripLabel')}>
+              <ol className="strip__list">
+                {Array.from({ length: count }, (_, s) => (
+                  <StripItem
+                    key={
+                      s === 0
+                        ? 'cover'
+                        : spreadPages(layout, s)
+                            .map((i) => layout.pages[i]!.id)
+                            .join('+')
+                    }
+                    spread={s}
+                    layout={layout}
+                    album={album}
+                    byFingerprint={byFingerprint}
+                    current={s === current}
+                    label={spreadLabel(s)}
+                    onGo={() => goSpread(s)}
+                  />
+                ))}
+              </ol>
+              <p className="strip__hint">{t('editor.spread.dragHint')}</p>
+            </nav>
+          </SortableContext>
+        </DndContext>
+
+        {dialog === 'template' && layout.pages[templatePage] && (
+          <TemplateDialog
+            current={layout.pages[templatePage]!.template}
+            onClose={() => setDialog(null)}
+            onChoose={(template) => {
+              setDialog(null);
+              editor.apply(changeTemplate(layout, templatePage, template));
+              setSelected(null);
+              setMode('idle');
+            }}
+          />
+        )}
+        {dialog === 'delete' && (
+          <Dialog
+            title={t('editor.deleteSpread.title')}
+            onClose={() => setDialog(null)}
+            testId="delete-spread-dialog"
+            actions={
+              <>
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={() => setDialog(null)}
+                >
+                  {t('editor.deleteSpread.cancel')}
+                </button>
+                <button
+                  type="button"
+                  className="button button--danger"
+                  onClick={() => {
+                    setDialog(null);
+                    const next = removeSpread(layout, current);
+                    // Never fewer than two inside pages
+                    editor.apply(next.pages.length < 3 ? addSpread(next, 0) : next);
+                    goSpread(Math.min(current, spreadCount(next) - 1));
+                  }}
+                >
+                  {t('editor.deleteSpread.confirm')}
+                </button>
+              </>
+            }
+          >
+            <p>{t('editor.deleteSpread.text')}</p>
+          </Dialog>
+        )}
+        {dialog === 'refill' && (
+          <Dialog
+            title={t('editor.refill.title')}
+            onClose={() => setDialog(null)}
+            actions={
+              <>
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={() => setDialog(null)}
+                >
+                  {t('editor.refill.cancel')}
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => {
+                    setDialog(null);
+                    fill();
+                  }}
+                >
+                  {t('editor.refill.confirm')}
+                </button>
+              </>
+            }
+          >
+            <p>{t('editor.refill.text')}</p>
+          </Dialog>
+        )}
+      </main>
+    </DndContext>
+  );
+}

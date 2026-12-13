@@ -1,3 +1,5 @@
+import type { Layout } from '../editor/types';
+
 /**
  * An album references photos, it never copies them (CLAUDE.md rule 5). A photo is identified by
  * its content fingerprint, so the album survives a re-indexing, a folder picked again or a
@@ -12,7 +14,8 @@ export interface AlbumItem {
 /** Print format of the POC: fixed square 30 × 30 cm (decision J2, EV-05). */
 export type AlbumFormat = 'square-30';
 
-export const ALBUM_SCHEMA_VERSION = 1;
+/** 2 since J3: optional page layout. A version 1 album is a version 2 album without pages. */
+export const ALBUM_SCHEMA_VERSION = 2;
 
 export interface Album {
   id: string;
@@ -23,6 +26,8 @@ export interface Album {
   createdAt: number;
   updatedAt: number;
   items: AlbumItem[];
+  /** Pages of the album, once laid out in the editor (J3) */
+  layout?: Layout;
 }
 
 /** A favourite follows the photo content, not its path (EV-08). */

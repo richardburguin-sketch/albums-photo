@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlbumView } from '../albums/AlbumView';
 import { AlbumsView } from '../albums/AlbumsView';
 import { useAlbums } from '../albums/store';
+import { EditorView } from '../editor/EditorView';
 import { NestedFolderDialog } from '../library/FolderDialogs';
 import { FolderInput } from '../library/FolderInput';
 import { LibraryView } from '../library/LibraryView';
@@ -15,7 +16,7 @@ import { useNav, type View } from './nav';
 import { Sidebar } from './Sidebar';
 
 const STEPS = ['library', 'albums', 'editor', 'export'] as const;
-const APP_VERSION = '0.4.2';
+const APP_VERSION = '0.5.0';
 
 export function App() {
   const { t } = useTranslation();
@@ -29,7 +30,10 @@ export function App() {
   const view: View = chosenView ?? (ready && hasLibrary ? { name: 'library' } : { name: 'home' });
   // An album that no longer exists (deleted in another tab) falls back to the list
   const albumExists = useAlbums(
-    (s) => view.name !== 'album' || !s.ready || s.albums.some((a) => a.id === view.id),
+    (s) =>
+      (view.name !== 'album' && view.name !== 'editor') ||
+      !s.ready ||
+      s.albums.some((a) => a.id === view.id),
   );
 
   useEffect(() => {
@@ -66,6 +70,7 @@ export function App() {
           {view.name === 'library' && <LibraryView />}
           {view.name === 'albums' && <AlbumsView />}
           {view.name === 'album' && <AlbumView id={view.id} />}
+          {view.name === 'editor' && <EditorView id={view.id} />}
           {view.name === 'home' && (
             <main className="home">
               <div className="home__hero">
