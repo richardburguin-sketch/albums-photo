@@ -25,8 +25,8 @@
 | 0.5 | J3 | Éditeur : 6 modèles, remplissage auto, double page, légendes, recadrage, annuler / rétablir ; affichage mobile (A-J3-01) | Livré, recetté (TF-J3 24/25) |
 | 0.5.1 | Correctifs | Clavier de l'éditeur (A-J3-02 à 04), vocabulaire anglais (A-J3-05) | Livré (PR #11), à recetter |
 | 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | En ligne, à recetter (TF-J4) |
-| 0.6.1 | Correctifs RM-J2 / RM-02 | Bouton « Retour » géré partout (A-RM-01), repère « où suis-je » (A-RM-02), boutons de dossier sur une ligne (A-RM-03), libellés de l'éditeur (A-RM-04), Annuler / Rétablir compacts sur téléphone (A-RM-05, partiel), toucher = sélectionner (D-18) | PR, à recetter (nouvelle passe RM-J2 et RM-02 les 14-15/12) |
-| 0.7 | J3.5 – Smartphone first | Éditeur pensé pour le téléphone (A-RM-05 à 08), masquer photos et captures (EV-22), « Choisir des photos » (EV-23), estimation du temps (EV-24), coups de cœur (D-19, EV-25) | Planifiée |
+| 0.6.1 | Correctifs RM-J2 / RM-02 | Bouton « Retour » géré partout (A-RM-01), repère « où suis-je » (A-RM-02), boutons de dossier sur une ligne (A-RM-03), libellés de l'éditeur (A-RM-04), Annuler / Rétablir compacts sur téléphone (A-RM-05, partiel), toucher = sélectionner (D-18) | En ligne (PR #13), à recetter (nouvelle passe RM-J2 et RM-02 les 14-15/12) |
+| 0.7 | J3.5 – Smartphone first | « Choisir des photos » avec copie locale (D-21, EV-23), estimation du temps (EV-24), pages à la suite sur téléphone et double page lisible (D-22, A-RM-05 à 08), captures masquées (D-23, EV-22), coups de cœur (D-19, EV-25) | Cadrée, campagne TF écrite ; développement à lancer |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
