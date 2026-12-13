@@ -20,7 +20,10 @@ interface AlbumsState {
   remove(id: string): Promise<void>;
   addPhotos(id: string, photos: PhotoRecord[]): Promise<AddResult>;
   removePhoto(id: string, fingerprint: string): Promise<void>;
-  /** Replaces or adds albums (backup import); returns how many were written */
+  /**
+   * Adds albums from a backup. An album that exists here too keeps its most recent version, so
+   * an old backup never wipes recent changes. Returns how many albums were written.
+   */
   importAlbums(albums: Album[]): Promise<number>;
 }
 
@@ -136,12 +139,16 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
 
     async importAlbums(albums) {
       const byId = new Map(get().albums.map((a) => [a.id, a]));
-      for (const album of albums) byId.set(album.id, album);
+      const written = albums.filter((album) => {
+        const local = byId.get(album.id);
+        return !local || album.updatedAt > local.updatedAt;
+      });
+      for (const album of written) byId.set(album.id, album);
       commit([...byId.values()]);
       const db = await getDb();
       const tx = db.transaction('albums', 'readwrite');
-      await Promise.all([...albums.map((a) => tx.store.put(a)), tx.done]);
-      return albums.length;
+      await Promise.all([...written.map((a) => tx.store.put(a)), tx.done]);
+      return written.length;
     },
   };
 });

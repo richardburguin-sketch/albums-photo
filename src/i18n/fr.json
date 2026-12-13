@@ -159,7 +159,8 @@
       "missingHint": "Le fichier n'est plus dans votre bibliothèque.",
       "empty": "Cet album est vide. Ajoutez-y des photos depuis votre bibliothèque.",
       "back": "Tous mes albums",
-      "photosLabel": "Photos de l'album"
+      "photosLabel": "Photos de l'album",
+      "removeMissingLabel": "Retirer la photo introuvable de l'album"
     },
     "toast": {
       "already": "Ces photos sont déjà dans l'album.",

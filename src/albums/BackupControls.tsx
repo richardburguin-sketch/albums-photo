@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLibrary } from '../library/store';
+import i18n from '../i18n';
+import { favoriteFingerprints, useLibrary } from '../library/store';
 import { useToast } from '../ui/toast';
-import { BackupError, buildBackup, downloadBackup, parseBackup } from './backup';
+import { BackupError, buildBackup, downloadBackup, MAX_BACKUP_BYTES, parseBackup } from './backup';
 import { useAlbums } from './store';
 
 /** "Exporter une sauvegarde" / "Importer une sauvegarde" (EV-08, harnais § 3). */
@@ -13,16 +14,14 @@ export function BackupControls() {
 
   const exportBackup = () => {
     const { albums } = useAlbums.getState();
-    const favorites = useLibrary
-      .getState()
-      .photos.filter((p) => p.favorite && p.fingerprint)
-      .map((p) => p.fingerprint as string);
-    downloadBackup(buildBackup(albums, new Set(favorites)));
+    downloadBackup(buildBackup(albums, favoriteFingerprints()), i18n.language);
   };
 
   const importBackup = async (file: File | undefined) => {
     if (!file) return;
     try {
+      // Checked before reading, so a huge file is never loaded into memory
+      if (file.size > MAX_BACKUP_BYTES) throw new BackupError('too large');
       const backup = parseBackup(await file.text());
       await useAlbums.getState().importAlbums(backup.albums);
       await useLibrary.getState().importFavorites(backup.favorites);

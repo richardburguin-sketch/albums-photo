@@ -158,4 +158,36 @@ describe('Albums', () => {
     // The photos themselves are untouched
     expect(useLibrary.getState().photos).toHaveLength(6);
   });
+
+  // Review of PR #6: fixes covered by tests
+  it('CT-J2-04 "Ajouter des photos" with an empty library is never a dead end', async () => {
+    const user = userEvent.setup();
+    await act(() => useLibrary.getState().load());
+    const album = (await act(() => useAlbums.getState().create('Vide')))!;
+    act(() => useNav.getState().startPicking(album.id));
+    render(<LibraryView />);
+    expect(screen.getByText('Choisissez les photos à ajouter à « Vide »')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ajouter un dossier de photos' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(useNav.getState().view).toEqual({ name: 'album', id: album.id });
+  });
+
+  it('CT-J2-05 a double Entrée creates one album only; a missing photo has a clear label', async () => {
+    const user = userEvent.setup();
+    render(<AlbumsView />);
+    await user.click(screen.getByRole('button', { name: 'Créer un album' }));
+    await user.keyboard('Doublon{Enter}{Enter}');
+    await waitFor(() => expect(screen.getAllByTestId('album-card')).toHaveLength(1));
+    expect(useAlbums.getState().albums).toHaveLength(1);
+
+    // An album photo whose file is gone from the library
+    const id = useAlbums.getState().albums[0]!.id;
+    await act(() => useAlbums.getState().addPhotos(id, makePhotos(1)));
+    await act(() => useLibrary.getState().load());
+    render(<AlbumView id={id} />);
+    expect(screen.getByText('Photo introuvable')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: "Retirer la photo introuvable de l'album" }),
+    ).toBeInTheDocument();
+  });
 });

@@ -26,7 +26,14 @@ export function Dialog({ title, onClose, children, actions, initialFocus, testId
     const opener = document.activeElement as HTMLElement | null;
     const first = initialFocus?.current ?? ref.current?.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus();
-    return () => opener?.focus?.();
+    return () => {
+      // The opener may be gone (album deleted): fall back to the page title
+      if (opener?.isConnected) opener.focus();
+      else
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLElement>('[data-focus-fallback]')?.focus(),
+        );
+    };
     // Only on open/close
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -53,7 +60,8 @@ export function Dialog({ title, onClose, children, actions, initialFocus, testId
   };
 
   return (
-    <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    // A click outside does not close it: a name being typed is never lost by accident
+    <div className="dialog-backdrop">
       <div
         ref={ref}
         className="dialog"

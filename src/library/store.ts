@@ -89,6 +89,11 @@ function withFavorite(photo: PhotoRecord): PhotoRecord {
   return photo.favorite === favorite ? photo : { ...photo, favorite };
 }
 
+/** Every favourite, including those whose photo is not in the library right now (backup). */
+export function favoriteFingerprints(): string[] {
+  return [...favoriteSet];
+}
+
 /** Indexes the library by content fingerprint (album photos, favourites). */
 export function photosByFingerprint(photos: PhotoRecord[]): Map<string, PhotoRecord> {
   const map = new Map<string, PhotoRecord>();

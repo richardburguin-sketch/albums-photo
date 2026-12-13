@@ -16,7 +16,7 @@ export interface BackupFile {
 export class BackupError extends Error {}
 
 /** Limits that keep a forged or corrupted file from freezing the page */
-const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
 const MAX_ALBUMS = 1_000;
 const MAX_ITEMS = 10_000;
 const FINGERPRINT = /^[0-9a-f]{64}$/;
@@ -37,9 +37,9 @@ export function buildBackup(
   };
 }
 
-export function backupFileName(now = new Date()): string {
+export function backupFileName(now = new Date(), language = 'fr'): string {
   const day = now.toISOString().slice(0, 10);
-  return `ambrea-sauvegarde-${day}.json`;
+  return `ambrea-${language.startsWith('fr') ? 'sauvegarde' : 'backup'}-${day}.json`;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -78,13 +78,16 @@ function parseAlbum(value: unknown): Album {
     format: 'square-30',
     createdAt: isTime(value.createdAt) ? value.createdAt : Date.now(),
     updatedAt: isTime(value.updatedAt) ? value.updatedAt : Date.now(),
-    items: items.map(parseItem),
+    // A fingerprint appears once per album (same rule as when adding photos)
+    items: items
+      .map(parseItem)
+      .filter((item, i, all) => all.findIndex((o) => o.fingerprint === item.fingerprint) === i),
   };
 }
 
 /** Reads a backup file; throws BackupError on anything that is not a valid Ambrea backup. */
 export function parseBackup(text: string): BackupFile {
-  if (text.length > MAX_BYTES) throw new BackupError('too large');
+  if (text.length > MAX_BACKUP_BYTES) throw new BackupError('too large');
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -112,12 +115,12 @@ export function parseBackup(text: string): BackupFile {
 }
 
 /** Saves the backup as a file on the computer (no network). */
-export function downloadBackup(file: BackupFile): void {
+export function downloadBackup(file: BackupFile, language = 'fr'): void {
   const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = backupFileName(new Date(file.exportedAt));
+  link.download = backupFileName(new Date(file.exportedAt), language);
   document.body.append(link);
   link.click();
   link.remove();

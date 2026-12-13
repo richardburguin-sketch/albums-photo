@@ -29,7 +29,10 @@ export function AlbumsView() {
   return (
     <main className="albums">
       <div className="library__header">
-        <h1>{t('albums.title')}</h1>
+        {/* Focus lands here after an album is deleted (its page is gone) */}
+        <h1 tabIndex={-1} data-focus-fallback>
+          {t('albums.title')}
+        </h1>
         {albums.length > 0 && (
           <button type="button" className="button" onClick={() => setCreating(true)}>
             {t('albums.create')}

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useAlbums, type AddResult } from '../albums/store';
@@ -35,6 +35,11 @@ export function LibraryView() {
   const [choosingAlbum, setChoosingAlbum] = useState(false);
   // Choosing photos for an album ("Ajouter des photos") is a selection too
   const selecting = selectMode || !!pickAlbum;
+
+  // Leaving the selection by another way (side navigation) forgets the chosen photos
+  useEffect(() => {
+    if (!selecting) setSelected(new Set());
+  }, [selecting]);
 
   // `usage` is a dependency: "Jamais utilisées" changes when albums change
   const visible = useMemo(
@@ -116,7 +121,6 @@ export function LibraryView() {
           type="button"
           // A single primary (amber) button per screen: it becomes secondary once photos are in
           className={photos.length === 0 ? 'button' : 'button button--secondary'}
-          hidden={!!pickAlbum}
           onClick={() => void pickFolder()}
         >
           {t('library.pickFolder')}
@@ -124,6 +128,30 @@ export function LibraryView() {
       </div>
 
       <IndexingPanel />
+      {pickAlbum && (
+        <div
+          className="selection-bar selection-bar--pick"
+          role="region"
+          aria-label={t('library.pickBanner', { title: pickAlbum.title })}
+        >
+          <p className="selection-bar__text">
+            <strong>{t('library.pickBanner', { title: pickAlbum.title })}</strong>
+          </p>
+          <div className="selection-bar__actions">
+            <button type="button" className="button button--secondary" onClick={cancelPicking}>
+              {t('library.cancel')}
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={selected.size === 0}
+              onClick={() => void finishPicking()}
+            >
+              {t('library.pickAdd', { count: selected.size })}
+            </button>
+          </div>
+        </div>
+      )}
 
       {photos.length === 0 ? (
         <div className="library__empty">
@@ -133,30 +161,6 @@ export function LibraryView() {
         </div>
       ) : (
         <>
-          {pickAlbum && (
-            <div
-              className="selection-bar selection-bar--pick"
-              role="region"
-              aria-label={t('library.pickBanner', { title: pickAlbum.title })}
-            >
-              <p className="selection-bar__text">
-                <strong>{t('library.pickBanner', { title: pickAlbum.title })}</strong>
-              </p>
-              <div className="selection-bar__actions">
-                <button type="button" className="button button--secondary" onClick={cancelPicking}>
-                  {t('library.cancel')}
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  disabled={selected.size === 0}
-                  onClick={() => void finishPicking()}
-                >
-                  {t('library.pickAdd', { count: selected.size })}
-                </button>
-              </div>
-            </div>
-          )}
           {selectMode && !pickAlbum && (
             <div className="selection-bar" role="region" aria-label={t('library.select')}>
               <p className="selection-bar__text" aria-live="polite">

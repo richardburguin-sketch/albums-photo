@@ -159,7 +159,8 @@
       "missingHint": "The file is no longer in your library.",
       "empty": "This album is empty. Add photos from your library.",
       "back": "All my albums",
-      "photosLabel": "Album photos"
+      "photosLabel": "Album photos",
+      "removeMissingLabel": "Remove the missing photo from the album"
     },
     "toast": {
       "already": "These photos are already in the album.",

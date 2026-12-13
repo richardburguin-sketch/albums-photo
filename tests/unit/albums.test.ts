@@ -7,6 +7,7 @@ import {
   useAlbums,
 } from '../../src/albums/store';
 import {
+  favoriteFingerprints,
   filterPhotos,
   photosByFingerprint,
   resetLibraryForTests,
@@ -154,6 +155,31 @@ describe('albums', () => {
   });
 });
 
+// Review of PR #6 (12/12/2026): fixes covered by tests
+describe('review fixes (J2)', () => {
+  it('UT-J2-08 the backup keeps favourites whose photo is not in the library right now', async () => {
+    await seed([photo(1)]);
+    await useLibrary.getState().toggleFavorite('s|IMG_1.jpg');
+    await (await getDb()).clear('photos');
+    resetLibraryForTests();
+    await useLibrary.getState().load();
+    expect(useLibrary.getState().photos).toHaveLength(0);
+    expect(favoriteFingerprints()).toEqual([fp(1)]);
+  });
+
+  it('UT-J2-09 importing an old backup never overwrites a more recent album', async () => {
+    const album = (await useAlbums.getState().create('Récent'))!;
+    await useAlbums.getState().addPhotos(album.id, [photo(1), photo(2)]);
+    const current = useAlbums.getState().albums[0]!;
+    const old = { ...current, title: 'Ancien', items: [], updatedAt: current.updatedAt - 1000 };
+    const newer = { ...current, title: 'Plus récent', updatedAt: current.updatedAt + 1000 };
+    expect(await useAlbums.getState().importAlbums([old])).toBe(0);
+    expect(useAlbums.getState().albums[0]!.title).toBe('Récent');
+    expect(await useAlbums.getState().importAlbums([newer])).toBe(1);
+    expect(useAlbums.getState().albums[0]!.title).toBe('Plus récent');
+  });
+});
+
 describe('backup', () => {
   const album = {
     id: 'album:1234-abcd',
@@ -194,6 +220,11 @@ describe('backup', () => {
     // The title stays plain text (React escapes it) and unknown fields are dropped
     expect(parsed.albums[0]!.title).toBe('<img src=x onerror=alert(1)>');
     expect(parsed.albums[0]).not.toHaveProperty('extra');
+    // A fingerprint repeated in a forged album is kept once
+    const twice = parseBackup(
+      bad({ items: [album.items[0], album.items[0], { fingerprint: fp(7) }] }),
+    );
+    expect(twice.albums[0]!.items.map((i) => i.fingerprint)).toEqual([fp(1), fp(7)]);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 });

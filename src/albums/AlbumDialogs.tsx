@@ -17,11 +17,15 @@ export function AlbumNameDialog({ mode, initial = '', onSubmit, onClose }: NameD
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(initial);
+  const [submitted, setSubmitted] = useState(false);
   const valid = cleanTitle(title) !== '';
 
   const submit = (event?: React.FormEvent) => {
     event?.preventDefault();
-    if (valid) onSubmit(cleanTitle(title));
+    // A double Entrée or double click creates one album only
+    if (!valid || submitted) return;
+    setSubmitted(true);
+    onSubmit(cleanTitle(title));
   };
 
   return (
@@ -35,7 +39,12 @@ export function AlbumNameDialog({ mode, initial = '', onSubmit, onClose }: NameD
           <button type="button" className="button button--secondary" onClick={onClose}>
             {t('albums.dialog.cancel')}
           </button>
-          <button type="submit" form={`${inputId}-form`} className="button" disabled={!valid}>
+          <button
+            type="submit"
+            form={`${inputId}-form`}
+            className="button"
+            disabled={!valid || submitted}
+          >
             {t(mode === 'create' ? 'albums.dialog.create' : 'albums.dialog.rename')}
           </button>
         </>

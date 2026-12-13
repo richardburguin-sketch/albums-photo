@@ -47,7 +47,11 @@ function AlbumPhoto({
       <button
         type="button"
         className="button button--quiet album-photo__remove"
-        aria-label={t('albums.album.removeLabel', { name: photo?.name ?? '' })}
+        aria-label={
+          photo
+            ? t('albums.album.removeLabel', { name: photo.name })
+            : t('albums.album.removeMissingLabel')
+        }
         onClick={onRemove}
       >
         {t('albums.album.remove')}
@@ -86,7 +90,8 @@ export function AlbumView({ id }: { id: string }) {
         className="button button--quiet album__back"
         onClick={() => go({ name: 'albums' })}
       >
-        ← {t('albums.album.back')}
+        <span aria-hidden="true">← </span>
+        {t('albums.album.back')}
       </button>
       <div className="library__header">
         <div>

@@ -54,6 +54,8 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | UT-J2-05 | Migration de la base 0.3 (v1) vers v2 | Favoris enregistrés sur les photos reportés dans le magasin des favoris |
 | UT-J2-06 | Sauvegarde : export puis import | Albums et favoris identiques, aucune photo dans le fichier |
 | UT-J2-07 | Sauvegarde forgée (revue de sécurité) | Fichier refusé s'il n'est pas une sauvegarde Ambrea, identifiants et empreintes vérifiés, champs inconnus ignorés, taille limitée |
+| UT-J2-08 | Sauvegarde avec des favoris dont la photo n'est plus dans la bibliothèque | Favoris tous exportés (relecture PR #6) |
+| UT-J2-09 | Import d'une sauvegarde plus ancienne qu'un album local | La version la plus récente de l'album est conservée (relecture PR #6) |
 
 ## 2. Tests de composants (CT)
 
@@ -71,6 +73,8 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | CT-J2-01 | Albums | Fenêtre « Nouvel album » | Entrée valide, Échap annule, nom vide refusé ; un seul bouton principal ; notification « Enregistré, pour toujours. » |
 | CT-J2-02 | Galerie | Sélection dans la bibliothèque (souris et Espace) puis « Ajouter à un album… » | Compteur, état « Sélectionnée » annoncé, photos ajoutées, badges affichés |
 | CT-J2-03 | Album | « Ajouter des photos » depuis un album ; suppression avec confirmation | Retour à l'album avec les photos ; « Annuler » ne supprime rien ; la bibliothèque reste intacte |
+| CT-J2-04 | Album | « Ajouter des photos » avec une bibliothèque vide | Bandeau avec « Annuler » et bouton « Ajouter un dossier de photos » : jamais d'impasse |
+| CT-J2-05 | Albums | Double Entrée sur « Créer » ; photo introuvable | Un seul album créé ; bouton « Retirer la photo introuvable de l'album » |
 
 ## 3. Parcours de bout en bout (E2E – Playwright)
 

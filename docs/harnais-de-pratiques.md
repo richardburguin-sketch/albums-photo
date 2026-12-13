@@ -44,7 +44,7 @@ Bonnes pratiques de recette :
 - On ne laisse **aucune trace** dans la bibliothèque de Richard après un test : on nettoie les sources ou données ajoutées pour l'essai, et on le dit dans le rapport.
 - Toute action irréversible ou sensible (suppression, réglage de compte, partage) est **annoncée et confirmée** par Richard avant d'être faite.
 - **Contrôle « grands-parents »** à chaque recette : zoom à 150 %, parcours au clavier, texte lisible, boutons assez grands.
-- **Formats d'écran** : les E2E tournent en PC, tablette (1024 × 768 et 768 × 1024) et smartphone (390 × 844) ; en recette, Claude simule ces formats en redimensionnant la fenêtre. Les essais sur vrais appareils (tablette, téléphone) commencent avec la liseuse (V1), avec une fiche dédiée.
+- **Formats d'écran** : les E2E tournent en PC, tablette (1024 × 768 et 768 × 1024) et smartphone (412 × 915) ; en recette, Claude simule ces formats en redimensionnant la fenêtre. Les essais sur vrais appareils (tablette, téléphone) commencent avec la liseuse (V1), avec une fiche dédiée.
 - **Contrôle de mise en ligne (2 minutes)**, à chaque déploiement même mineur : l'application s'ouvre, le nombre de photos est le bon, la langue et les favoris sont conservés.
 
 ### 3 bis. Relecture hors contexte avant chaque fusion
