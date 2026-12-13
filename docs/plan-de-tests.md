@@ -43,6 +43,20 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | UT-DS-02 | `tokens.ts` et `tokens.css` restent synchronisés | Chaque couleur de `tokens.ts` existe dans `tokens.css` |
 | UT-DS-03 | La devise « Every moment, forever. » n'est jamais traduite | `brand.tagline` identique en FR et en EN |
 
+### Albums (J2)
+
+| ID | Cas | Résultat attendu |
+|---|---|---|
+| UT-J2-01 | Créer, renommer, supprimer un album ; titre nettoyé, vide refusé, 80 caractères maximum | Album persistant dans IndexedDB, supprimé proprement |
+| UT-J2-02 | Ajouter des photos à un album | Référence par empreinte, sans doublon, sans fichier non pris en charge, sans donnée d'image |
+| UT-J2-03 | Compter les albums d'une photo | Badge « dans N albums » et filtre « Jamais utilisées » cohérents, mis à jour à la suppression |
+| UT-J2-04 | Vider l'index puis réindexer depuis un autre dossier | Favoris et photos des albums retrouvés par empreinte (EV-08) |
+| UT-J2-05 | Migration de la base 0.3 (v1) vers v2 | Favoris enregistrés sur les photos reportés dans le magasin des favoris |
+| UT-J2-06 | Sauvegarde : export puis import | Albums et favoris identiques, aucune photo dans le fichier |
+| UT-J2-07 | Sauvegarde forgée (revue de sécurité) | Fichier refusé s'il n'est pas une sauvegarde Ambrea, identifiants et empreintes vérifiés, champs inconnus ignorés, taille limitée |
+| UT-J2-08 | Sauvegarde avec des favoris dont la photo n'est plus dans la bibliothèque | Favoris tous exportés (relecture PR #6) |
+| UT-J2-09 | Import d'une sauvegarde plus ancienne qu'un album local | La version la plus récente de l'album est conservée (relecture PR #6) |
+
 ## 2. Tests de composants (CT)
 
 | ID | Composant | Cas testé | Résultat attendu |
@@ -55,6 +69,12 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | CT-06 | Zone de légende | Saisie au-delà de la limite du modèle | Indicateur de dépassement visible ; texte non tronqué en silence |
 | CT-07 | Case photo | Photo sous 200 dpi | Pastille d'alerte avec une explication accessible (infobulle) |
 | CT-08 | Liste des albums | Créer, renommer, supprimer | Mise à jour immédiate ; suppression confirmée |
+
+| CT-J2-01 | Albums | Fenêtre « Nouvel album » | Entrée valide, Échap annule, nom vide refusé ; un seul bouton principal ; notification « Enregistré, pour toujours. » |
+| CT-J2-02 | Galerie | Sélection dans la bibliothèque (souris et Espace) puis « Ajouter à un album… » | Compteur, état « Sélectionnée » annoncé, photos ajoutées, badges affichés |
+| CT-J2-03 | Album | « Ajouter des photos » depuis un album ; suppression avec confirmation | Retour à l'album avec les photos ; « Annuler » ne supprime rien ; la bibliothèque reste intacte |
+| CT-J2-04 | Album | « Ajouter des photos » avec une bibliothèque vide | Bandeau avec « Annuler » et bouton « Ajouter un dossier de photos » : jamais d'impasse |
+| CT-J2-05 | Albums | Double Entrée sur « Créer » ; photo introuvable | Un seul album créé ; bouton « Retirer la photo introuvable de l'album » |
 
 ## 3. Parcours de bout en bout (E2E – Playwright)
 
@@ -74,6 +94,11 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | E2E-12 | Bascule FR ⇄ EN sur chaque écran (galerie, albums, éditeur, export) | Aucun texte non traduit (recherche de clés brutes `xxx.yyy` à l'écran) |
 | E2E-13 | Session complète avec interception réseau | Aucune requête vers un domaine autre que l'origine de l'application (**règle n° 3**) |
 | E2E-14 | Fichier HEIC dans le dossier | Vignette « format non pris en charge », le reste de l'indexation se poursuit |
+
+| E2E-J2-01 | Créer un album, sélectionner 3 photos, les ajouter | 3 badges ; album à 3 photos en base ; « Jamais utilisées » les exclut |
+| E2E-J2-02 | Recharger ; ouvrir l'album ; renommer ; supprimer | Album conservé ; vue grand format limitée à l'album ; suppression confirmée |
+| E2E-J2-03 | Politique de sécurité (CSP) | Balise présente dans la page publiée ; aucune requête bloquée ni envoyée ailleurs |
+| RESP-01 | Accueil, bibliothèque et albums en tablette (1024 × 768, 768 × 1024) et smartphone (412 × 915) | Aucun défilement horizontal ; navigation accessible ; captures jointes (EV-10) |
 
 ## 4. Accessibilité (A11Y)
 

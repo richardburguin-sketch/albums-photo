@@ -1,0 +1,179 @@
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNav } from '../app/nav';
+import { PhotoViewer } from '../library/PhotoViewer';
+import { usePhotoLabel } from '../library/PhotoTile';
+import { photosByFingerprint, useLibrary } from '../library/store';
+import type { PhotoRecord } from '../library/types';
+import { useThumbnailUrl } from '../library/useObjectUrls';
+import { AmbreaSymbol } from '../ui/brand/Logo';
+import { useToast } from '../ui/toast';
+import { AlbumNameDialog, DeleteAlbumDialog } from './AlbumDialogs';
+import { resolveAlbumPhotos, useAlbums } from './store';
+import type { AlbumItem } from './types';
+
+function AlbumPhoto({
+  item,
+  photo,
+  onOpen,
+  onRemove,
+}: {
+  item: AlbumItem;
+  photo: PhotoRecord | null;
+  onOpen(): void;
+  onRemove(): void;
+}) {
+  const { t } = useTranslation();
+  const url = useThumbnailUrl(photo?.id ?? null);
+  const label = usePhotoLabel(
+    photo ?? ({ name: '', takenAt: 0, status: 'ok', dateEstimated: false } as PhotoRecord),
+  );
+  return (
+    <li className="album-photo" data-testid="album-photo" data-fingerprint={item.fingerprint}>
+      {photo ? (
+        <button type="button" className="album-photo__open" aria-label={label} onClick={onOpen}>
+          {url ? (
+            <img src={url} alt="" draggable={false} />
+          ) : (
+            <span className="tile__placeholder" />
+          )}
+        </button>
+      ) : (
+        <div className="album-photo__missing">
+          <strong>{t('albums.album.missing')}</strong>
+          <span>{t('albums.album.missingHint')}</span>
+        </div>
+      )}
+      <button
+        type="button"
+        className="button button--quiet album-photo__remove"
+        aria-label={
+          photo
+            ? t('albums.album.removeLabel', { name: photo.name })
+            : t('albums.album.removeMissingLabel')
+        }
+        onClick={onRemove}
+      >
+        {t('albums.album.remove')}
+      </button>
+    </li>
+  );
+}
+
+/** One album: its photos, and the actions add / rename / delete. */
+export function AlbumView({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const album = useAlbums((s) => s.albums.find((a) => a.id === id));
+  const { rename, remove, removePhoto } = useAlbums.getState();
+  const photos = useLibrary((s) => s.photos);
+  const sources = useLibrary((s) => s.sources);
+  const toggleFavorite = useLibrary((s) => s.toggleFavorite);
+  const go = useNav((s) => s.go);
+  const startPicking = useNav((s) => s.startPicking);
+  const show = useToast((s) => s.show);
+  const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+
+  const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
+  const resolved = useMemo(
+    () => (album ? resolveAlbumPhotos(album, byFingerprint) : []),
+    [album, byFingerprint],
+  );
+  const viewable = useMemo(() => resolved.filter((p): p is PhotoRecord => p !== null), [resolved]);
+
+  if (!album) return null;
+
+  return (
+    <main className="album">
+      <button
+        type="button"
+        className="button button--quiet album__back"
+        onClick={() => go({ name: 'albums' })}
+      >
+        <span aria-hidden="true">← </span>
+        {t('albums.album.back')}
+      </button>
+      <div className="library__header">
+        <div>
+          <h1 className="album__title">{album.title}</h1>
+          <p className="library__summary" data-testid="album-summary">
+            {t('albums.count', { count: album.items.length })}
+          </p>
+        </div>
+        <div className="album__actions">
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => setDialog('rename')}
+          >
+            {t('albums.album.rename')}
+          </button>
+          <button type="button" className="button" onClick={() => startPicking(album.id)}>
+            {t('albums.album.addPhotos')}
+          </button>
+        </div>
+      </div>
+
+      {album.items.length === 0 ? (
+        <div className="library__empty">
+          <AmbreaSymbol size={96} />
+          <p>{t('albums.album.empty')}</p>
+        </div>
+      ) : (
+        <ul className="album-photos" aria-label={t('albums.album.photosLabel')}>
+          {album.items.map((item, index) => {
+            const photo = resolved[index] ?? null;
+            return (
+              <AlbumPhoto
+                key={item.fingerprint}
+                item={item}
+                photo={photo}
+                onOpen={() => photo && setViewerIndex(viewable.indexOf(photo))}
+                onRemove={() => void removePhoto(album.id, item.fingerprint)}
+              />
+            );
+          })}
+        </ul>
+      )}
+
+      <div className="album__danger">
+        <button type="button" className="button button--quiet" onClick={() => setDialog('delete')}>
+          {t('albums.delete.button')}
+        </button>
+      </div>
+
+      {dialog === 'rename' && (
+        <AlbumNameDialog
+          mode="rename"
+          initial={album.title}
+          onClose={() => setDialog(null)}
+          onSubmit={(title) => {
+            setDialog(null);
+            void rename(album.id, title).then(() => show('toast.saved'));
+          }}
+        />
+      )}
+      {dialog === 'delete' && (
+        <DeleteAlbumDialog
+          title={album.title}
+          onClose={() => setDialog(null)}
+          onConfirm={() => {
+            setDialog(null);
+            go({ name: 'albums' });
+            void remove(album.id).then(() => show('albums.toast.deleted'));
+          }}
+        />
+      )}
+      {viewerIndex !== null && viewerIndex >= 0 && (
+        <PhotoViewer
+          photos={viewable}
+          index={viewerIndex}
+          sources={sources}
+          onNavigate={setViewerIndex}
+          onClose={() => setViewerIndex(null)}
+          onToggleFavorite={(photoId) => void toggleFavorite(photoId)}
+        />
+      )}
+    </main>
+  );
+}

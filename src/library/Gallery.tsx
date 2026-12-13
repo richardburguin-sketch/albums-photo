@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
 import { formatMonthYear } from '../i18n/format';
+import { useAlbums } from '../albums/store';
 import { buildGalleryRows, rowIndexOfPhoto, type GalleryRow } from './grouping';
 import { PhotoTile } from './PhotoTile';
 import type { PhotoRecord } from './types';
@@ -20,7 +21,12 @@ interface GalleryProps {
   onToggleFavorite(id: string): void;
   /** Photo to bring into view and focus (e.g. after closing the large view) */
   focusRequest?: { index: number; seq: number } | null;
+  /** Selection mode (J2): click, Entrée or Espace selects the photo */
+  selecting?: boolean;
+  selectedIds?: ReadonlySet<string>;
 }
+
+const NO_SELECTION: ReadonlySet<string> = new Set();
 
 function useElementWidth(ref: React.RefObject<HTMLElement | null>): number {
   const [width, setWidth] = useState(0);
@@ -42,8 +48,16 @@ function useElementWidth(ref: React.RefObject<HTMLElement | null>): number {
  * so 8 000 photos scroll as smoothly as 80.
  * Keyboard: arrows move between photos, Enter opens, F toggles the favourite (CT-04).
  */
-export function Gallery({ photos, onOpen, onToggleFavorite, focusRequest }: GalleryProps) {
+export function Gallery({
+  photos,
+  onOpen,
+  onToggleFavorite,
+  focusRequest,
+  selecting = false,
+  selectedIds = NO_SELECTION,
+}: GalleryProps) {
   const { t } = useTranslation();
+  const usage = useAlbums((s) => s.usage);
   const language = currentLanguage();
   const scrollRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(scrollRef);
@@ -144,10 +158,16 @@ export function Gallery({ photos, onOpen, onToggleFavorite, focusRequest }: Gall
         case 'End':
           target = photos.length - 1;
           break;
+        case ' ':
+          if (selecting) {
+            event.preventDefault();
+            onOpen(index);
+          }
+          return;
         case 'f':
         case 'F': {
           const photo = photos[index];
-          if (photo && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          if (photo && !selecting && !event.ctrlKey && !event.metaKey && !event.altKey) {
             event.preventDefault();
             onToggleFavorite(photo.id);
           }
@@ -159,7 +179,7 @@ export function Gallery({ photos, onOpen, onToggleFavorite, focusRequest }: Gall
       event.preventDefault();
       if (target !== null) moveFocus(target);
     },
-    [rows, photos, moveFocus, onToggleFavorite],
+    [rows, photos, moveFocus, onToggleFavorite, onOpen, selecting],
   );
 
   const items = virtualizer.getVirtualItems();
@@ -229,6 +249,9 @@ export function Gallery({ photos, onOpen, onToggleFavorite, focusRequest }: Gall
                       index={row.start + offset}
                       size={tileSize}
                       tabbable={row.start + offset === tabbableIndex}
+                      usage={photo.fingerprint ? (usage.get(photo.fingerprint) ?? 0) : 0}
+                      selecting={selecting}
+                      selected={selectedIds.has(photo.id)}
                       onOpen={onOpen}
                       onToggleFavorite={onToggleFavorite}
                       onKeyDown={onTileKeyDown}

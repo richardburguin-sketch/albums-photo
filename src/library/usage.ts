@@ -1,13 +1,15 @@
+import type { PhotoRecord } from './types';
+
 /**
- * How many albums use a photo. Albums arrive with J2: until then every photo is "never used".
- * J2 plugs its album store in with `setUsageProvider`.
+ * How many albums use a photo, by content fingerprint (an album references the photo content,
+ * not its path). The album store plugs itself in with `setUsageProvider` (J2).
  */
-type UsageProvider = (photoId: string) => number;
+type UsageProvider = (fingerprint: string) => number;
 
 let provider: UsageProvider = () => 0;
 
-export function usageCount(photoId: string): number {
-  return provider(photoId);
+export function usageCount(photo: Pick<PhotoRecord, 'fingerprint'>): number {
+  return photo.fingerprint ? provider(photo.fingerprint) : 0;
 }
 
 export function setUsageProvider(next: UsageProvider): void {

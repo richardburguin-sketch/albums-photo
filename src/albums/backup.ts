@@ -1,0 +1,128 @@
+import { ALBUM_SCHEMA_VERSION, ALBUM_TITLE_MAX, type Album, type AlbumItem } from './types';
+
+/**
+ * Backup of what only exists in this browser: albums and favourites (EV-08). No photo inside:
+ * photos are referenced by fingerprint and stay where they are.
+ */
+export interface BackupFile {
+  app: 'ambrea';
+  kind: 'backup';
+  schemaVersion: 1;
+  exportedAt: string;
+  albums: Album[];
+  favorites: string[];
+}
+
+export class BackupError extends Error {}
+
+/** Limits that keep a forged or corrupted file from freezing the page */
+export const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
+const MAX_ALBUMS = 1_000;
+const MAX_ITEMS = 10_000;
+const FINGERPRINT = /^[0-9a-f]{64}$/;
+const ALBUM_ID = /^album:[0-9a-zA-Z-]{1,64}$/;
+
+export function buildBackup(
+  albums: Album[],
+  favorites: Iterable<string>,
+  now = new Date(),
+): BackupFile {
+  return {
+    app: 'ambrea',
+    kind: 'backup',
+    schemaVersion: 1,
+    exportedAt: now.toISOString(),
+    albums,
+    favorites: [...favorites].sort(),
+  };
+}
+
+export function backupFileName(now = new Date(), language = 'fr'): string {
+  const day = now.toISOString().slice(0, 10);
+  return `ambrea-${language.startsWith('fr') ? 'sauvegarde' : 'backup'}-${day}.json`;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isTime = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+function parseItem(value: unknown): AlbumItem {
+  if (
+    !isRecord(value) ||
+    typeof value.fingerprint !== 'string' ||
+    !FINGERPRINT.test(value.fingerprint)
+  )
+    throw new BackupError('item');
+  return {
+    fingerprint: value.fingerprint,
+    photoId: typeof value.photoId === 'string' ? value.photoId.slice(0, 2_000) : '',
+    addedAt: isTime(value.addedAt) ? value.addedAt : 0,
+  };
+}
+
+function parseAlbum(value: unknown): Album {
+  if (!isRecord(value)) throw new BackupError('album');
+  const { id, title, items } = value;
+  if (typeof id !== 'string' || !ALBUM_ID.test(id)) throw new BackupError('album id');
+  if (typeof title !== 'string') throw new BackupError('album title');
+  const clean = title.replace(/\s+/g, ' ').trim().slice(0, ALBUM_TITLE_MAX);
+  if (!clean) throw new BackupError('album title');
+  if (!Array.isArray(items) || items.length > MAX_ITEMS) throw new BackupError('album items');
+  // Only the known fields are kept: nothing unexpected reaches the database or the screen
+  return {
+    id,
+    schemaVersion: ALBUM_SCHEMA_VERSION,
+    title: clean,
+    format: 'square-30',
+    createdAt: isTime(value.createdAt) ? value.createdAt : Date.now(),
+    updatedAt: isTime(value.updatedAt) ? value.updatedAt : Date.now(),
+    // A fingerprint appears once per album (same rule as when adding photos)
+    items: items
+      .map(parseItem)
+      .filter((item, i, all) => all.findIndex((o) => o.fingerprint === item.fingerprint) === i),
+  };
+}
+
+/** Reads a backup file; throws BackupError on anything that is not a valid Ambrea backup. */
+export function parseBackup(text: string): BackupFile {
+  if (text.length > MAX_BACKUP_BYTES) throw new BackupError('too large');
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new BackupError('not json');
+  }
+  if (!isRecord(data) || data.app !== 'ambrea' || data.kind !== 'backup')
+    throw new BackupError('not an Ambrea backup');
+  if (data.schemaVersion !== 1) throw new BackupError('unknown version');
+  if (!Array.isArray(data.albums) || data.albums.length > MAX_ALBUMS)
+    throw new BackupError('albums');
+  if (!Array.isArray(data.favorites) || data.favorites.length > MAX_ITEMS * 10)
+    throw new BackupError('favorites');
+  const favorites = data.favorites.filter(
+    (f): f is string => typeof f === 'string' && FINGERPRINT.test(f),
+  );
+  return {
+    app: 'ambrea',
+    kind: 'backup',
+    schemaVersion: 1,
+    exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt.slice(0, 40) : '',
+    albums: data.albums.map(parseAlbum),
+    favorites,
+  };
+}
+
+/** Saves the backup as a file on the computer (no network). */
+export function downloadBackup(file: BackupFile, language = 'fr'): void {
+  const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = backupFileName(new Date(file.exportedAt), language);
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1_000);
+}

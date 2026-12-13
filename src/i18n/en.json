@@ -32,7 +32,9 @@
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "library": "My library"
+    "library": "My library",
+    "albums": "My albums",
+    "albumList": "My albums"
   },
   "library": {
     "title": "My library",
@@ -52,7 +54,21 @@
       "unused": "Never used",
       "noFavorites": "No favourites yet. Click the ☆ star on a photo to add it.",
       "noUnused": "All your photos are already in an album."
-    }
+    },
+    "select": "Select",
+    "selectDone": "Finish selecting",
+    "selectHint": "Click the photos to choose them (Space on the keyboard).",
+    "selectedCount_one": "{{count}} photo selected",
+    "selectedCount_other": "{{count}} photos selected",
+    "addToAlbum": "Add to an album…",
+    "cancel": "Cancel",
+    "pickBanner": "Choose the photos to add to “{{title}}”",
+    "pickAdd_one": "Add {{count}} photo",
+    "pickAdd_other": "Add {{count}} photos",
+    "addDialogTitle": "Add to an album",
+    "addDialogText_one": "Which album should this photo go in?",
+    "addDialogText_other": "Which album should these {{count}} photos go in?",
+    "newAlbum": "New album…"
   },
   "gallery": {
     "label": "Photos sorted by date",
@@ -68,7 +84,10 @@
     "addFavorite": "Add to favourites (F key)",
     "removeFavorite": "Remove from favourites (F key)",
     "keyboardHint": "Tip: arrow keys to move, Enter to enlarge, F to mark as favourite.",
-    "unknownDate": "Unknown date"
+    "unknownDate": "Unknown date",
+    "usage_one": "in {{count}} album",
+    "usage_other": "in {{count}} albums",
+    "selected": "Selected"
   },
   "indexing": {
     "label": "Analyzing photos",
@@ -106,5 +125,53 @@
   },
   "export": {
     "colophon": "Made with Ambrea"
+  },
+  "albums": {
+    "title": "My albums",
+    "create": "Create an album",
+    "empty": {
+      "title": "No albums yet",
+      "text": "Create your first album, then add your favourite photos from your library."
+    },
+    "count_one": "{{count}} photo",
+    "count_other": "{{count}} photos",
+    "openLabel": "Open the album {{title}}, {{count}}",
+    "dialog": {
+      "createTitle": "New album",
+      "renameTitle": "Rename the album",
+      "nameLabel": "Album name",
+      "create": "Create",
+      "rename": "Rename",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "button": "Delete the album",
+      "title": "Delete the album “{{title}}”?",
+      "text": "Your photos will not be touched: only this album and its choice of photos will be erased.",
+      "confirm": "Delete"
+    },
+    "album": {
+      "addPhotos": "Add photos",
+      "rename": "Rename",
+      "remove": "Remove from album",
+      "removeLabel": "Remove {{name}} from the album",
+      "missing": "Photo not found",
+      "missingHint": "The file is no longer in your library.",
+      "empty": "This album is empty. Add photos from your library.",
+      "back": "All my albums",
+      "photosLabel": "Album photos",
+      "removeMissingLabel": "Remove the missing photo from the album"
+    },
+    "toast": {
+      "already": "These photos are already in the album.",
+      "deleted": "Album deleted. Your photos are untouched."
+    }
+  },
+  "backup": {
+    "export": "Export a backup",
+    "import": "Import a backup",
+    "hint": "The backup holds your albums and favourites, not your photos.",
+    "imported": "Backup imported: {{albums}} album(s), {{favorites}} favourite(s).",
+    "invalid": "This file is not a valid Ambrea backup."
   }
 }

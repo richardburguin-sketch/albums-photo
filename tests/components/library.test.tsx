@@ -16,7 +16,8 @@ function makePhotos(count: number): PhotoRecord[] {
     name: `IMG_${i}.jpg`,
     size: 1000,
     lastModified: 0,
-    fingerprint: null,
+    // Every displayable photo has a content fingerprint (favourites and albums rely on it)
+    fingerprint: i.toString(16).padStart(64, '0'),
     // One photo every 6 hours => spread over several months
     takenAt: start - i * 6 * 3600 * 1000,
     dateEstimated: false,
@@ -90,11 +91,14 @@ describe('Gallery', () => {
       'true',
     );
 
-    // Persisted in IndexedDB
+    // Persisted in IndexedDB, by content fingerprint since J2 (EV-08)
     await waitFor(async () => {
-      const stored = await (await getDb()).getAll('photos');
-      expect(stored.filter((p) => p.favorite).map((p) => p.id)).toEqual(
-        expect.arrayContaining(['s|IMG_0.jpg', 's|IMG_1.jpg']),
+      const stored = await (await getDb()).getAll('favorites');
+      expect(stored.map((f) => f.fingerprint)).toEqual(
+        expect.arrayContaining([
+          (0).toString(16).padStart(64, '0'),
+          (1).toString(16).padStart(64, '0'),
+        ]),
       );
     });
 

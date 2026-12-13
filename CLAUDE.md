@@ -1,6 +1,6 @@
 # CLAUDE.md – Ambrea
 
-Application web de création d'albums photo familiaux, sous la marque **Ambrea** (« Every moment, forever. »). Besoin complet : `docs/cahier-des-charges.md`. Design system : `docs/design-system.md`. Phase actuelle : **POC 100 % local**, sans serveur (voir le prompt de lancement et `docs/plan-de-tests.md`).
+Application web de création d'albums photo familiaux, sous la marque **Ambrea** (« Every moment, forever. »). Besoin complet : `docs/cahier-des-charges.md`. Design system : `docs/design-system.md`. Façon de travailler : `docs/harnais-de-pratiques.md`. Phase actuelle : **POC 100 % local**, sans serveur (voir le prompt de lancement et `docs/plan-de-tests.md`).
 
 ## Utilisateurs
 
@@ -71,6 +71,25 @@ tests/
 - Chaque fonctionnalité arrive avec ses tests (identifiants du plan de tests en commentaire : `// UT-07`).
 - Composants accessibles : rôles ARIA, navigation au clavier, contraste AA.
 - Ne pas ajouter de dépendance lourde sans le justifier dans la PR.
+
+## Harnais de pratiques (résumé de `docs/harnais-de-pratiques.md`)
+
+Chaque jalon suit 8 étapes, et n'est terminé qu'une fois les 8 faites :
+
+1. Cadrer : décisions posées à Richard avec une recommandation.
+2. Écrire la campagne de tests fonctionnels (TF) **avant** de coder.
+3. Développer sur une branche, avec les tests de chaque fonctionnalité.
+4. Intégrer : PR en français, CI verte, **relecture hors contexte avec revue de sécurité**, fusion, contrôle de mise en ligne de 2 minutes.
+5. Recetter avec Richard dans son Chrome, sur sa vraie bibliothèque. Inclure le contrôle « grands-parents » (zoom 150 %, clavier) et les formats tablette et smartphone. Pour un jalon visible, remettre une fiche de test utilisatrice.
+6. Corriger : chaque anomalie a un identifiant, un test et un correctif.
+7. Rendre compte : rapport dans le Drive et le projet.
+8. Clore : rétrospective, indicateurs, Trajectoire et documents à jour.
+
+Règles associées :
+
+- **Protéger les données de Richard** : sauvegarde avant tout test destructif, jamais de suppression sans accord. Favoris et albums suivent l'empreinte de la photo, pas son chemin.
+- **Aucun écart sans trace** : tout écart, reste à faire ou idée va au registre des évolutions de la Trajectoire.
+- **Alerter pour ralentir** le développement si les tests ne suivent plus.
 
 ## Quand demander
 
