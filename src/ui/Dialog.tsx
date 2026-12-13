@@ -11,6 +11,8 @@ interface DialogProps {
   actions: ReactNode;
   /** Element to focus first (otherwise the first focusable one) */
   initialFocus?: React.RefObject<HTMLElement | null>;
+  /** Element to give the focus back to on close (default: the element that opened it) */
+  returnFocusTo?: React.RefObject<HTMLElement | null>;
   testId?: string;
 }
 
@@ -18,7 +20,15 @@ interface DialogProps {
  * Modal dialog (design system § 5): white, 20 px radius, Fraunces title, focus kept inside,
  * closed with Échap, focus given back to the element that opened it.
  */
-export function Dialog({ title, onClose, children, actions, initialFocus, testId }: DialogProps) {
+export function Dialog({
+  title,
+  onClose,
+  children,
+  actions,
+  initialFocus,
+  returnFocusTo,
+  testId,
+}: DialogProps) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -27,12 +37,20 @@ export function Dialog({ title, onClose, children, actions, initialFocus, testId
     const first = initialFocus?.current ?? ref.current?.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus();
     return () => {
-      // The opener may be gone (album deleted): fall back to the page title
-      if (opener?.isConnected) opener.focus();
-      else
-        requestAnimationFrame(() =>
-          document.querySelector<HTMLElement>('[data-focus-fallback]')?.focus(),
-        );
+      // Read at close on purpose: the element to return to is the one on screen at that moment
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      const target = returnFocusTo?.current ?? opener;
+      if (target?.isConnected) {
+        target.focus();
+        return;
+      }
+      // The opener is gone (album deleted, list replaced by a confirmation): unless another
+      // dialog has taken the focus meanwhile, fall back to the page title
+      requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (!active || active === document.body)
+          document.querySelector<HTMLElement>('[data-focus-fallback]')?.focus();
+      });
     };
     // Only on open/close
     // eslint-disable-next-line react-hooks/exhaustive-deps

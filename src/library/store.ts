@@ -2,10 +2,11 @@ import { create } from 'zustand';
 import { indexSource, interruptedIndexings, type IndexingSummary } from '../indexing/controller';
 import { WorkerIndexer, type Indexer } from '../indexing/indexer';
 import type { PhotoSource } from '../sources/PhotoSource';
-import { restoreSources, saveSource } from '../sources/registry';
+import { restoreSources, saveSource, unregisterSource } from '../sources/registry';
 import { fallbackDate } from '../indexing/metadata';
 import { getDb } from '../storage/db';
 import { comparePhotos } from './grouping';
+import { useToast } from '../ui/toast';
 import { evictThumbnails } from './thumbnailCache';
 import type { IndexingStateRecord, PhotoRecord, SourceRecord } from './types';
 import { usageCount } from './usage';
@@ -18,6 +19,8 @@ export interface IndexingView {
   total: number;
   sourceLabel: string;
   summary: IndexingSummary | null;
+  /** "Arrêter l'analyse" clicked: the current batch finishes, then it stops */
+  stopping?: boolean;
 }
 
 interface LibraryState {
@@ -32,6 +35,13 @@ interface LibraryState {
   error: string | null;
   load(): Promise<void>;
   indexFolder(source: PhotoSource): Promise<void>;
+  /** Stops the indexing in progress; it can be resumed later ("Reprendre") (EV-13) */
+  stopIndexing(): void;
+  /**
+   * Removes a folder from Ambrea (EV-13): its photos leave the index, the files stay on the disk.
+   * Favourites and album items are kept (by fingerprint) and come back if the folder is re-added.
+   */
+  removeSource(sourceId: string): Promise<boolean>;
   toggleFavorite(id: string): Promise<void>;
   /** Adds favourites from a backup (fingerprints) */
   importFavorites(fingerprints: string[]): Promise<void>;
@@ -44,6 +54,8 @@ interface LibraryState {
 const IDLE: IndexingView = { status: 'idle', done: 0, total: 0, sourceLabel: '', summary: null };
 
 let indexerFactory: () => Indexer = () => new WorkerIndexer();
+/** Abort controller of the indexing in progress, if any */
+let currentIndexing: { sourceId: string; controller: AbortController } | null = null;
 
 /** Tests only: index on the main thread instead of a Web Worker. */
 export function setIndexerFactory(factory: () => Indexer): void {
@@ -92,6 +104,20 @@ function withFavorite(photo: PhotoRecord): PhotoRecord {
 /** Every favourite, including those whose photo is not in the library right now (backup). */
 export function favoriteFingerprints(): string[] {
   return [...favoriteSet];
+}
+
+/**
+ * Automatic de-duplication (decision D-10, EV-14): files with the same content fingerprint are
+ * shown once — the first in gallery order. Nothing is deleted; unsupported files are kept.
+ */
+export function dedupePhotos(photos: PhotoRecord[]): PhotoRecord[] {
+  const seen = new Set<string>();
+  return photos.filter((photo) => {
+    if (photo.status !== 'ok' || !photo.fingerprint) return true;
+    if (seen.has(photo.fingerprint)) return false;
+    seen.add(photo.fingerprint);
+    return true;
+  });
 }
 
 /** Indexes the library by content fingerprint (album photos, favourites). */
@@ -148,7 +174,10 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   },
 
   async indexFolder(source) {
-    if (get().indexing.status === 'scanning' || get().indexing.status === 'indexing') return;
+    if (currentIndexing) return;
+    // Taken at once, before any await, so a removal cannot slip in while it starts
+    const controller = new AbortController();
+    currentIndexing = { sourceId: source.id, controller };
     // Ask the browser to keep the cache even when the disk gets full (best effort)
     void navigator.storage?.persist?.().catch(() => false);
     const record = await saveSource(source);
@@ -173,6 +202,7 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     try {
       const summary = await indexSource(source, {
         indexer,
+        signal: controller.signal,
         onProgress: ({ phase, done, total }) =>
           set((s) => ({ indexing: { ...s.indexing, status: phase, done, total } })),
         onRecords: (records) => {
@@ -183,7 +213,22 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       });
       if (timer) clearTimeout(timer);
       flush();
-      set((s) => ({ indexing: { ...s.indexing, status: 'done', summary } }));
+      if (summary.aborted) {
+        const interrupted = await interruptedIndexings();
+        set({ indexing: IDLE, interrupted });
+        if (!interrupted.some((i) => i.sourceId === source.id)) {
+          // Stopped while still listing the files: nothing was added, nothing to resume. A folder
+          // that was never analysed is not kept; the user is told so.
+          if (!get().photos.some((p) => p.sourceId === source.id)) {
+            await (await getDb()).delete('sources', source.id);
+            set((s) => ({ sources: s.sources.filter((r) => r.id !== source.id) }));
+          }
+          useToast.getState().show('indexing.stoppedEarly');
+        }
+        // Otherwise the "Reprendre" banner offers to finish later
+      } else {
+        set((s) => ({ indexing: { ...s.indexing, status: 'done', summary } }));
+      }
     } catch (error) {
       if (timer) clearTimeout(timer);
       flush();
@@ -192,7 +237,37 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       set({ indexing: IDLE, error: error instanceof Error ? error.message : String(error) });
     } finally {
       indexer.dispose();
+      if (currentIndexing?.controller === controller) currentIndexing = null;
     }
+  },
+
+  stopIndexing() {
+    if (!currentIndexing) return;
+    currentIndexing.controller.abort();
+    set((s) => ({ indexing: { ...s.indexing, stopping: true } }));
+  },
+
+  async removeSource(sourceId) {
+    if (currentIndexing?.sourceId === sourceId) return false;
+    const db = await getDb();
+    const ids = await db.getAllKeysFromIndex('photos', 'bySource', sourceId);
+    const tx = db.transaction(['photos', 'thumbnails', 'sources', 'indexingState'], 'readwrite');
+    for (const id of ids) {
+      void tx.objectStore('photos').delete(id);
+      void tx.objectStore('thumbnails').delete(id);
+    }
+    void tx.objectStore('sources').delete(sourceId);
+    void tx.objectStore('indexingState').delete(sourceId);
+    await tx.done;
+    unregisterSource(sourceId);
+    evictThumbnails(ids);
+    set((s) => ({
+      photos: s.photos.filter((p) => p.sourceId !== sourceId),
+      sources: s.sources.filter((r) => r.id !== sourceId),
+      interrupted: s.interrupted.filter((i) => i.sourceId !== sourceId),
+      viewerId: null,
+    }));
+    return true;
   },
 
   async toggleFavorite(id) {

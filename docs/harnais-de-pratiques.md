@@ -1,6 +1,6 @@
 # Harnais de pratiques Ambrea
 
-*v1.1 – 12/12/2026 – Richard Burguin et Claude*
+*v1.2 – 13/12/2026 – Richard Burguin et Claude*
 
 Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet.
 
@@ -43,6 +43,7 @@ Bonnes pratiques de recette :
 - **Protection des données de Richard** : avant tout test destructif (vider la base, couper une analyse, supprimer un album), on fait une sauvegarde (bouton « Exporter une sauvegarde » dès J2) ou on utilise un profil Chrome de test séparé. Jamais de suppression de ses données sans son accord explicite. Les favoris et les albums doivent survivre à une réanalyse ou au rajout d'un dossier (testé automatiquement).
 - On ne laisse **aucune trace** dans la bibliothèque de Richard après un test : on nettoie les sources ou données ajoutées pour l'essai, et on le dit dans le rapport.
 - Toute action irréversible ou sensible (suppression, réglage de compte, partage) est **annoncée et confirmée** par Richard avant d'être faite.
+- **Gestes demandés à Richard** : toujours le chemin exact **et** la manière de le faire dans la fenêtre Windows (par exemple « ouvrir `D:`, cliquer une fois sur « Photos », puis « Sélectionner le dossier » »). La sauvegarde est demandée **au début** de chaque campagne.
 - **Contrôle « grands-parents »** à chaque recette : zoom à 150 %, parcours au clavier, texte lisible, boutons assez grands.
 - **Formats d'écran** : les E2E tournent en PC, tablette (1024 × 768 et 768 × 1024) et smartphone (412 × 915) ; en recette, Claude simule ces formats en redimensionnant la fenêtre. Les essais sur vrais appareils (tablette, téléphone) commencent avec la liseuse (V1), avec une fiche dédiée.
 - **Contrôle de mise en ligne (2 minutes)**, à chaque déploiement même mineur : l'application s'ouvre, le nombre de photos est le bon, la langue et les favoris sont conservés.
@@ -131,3 +132,4 @@ Les valeurs sont reportées dans chaque rapport de jalon et résumées dans la T
 | 12/12/2026 | J1 (recette) | Le test de reprise a vidé la base : dossier « Images » et 2 favoris perdus | Protection des données avant tout test destructif ; favoris rattachés à une identité stable (J2) | v1.1 |
 | 12/12/2026 | J1.5 | Relecture du code par son propre auteur uniquement | Relecture hors contexte avec revue de sécurité avant chaque fusion ; Dependabot et CodeQL | v1.1 |
 | 12/12/2026 | J1 | Le défaut au zoom 150 % (A-06) trouvé par hasard | Contrôle « grands-parents » et formats d'écran à chaque recette | v1.1 |
+| 13/12/2026 | J2 | Richard a choisi `D:\` au lieu de `D:\Photos` : consigne pas assez précise ; sauvegarde demandée en milieu de campagne | Gestes décrits pas à pas dans la fenêtre Windows ; sauvegarde au début de chaque campagne | v1.2 |

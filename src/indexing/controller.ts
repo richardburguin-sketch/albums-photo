@@ -50,10 +50,22 @@ export async function indexSource(
 ): Promise<IndexingSummary> {
   onProgress?.({ phase: 'scanning', done: 0, total: 0 });
   const entries: SourceEntry[] = [];
-  for await (const entry of source.listFiles()) {
+  for await (const entry of source.listFiles(signal)) {
     entries.push(entry);
     if (entries.length % 200 === 0) onProgress?.({ phase: 'scanning', done: 0, total: 0 });
     if (signal?.aborted) break;
+  }
+
+  // Stopped while listing the files: nothing was indexed, nothing to resume
+  if (signal?.aborted) {
+    return {
+      total: entries.length,
+      indexed: 0,
+      added: 0,
+      skipped: 0,
+      aborted: true,
+      skippedFolders: source.skippedFolders ?? 0,
+    };
   }
 
   const db = await getDb();

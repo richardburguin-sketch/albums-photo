@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useAlbums, type AddResult } from '../albums/store';
@@ -9,14 +9,23 @@ import { IndexingPanel } from './IndexingPanel';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 import { PhotoViewer } from './PhotoViewer';
 import { pickFolder } from './folderPicker';
-import { filterPhotos, useLibrary, type LibraryFilter } from './store';
+import { DedupeOption } from './DedupeOption';
+import { FoldersDialog } from './FolderDialogs';
+import { useSettings } from './settings';
+import { dedupePhotos, filterPhotos, useLibrary, type LibraryFilter } from './store';
 
 const FILTERS: LibraryFilter[] = ['all', 'favorites', 'unused'];
 
 /** "Ma bibliothèque": all indexed photos, by year and month. */
 export function LibraryView() {
   const { t } = useTranslation();
-  const photos = useLibrary((s) => s.photos);
+  const allPhotos = useLibrary((s) => s.photos);
+  const dedupe = useSettings((s) => s.dedupe);
+  // Identical copies shown once when "Dédoublonnage automatique" is on (D-10)
+  const photos = useMemo(() => (dedupe ? dedupePhotos(allPhotos) : allPhotos), [allPhotos, dedupe]);
+  const hiddenCopies = allPhotos.length - photos.length;
+  const [managingFolders, setManagingFolders] = useState(false);
+  const manageRef = useRef<HTMLButtonElement>(null);
   const sources = useLibrary((s) => s.sources);
   const filter = useLibrary((s) => s.filter);
   const setFilter = useLibrary((s) => s.setFilter);
@@ -40,6 +49,17 @@ export function LibraryView() {
   useEffect(() => {
     if (!selecting) setSelected(new Set());
   }, [selecting]);
+
+  // Photos hidden meanwhile (de-duplication ticked, folder removed) leave the selection, so the
+  // count on the button is always what will be added
+  useEffect(() => {
+    setSelected((current) => {
+      if (current.size === 0) return current;
+      const shown = new Set(photos.map((p) => p.id));
+      const kept = [...current].filter((id) => shown.has(id));
+      return kept.length === current.size ? current : new Set(kept);
+    });
+  }, [photos]);
 
   // `usage` is a dependency: "Jamais utilisées" changes when albums change
   const visible = useMemo(
@@ -111,20 +131,38 @@ export function LibraryView() {
     <main className="library">
       <div className="library__header">
         <div>
-          <h1>{t('library.title')}</h1>
+          <h1 tabIndex={-1} data-focus-fallback>
+            {t('library.title')}
+          </h1>
           <p className="library__summary" data-testid="library-summary">
             {t('library.count', { count: supported })}
             {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
+            {hiddenCopies > 0 && ` · ${t('library.hiddenCopies', { count: hiddenCopies })}`}
           </p>
         </div>
-        <button
-          type="button"
-          // A single primary (amber) button per screen: it becomes secondary once photos are in
-          className={photos.length === 0 ? 'button' : 'button button--secondary'}
-          onClick={() => void pickFolder()}
-        >
-          {t('library.pickFolder')}
-        </button>
+        <div className="library__sources">
+          <div className="library__source-buttons">
+            {sources.length > 0 && (
+              <button
+                ref={manageRef}
+                type="button"
+                className="button button--quiet"
+                onClick={() => setManagingFolders(true)}
+              >
+                {t('folders.manage')}
+              </button>
+            )}
+            <button
+              type="button"
+              // A single primary (amber) button per screen: it becomes secondary once photos are in
+              className={photos.length === 0 ? 'button' : 'button button--secondary'}
+              onClick={() => void pickFolder()}
+            >
+              {t('library.pickFolder')}
+            </button>
+          </div>
+          <DedupeOption compact />
+        </div>
       </div>
 
       <IndexingPanel />
@@ -229,6 +267,10 @@ export function LibraryView() {
             />
           )}
         </>
+      )}
+
+      {managingFolders && (
+        <FoldersDialog onClose={() => setManagingFolders(false)} returnFocusTo={manageRef} />
       )}
 
       {choosingAlbum && (

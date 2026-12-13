@@ -31,7 +31,8 @@ Une utilisatrice principale pas technicienne (puis la famille élargie, dont des
 3. **Aucune requête réseau vers un tiers** pendant l'utilisation : pas d'analytics, pas de CDN au moment de l'exécution, polices auto-hébergées.
 4. **Aucun texte écrit en dur dans l'interface** : tout passe par `t('…')`, avec la même clé en FR et en EN (vérifié par un test).
 5. **Une photo est référencée, jamais copiée** dans un album. Elle peut figurer dans plusieurs albums. La légende appartient à l'album, pas à la photo.
-6. **Le POC n'inclut pas** : serveur, Supabase, Google, partage, visages, doublons, HEIC. Ne pas les coder sans validation.
+6. **Le POC n'inclut pas** : serveur, Supabase, Google, partage, visages, quasi-doublons (photos ressemblantes, rafales : analyse visuelle prévue en V1), HEIC. Ne pas les coder sans validation.
+   **Copies identiques (décision D-10, 13/12/2026)** : une option « Dédoublonnage automatique », proposée au moment de choisir un dossier de photos, que l'utilisateur coche ou non. Si elle est cochée, les fichiers au contenu identique (même empreinte) ne s'affichent qu'une fois. Rien n'est jamais supprimé ni déplacé sur le disque : c'est un regroupement à l'affichage, réversible en décochant l'option.
 7. **Respect du design system** : aucune couleur écrite en dur hors de `src/ui/brand/tokens.*` (test UT-DS-01) ; l'ambre n'est jamais une couleur de texte ; la devise « Every moment, forever. » n'est jamais traduite.
 
 ## Marque et design system (résumé de `docs/design-system.md`)

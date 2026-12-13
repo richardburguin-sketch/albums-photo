@@ -190,4 +190,55 @@ describe('Albums', () => {
       screen.getByRole('button', { name: "Retirer la photo introuvable de l'album" }),
     ).toBeInTheDocument();
   });
+
+  // v0.4.1 (J2 campaign): de-duplication option and folder management
+  it('CT-J2-06 "Dédoublonnage automatique" hides identical copies and can be unticked', async () => {
+    const user = userEvent.setup();
+    const photos = makePhotos(4);
+    const copies = photos.slice(0, 2).map((p) => ({ ...p, id: `t|${p.path}`, sourceId: 't' }));
+    await seedLibrary([...photos, ...copies]);
+    render(<LibraryView />);
+    const summary = screen.getByTestId('library-summary');
+    expect(summary).toHaveTextContent('4 photos · 2 copies identiques masquées');
+    const box = screen.getByRole('checkbox', { name: 'Dédoublonnage automatique' });
+    expect(box).toBeChecked();
+    await user.click(box);
+    expect(summary).toHaveTextContent('6 photos');
+    expect(summary).not.toHaveTextContent('masquées');
+    await user.click(box);
+  });
+
+  it('CT-J2-07 "Gérer mes dossiers" removes a folder after confirmation, files untouched', async () => {
+    const user = userEvent.setup();
+    const db = await getDb();
+    await db.put('sources', { id: 's', kind: 'file-input', label: 'Photos', createdAt: 0 });
+    await db.put('sources', { id: 'r', kind: 'file-input', label: '\\', createdAt: 0 });
+    const extra = makePhotos(3).map((p) => ({
+      ...p,
+      id: `r|${p.path}`,
+      sourceId: 'r',
+      fingerprint: `f${p.fingerprint!.slice(1)}`,
+    }));
+    await seedLibrary([...makePhotos(5), ...extra]);
+    render(
+      <>
+        <LibraryView />
+        <Toast />
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Gérer mes dossiers' }));
+    let dialog = screen.getByRole('dialog', { name: 'Mes dossiers de photos' });
+    expect(dialog).toHaveTextContent('Racine d’un disque'.replace('’', "'"));
+    await user.click(within(dialog).getByRole('button', { name: /Retirer le dossier Racine/ }));
+    dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Les photos restent sur votre disque');
+    await user.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+    expect(useLibrary.getState().photos).toHaveLength(8);
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: /Retirer le dossier Racine/ }),
+    );
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Retirer' }));
+    await waitFor(() => expect(useLibrary.getState().photos).toHaveLength(5));
+    expect(await screen.findByTestId('toast')).toHaveTextContent('Dossier retiré');
+  });
 });

@@ -662,6 +662,94 @@ button:focus-visible {
 .selection-bar--pick {
   background: var(--amb-amber-soft);
 }
+/* Always in view, even when the page itself scrolls in a short window (A-J2-02) */
+.selection-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  box-shadow: var(--amb-shadow-sm);
+}
+.library__sources {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--amb-space-1);
+}
+.library__source-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--amb-space-2) var(--amb-space-4);
+}
+@media (max-width: 900px) {
+  .library__sources,
+  .library__source-buttons {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+}
+.option--compact {
+  margin-top: 0;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Checkbox option (D-10): big target, label and hint */
+.option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--amb-space-2);
+  align-items: center;
+  margin-top: var(--amb-space-2);
+}
+.option__box {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--amb-resin);
+  cursor: pointer;
+}
+.option__box:focus-visible {
+  outline: 3px solid var(--amb-focus);
+  outline-offset: 2px;
+}
+.option__label {
+  font-weight: var(--amb-weight-medium);
+  cursor: pointer;
+}
+.option__hint {
+  grid-column: 2;
+  margin: 0;
+  color: var(--amb-text-muted);
+  font-size: var(--amb-text-sm);
+}
+.home__start .option {
+  justify-content: center;
+  max-width: 520px;
+  margin-inline: auto;
+  text-align: left;
+}
+.choice-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--amb-space-2) var(--amb-space-3);
+  padding: var(--amb-space-2) var(--amb-space-4);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-md);
+}
+.choice-list__row .choice-list__title {
+  flex: 1;
+}
+.choice-list__row .button--quiet {
+  padding-inline: 0;
+}
 .selection-bar__text {
   display: flex;
   flex-direction: column;

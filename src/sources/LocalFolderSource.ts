@@ -20,6 +20,8 @@ export interface ReadOnlyDirectoryHandle {
   getDirectoryHandle(name: string): Promise<ReadOnlyDirectoryHandle>;
   getFileHandle(name: string): Promise<ReadOnlyFileHandle>;
   isSameEntry?(other: ReadOnlyDirectoryHandle): Promise<boolean>;
+  /** Path of a descendant from this folder, or null (read-only, used for EV-14) */
+  resolve?(possibleDescendant: ReadOnlyDirectoryHandle): Promise<string[] | null>;
   queryPermission?(descriptor: ReadPermission): Promise<PermissionState>;
   requestPermission?(descriptor: ReadPermission): Promise<PermissionState>;
 }
@@ -86,10 +88,10 @@ export class LocalFolderSource implements PhotoSource {
     return (await this.handle.requestPermission(READ)) === 'granted';
   }
 
-  async *listFiles(): AsyncIterable<SourceEntry> {
+  async *listFiles(signal?: AbortSignal): AsyncIterable<SourceEntry> {
     const counter = { skipped: 0 };
     try {
-      yield* walk(this.handle, '', counter);
+      yield* walk(this.handle, '', counter, signal);
     } finally {
       this.skippedFolders = counter.skipped;
     }
@@ -130,10 +132,14 @@ async function* walk(
   dir: ReadOnlyDirectoryHandle,
   prefix: string,
   counter: { skipped: number },
+  signal?: AbortSignal,
 ): AsyncIterable<SourceEntry> {
   const entries: (ReadOnlyFileHandle | ReadOnlyDirectoryHandle)[] = [];
   try {
-    for await (const entry of dir.values()) entries.push(entry);
+    for await (const entry of dir.values()) {
+      if (signal?.aborted) return;
+      entries.push(entry);
+    }
   } catch {
     // Unreadable folder (protected, removed meanwhile): skip it, keep the rest. At the root, the
     // error is raised again: the chosen folder itself cannot be read.
@@ -142,11 +148,12 @@ async function* walk(
     return;
   }
   for (const entry of entries) {
+    if (signal?.aborted) return;
     if (entry.name.startsWith('.')) continue;
     const path = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.kind === 'directory') {
       if (isSystemFolder(entry.name)) continue;
-      yield* walk(entry, path, counter);
+      yield* walk(entry, path, counter, signal);
     } else if (classifyFileName(entry.name) !== 'ignored') {
       try {
         yield { path, file: await entry.getFile() };

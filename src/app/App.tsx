@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { AlbumView } from '../albums/AlbumView';
 import { AlbumsView } from '../albums/AlbumsView';
 import { useAlbums } from '../albums/store';
+import { DedupeOption } from '../library/DedupeOption';
+import { NestedFolderDialog } from '../library/FolderDialogs';
 import { FolderInput } from '../library/FolderInput';
 import { LibraryView } from '../library/LibraryView';
 import { pickFolder } from '../library/folderPicker';
@@ -14,7 +16,7 @@ import { useNav, type View } from './nav';
 import { Sidebar } from './Sidebar';
 
 const STEPS = ['library', 'albums', 'editor', 'export'] as const;
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.4.1';
 
 export function App() {
   const { t } = useTranslation();
@@ -82,6 +84,7 @@ export function App() {
                   {t('home.pickFolder')}
                 </button>
                 <p className="home__hint">{t('home.pickFolderHint')}</p>
+                <DedupeOption />
               </div>
               <p>{t('home.intro')}</p>
               <ol className="home__steps">
@@ -97,6 +100,7 @@ export function App() {
       </div>
 
       <FolderInput />
+      <NestedFolderDialog />
       <Toast />
     </div>
   );
