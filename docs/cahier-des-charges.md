@@ -255,6 +255,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-12 | 13/12/2026 | **Harnais de pratiques** (cycle de jalon en 8 étapes, relecture hors contexte avec revue de sécurité, recette commune, fiche utilisatrice) et **Trajectoire** (plan d'évolution version après version) adoptés comme cadre de travail durable | `00 Pilotage/` ; résumé dans le `CLAUDE.md` du dépôt |
 | D-13 | 13/12/2026 | **Dédoublonnage natif** : les copies identiques ne s'affichent qu'une fois, toujours, sans case à cocher. Remplace l'option prévue par D-10. Rien n'est supprimé ni déplacé sur le disque | Règle n° 6 du `CLAUDE.md` ; v0.4.2 ; l'avertissement « dossier imbriqué » est conservé |
 | D-14 | 13/12/2026 | **Cadrage de J3 (éditeur)** : 6 modèles de page pour le POC (1 photo pleine page, 1 photo avec légende, 2 côte à côte, 1 grande et 1 petite, grille de 4, couverture) ; **remplissage automatique** inclus ; **vue en double page** comme un livre ouvert | § 5.4 ; les autres modèles du § 5.4 viendront après le POC ; campagne TF-J3 |
+| D-15 | 13/12/2026 | **Harnais v1.3 « mode économe »** : le dépôt Git devient la seule source de vérité des documents (Drive et projet Claude = copies rafraîchies à la clôture des jalons) ; plus d'archives manuelles du cahier des charges (étiquettes Git `cdc-vX.Y`) ; voie rapide pour les correctifs ; développement dans Claude Code sur un PC local | Harnais § 5 et § 10 ; `docs/ETAT.md`, `docs/TRAJECTOIRE.md` |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 
@@ -306,7 +307,7 @@ Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `toke
 | J1 | 0.2 – 0.2.1 | Bibliothèque : dossier local en lecture seule, indexation, galerie, favoris, vue grand format ; dates lues dans le nom de fichier | Livré, recetté |
 | J1.5 | 0.3 | Design system Ambrea, nom, adresse `/ambrea/` | Livré, recetté (RM-DS-01 validé) |
 | J2 | 0.4 – 0.4.2 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP ; arrêter l'analyse, gérer ses dossiers, dédoublonnage natif | Livré, recetté (21/21) ; re-recette v0.4.2 et fiche utilisatrice RM-J2 à faire |
-| J3 | 0.5 | Éditeur de pages : 6 modèles, légendes, recadrage, remplissage automatique, vue en double page (D-14) | En cours |
+| J3 | 0.5 | Éditeur de pages : 6 modèles, légendes, recadrage, remplissage automatique, vue en double page (D-14) | Livré, recette à faire |
 | J4 | 0.6 | Export PDF / JPG | À venir |
 | J5 | 1.0 | Recette et rapport | À venir |
 
