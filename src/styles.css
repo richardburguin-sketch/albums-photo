@@ -551,6 +551,15 @@ button:focus-visible {
   background: var(--amb-surface);
   cursor: zoom-in;
 }
+.tile__open {
+  /* Long press opens the large view (D-18): no system menu, no text selection, no double-tap zoom */
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.tile__open[aria-pressed] {
+  cursor: pointer;
+}
 .tile__open:focus-visible {
   outline: 3px solid var(--amb-focus);
   outline-offset: 2px;
@@ -662,12 +671,57 @@ button:focus-visible {
 .selection-bar--pick {
   background: var(--amb-amber-soft);
 }
-/* Always in view, even when the page itself scrolls in a short window (A-J2-02) */
-.selection-bar {
+/* Always in view, even when the page itself scrolls in a short window (A-J2-02, A-RM-02) */
+.library__sticky {
   position: sticky;
   top: 0;
   z-index: 5;
+}
+.library__sticky:empty {
+  display: none;
+}
+.selection-bar {
   box-shadow: var(--amb-shadow-sm);
+}
+/* Selection actions float at the bottom, within reach of the thumb, and appear without moving the
+   photos (D-18, D-17: a second tap or a double-click lands on the same photo) */
+.selection-bar--floating {
+  position: fixed;
+  left: 50%;
+  bottom: var(--amb-space-4);
+  z-index: 20;
+  width: min(720px, calc(100% - 24px));
+  margin: 0;
+  transform: translateX(-50%);
+  box-shadow: var(--amb-shadow-md);
+}
+.library--selecting .gallery {
+  padding-bottom: 112px;
+}
+/* "Where am I?" bar: only once the page header has folded away (A-RM-02) */
+.context-bar {
+  display: none;
+  margin: 0;
+  padding: var(--amb-space-1) var(--amb-space-3);
+  background: var(--amb-mist);
+  border-bottom: 1px solid var(--amb-border);
+  color: var(--amb-text);
+  font-weight: var(--amb-weight-bold);
+  font-size: var(--amb-text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.album > .context-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.shell--chrome-hidden .context-bar {
+  display: block;
+}
+.library__source-buttons .button {
+  white-space: nowrap;
 }
 .library__sources {
   display: flex;
@@ -677,7 +731,8 @@ button:focus-visible {
 }
 .library__source-buttons {
   display: flex;
-  flex-wrap: wrap;
+  /* One line, always (A-RM-03) */
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--amb-space-2) var(--amb-space-4);
@@ -1143,6 +1198,19 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: var(--amb-space-2);
+}
+.editor__toolbar .button {
+  gap: var(--amb-space-1);
+  white-space: nowrap;
+}
+/* On a phone, Annuler / Rétablir keep only their arrow: room for the pages (A-RM-05) */
+@media (max-width: 600px) {
+  .editor__toolbar .toolbar__label {
+    display: none;
+  }
+  .editor__toolbar .button {
+    padding-inline: var(--amb-space-3);
+  }
 }
 .editor__narrow {
   display: none;

@@ -7,6 +7,7 @@ import { useToast } from '../ui/toast';
 import { Gallery } from './Gallery';
 import { IndexingPanel } from './IndexingPanel';
 import { AmbreaSymbol } from '../ui/brand/Logo';
+import { ContextBar } from '../ui/ContextBar';
 import { PhotoViewer } from './PhotoViewer';
 import { pickFolder } from './folderPicker';
 import { FoldersDialog } from './FolderDialogs';
@@ -36,16 +37,16 @@ export function LibraryView() {
   const pickAlbum = useAlbums((s) => s.albums.find((a) => a.id === pickFor));
   const go = useNav((s) => s.go);
   const show = useToast((s) => s.show);
-  const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [choosingAlbum, setChoosingAlbum] = useState(false);
-  // Choosing photos for an album ("Ajouter des photos") is a selection too
-  const selecting = selectMode || !!pickAlbum;
+  // D-18: touching a photo selects it, so many can be chosen in a row; a long press (double-click
+  // with a mouse, Entrée with the keyboard) opens it large
+  const selecting = true;
 
-  // Leaving the selection by another way (side navigation) forgets the chosen photos
+  // Starting or ending "Ajouter des photos" starts a fresh selection
   useEffect(() => {
-    if (!selecting) setSelected(new Set());
-  }, [selecting]);
+    setSelected(new Set());
+  }, [pickFor]);
 
   // Photos hidden meanwhile (folder removed, identical copy now shown in its place) leave the selection, so the
   // count on the button is always what will be added
@@ -71,12 +72,7 @@ export function LibraryView() {
   const onOpen = useCallback(
     (index: number) => {
       const photo = visible[index];
-      if (!photo) return;
-      if (!selecting) {
-        openViewer(photo.id);
-        return;
-      }
-      if (photo.status !== 'ok') return;
+      if (!photo || photo.status !== 'ok') return;
       setSelected((current) => {
         const next = new Set(current);
         if (next.has(photo.id)) next.delete(photo.id);
@@ -84,12 +80,19 @@ export function LibraryView() {
         return next;
       });
     },
-    [visible, openViewer, selecting],
+    [visible],
+  );
+
+  const onEnlarge = useCallback(
+    (index: number) => {
+      const photo = visible[index];
+      if (photo) openViewer(photo.id);
+    },
+    [visible, openViewer],
   );
 
   const endSelection = () => {
     setSelected(new Set());
-    setSelectMode(false);
     setChoosingAlbum(false);
   };
 
@@ -125,7 +128,7 @@ export function LibraryView() {
   };
 
   return (
-    <main className="library">
+    <main className={selected.size > 0 && !pickAlbum ? 'library library--selecting' : 'library'}>
       <div className="library__header">
         <div>
           <h1 tabIndex={-1} data-focus-fallback>
@@ -162,31 +165,62 @@ export function LibraryView() {
       </div>
 
       <IndexingPanel />
-      {pickAlbum && (
-        <div
-          className="selection-bar selection-bar--pick"
-          role="region"
-          aria-label={t('library.pickBanner', { title: pickAlbum.title })}
-        >
-          <p className="selection-bar__text">
-            <strong>{t('library.pickBanner', { title: pickAlbum.title })}</strong>
-          </p>
-          <div className="selection-bar__actions">
-            <button type="button" className="button button--secondary" onClick={cancelPicking}>
-              {t('library.cancel')}
-            </button>
-            <button
-              type="button"
-              className="button"
-              disabled={selected.size === 0}
-              onClick={() => void finishPicking()}
-            >
-              {t('library.pickAdd', { count: selected.size })}
-            </button>
+      {/* Always in view while scrolling: where I am, and what I am choosing (A-RM-02) */}
+      <div className="library__sticky">
+        {!pickAlbum && <ContextBar label={t('library.context', { count: supported })} />}
+        {pickAlbum && (
+          <div
+            className="selection-bar selection-bar--pick"
+            role="region"
+            aria-label={t('library.pickBanner', { title: pickAlbum.title })}
+          >
+            <p className="selection-bar__text">
+              <span>{t('library.pickWhere')}</span>
+              <strong>{t('library.pickBanner', { title: pickAlbum.title })}</strong>
+            </p>
+            <div className="selection-bar__actions">
+              <button type="button" className="button button--secondary" onClick={cancelPicking}>
+                {t('library.cancel')}
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={selected.size === 0}
+                onClick={() => void finishPicking()}
+              >
+                {t('library.pickAdd', { count: selected.size })}
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
+        {selected.size > 0 && !pickAlbum && (
+          <div
+            className="selection-bar selection-bar--floating"
+            role="region"
+            aria-label={t('library.select')}
+          >
+            <p className="selection-bar__text" aria-live="polite">
+              <strong data-testid="selected-count">
+                {t('library.selectedCount', { count: selected.size })}
+              </strong>
+            </p>
+            <div className="selection-bar__actions">
+              <button type="button" className="button button--secondary" onClick={endSelection}>
+                {t('library.clearSelection')}
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={selected.size === 0}
+                onClick={() => setChoosingAlbum(true)}
+              >
+                {t('library.addToAlbum')}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
       {photos.length === 0 ? (
         <div className="library__empty">
           <AmbreaSymbol size={96} />
@@ -195,28 +229,6 @@ export function LibraryView() {
         </div>
       ) : (
         <>
-          {selectMode && !pickAlbum && (
-            <div className="selection-bar" role="region" aria-label={t('library.select')}>
-              <p className="selection-bar__text" aria-live="polite">
-                <strong data-testid="selected-count">
-                  {t('library.selectedCount', { count: selected.size })}
-                </strong>
-              </p>
-              <div className="selection-bar__actions">
-                <button type="button" className="button button--secondary" onClick={endSelection}>
-                  {t('library.cancel')}
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  disabled={selected.size === 0}
-                  onClick={() => setChoosingAlbum(true)}
-                >
-                  {t('library.addToAlbum')}
-                </button>
-              </div>
-            </div>
-          )}
           <div className="library__toolbar">
             <div className="segmented" role="radiogroup" aria-label={t('library.filters.label')}>
               {FILTERS.map((value) => (
@@ -233,18 +245,8 @@ export function LibraryView() {
               ))}
             </div>
             <p id="gallery-keyboard-hint" className="library__hint">
-              {t(selecting ? 'library.selectHint' : 'gallery.keyboardHint')}
+              {t('library.selectHint')}
             </p>
-            {!pickAlbum && (
-              <button
-                type="button"
-                className="button button--secondary"
-                aria-pressed={selectMode}
-                onClick={() => (selectMode ? endSelection() : setSelectMode(true))}
-              >
-                {t(selectMode ? 'library.selectDone' : 'library.select')}
-              </button>
-            )}
           </div>
           {visible.length === 0 ? (
             <p className="library__empty">
@@ -260,6 +262,8 @@ export function LibraryView() {
               focusRequest={focusRequest}
               selecting={selecting}
               selectedIds={selected}
+              onEnlarge={onEnlarge}
+              allowFavorite={!pickAlbum}
             />
           )}
         </>
@@ -280,7 +284,7 @@ export function LibraryView() {
         />
       )}
 
-      {viewerIndex >= 0 && !selecting && (
+      {viewerIndex >= 0 && (
         <PhotoViewer
           photos={visible}
           index={viewerIndex}

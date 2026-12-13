@@ -26,7 +26,7 @@ test.describe('Page editor (J3)', () => {
     await albumWithPhotos(page, 'Test J3', 12);
     await page.getByRole('button', { name: 'Mettre en page' }).click();
     await noSeriousViolation(page);
-    await page.getByRole('button', { name: 'Remplir automatiquement' }).click();
+    await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
     await expect(page.getByTestId('toast')).toHaveText('Enregistré, pour toujours.');
     await expect(page.getByTestId('spread-position')).toHaveText('Couverture');
 
@@ -90,7 +90,7 @@ test.describe('Page editor (J3)', () => {
   }) => {
     await albumWithPhotos(page, 'Été', 4);
     await page.getByRole('button', { name: 'Mettre en page' }).click();
-    await page.getByRole('button', { name: 'Remplir automatiquement' }).click();
+    await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
     await page.getByRole('textbox', { name: "Titre de l'album" }).fill('Notre été');
     await page.getByRole('button', { name: 'Double page suivante' }).click();
     await page.getByRole('button', { name: 'Changer de modèle (page 2)' }).click();
@@ -116,7 +116,7 @@ test.describe('Page editor (J3)', () => {
     // Auto-fill again asks first, then places every photo
     await page
       .getByRole('group', { name: 'Actions de mise en page' })
-      .getByRole('button', { name: 'Remplir automatiquement' })
+      .getByRole('button', { name: 'Replacer automatiquement' })
       .click();
     await page.getByRole('dialog').getByRole('button', { name: 'Remplir' }).click();
     await expect(page.getByTestId('unplaced-count')).toHaveText('Toutes les photos sont placées.');
@@ -125,7 +125,7 @@ test.describe('Page editor (J3)', () => {
   test('E2E-J3-03 keyboard fixes of v0.5.1 (A-J3-02, A-J3-03, A-J3-04)', async ({ page }) => {
     await albumWithPhotos(page, 'Clavier', 6);
     await page.getByRole('button', { name: 'Mettre en page' }).click();
-    await page.getByRole('button', { name: 'Remplir automatiquement' }).click();
+    await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
 
     // A-J3-02: after a click on a thumbnail of the strip, the arrows still change spread
     await page.getByRole('button', { name: /^Pages 2-3 sur/ }).click();

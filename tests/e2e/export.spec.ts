@@ -12,7 +12,7 @@ async function bytesOf(download: Download): Promise<Buffer> {
 }
 
 async function openExport(page: Page) {
-  await page.getByRole('button', { name: 'Exporter', exact: true }).click();
+  await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
   await expect(page.getByRole('dialog', { name: "Exporter l'album" })).toBeVisible();
 }
 
@@ -48,7 +48,7 @@ test.describe('Export (J4)', () => {
     for (let i = 0; i < 4; i++) await page.locator('.tile__open').nth(i).click();
     await page.getByRole('button', { name: 'Ajouter 4 photos' }).click();
     await page.getByRole('button', { name: 'Mettre en page' }).click();
-    await page.getByRole('button', { name: 'Remplir automatiquement' }).click();
+    await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
     const box = (await page.getByTestId('page').first().boundingBox())!;
     expect(box.width / box.height).toBeCloseTo(280 / 210, 1);
 
@@ -72,7 +72,7 @@ test.describe('Export (J4)', () => {
   }) => {
     await albumWithPhotos(page, 'Été', 6);
     await page.getByRole('button', { name: 'Mettre en page' }).click();
-    await page.getByRole('button', { name: 'Remplir automatiquement' }).click();
+    await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
     const layout = (await layoutInDb(page, 'Été'))!;
     const total = layout.pages.length;
 
@@ -133,7 +133,7 @@ test.describe('Export (J4)', () => {
   test('E2E-J4-03 the colophon setting is kept with the album', async ({ page }) => {
     await albumWithPhotos(page, 'Mention', 2);
     await page.getByRole('button', { name: 'Mettre en page' }).click();
-    await page.getByRole('button', { name: 'Remplir automatiquement' }).click();
+    await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
     await openExport(page);
     await page.getByLabel(/Made with Ambrea/).uncheck();
     await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();

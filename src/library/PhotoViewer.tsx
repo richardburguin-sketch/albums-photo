@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useBackCloses } from '../app/nav';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
 import { formatLongDate } from '../i18n/format';
@@ -34,6 +35,8 @@ export function PhotoViewer({
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [accessVersion, setAccessVersion] = useState(0);
+  // The phone's back button closes the large view (A-RM-01)
+  useBackCloses(onClose);
   const photo = photos[index] ?? null;
   // "3 / 120" counts displayable photos only, not the unsupported files (A-05)
   const position = useMemo(() => viewerPosition(photos, index), [photos, index]);

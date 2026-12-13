@@ -6,6 +6,8 @@ Application web de création d'albums photo familiaux, sous la marque **Ambrea**
 
 Une utilisatrice principale pas technicienne (puis la famille élargie, dont des grands-parents). Chaque écran doit être compréhensible sans aide. En cas de doute entre puissance et simplicité, choisir la simplicité.
 
+**Smartphone first (D-17)** : chaque écran est conçu d'abord pour un téléphone (412 × 915), puis adapté à la tablette et au PC. Le bouton « Retour » du téléphone revient d'un écran ou ferme la fenêtre ouverte (`src/app/nav.ts` : tout nouvel écran passe par `useNav().go`, toute fenêtre par `Dialog` ou `useBackCloses`). Dans la bibliothèque, toucher une photo la sélectionne, l'appui long l'ouvre en grand (D-18).
+
 ## Stack
 
 - Vite + React + TypeScript (`strict: true`)

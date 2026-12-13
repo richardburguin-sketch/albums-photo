@@ -1,13 +1,13 @@
 # Trajectoire Ambrea
 
-*v1.5 – 13/12/2026. Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
+*v1.6 – 13/12/2026 (smartphone first, D-17 à D-20). Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
 
 ## Grandes étapes
 
 | Étape | Versions | Objectif | Contenu | État |
 |---|---|---|---|---|
-| POC | 0.1 → 1.0 | Prouver l'usage, 100 % local | Bibliothèque, albums, mise en page, export PDF, sans serveur | En cours |
-| MVP | 2.0 | Richard et sa femme au quotidien | Compte Google, sauvegarde en ligne (Supabase), Google Drive, plusieurs postes, HEIC, menus « Mes albums » / « Partagés avec moi » | À venir |
+| POC | 0.1 → 1.0 | Prouver l'usage, 100 % local, **smartphone first** (D-17) | Bibliothèque, albums, mise en page, export PDF, photos iPhone (HEIC), sans serveur | En cours |
+| MVP | 2.0 | Richard et sa femme au quotidien | Compte Google, sauvegarde en ligne (Supabase), Google Drive, plusieurs postes, menus « Mes albums » / « Partagés avec moi » | À venir |
 | V1 | 3.0 | Ouverture à la famille | Partage album par album (lecteur / co-auteur), invitations, liseuse et diaporama, Google Photos, regroupement par événement, doublons et rafales, livre de l'année, corbeille. Idées IDEA-03, 06, 11 | À venir |
 | V2 | 4.0 | L'assistant des souvenirs | Visages en local sur activation (D-02), meilleurs moments, flou, carte des voyages, suggestions de légendes, « Il y a un an… », lien ou QR en lecture seule, tablette, prix imprimeur. Idées IDEA-01, 04, 05, 07 à 10, 12 à 15 | À venir |
 
@@ -24,7 +24,10 @@
 | 0.4.2 | Correctifs | Dédoublonnage natif (D-13), diagnostic du dossier imbriqué | Livré, à recetter |
 | 0.5 | J3 | Éditeur : 6 modèles, remplissage auto, double page, légendes, recadrage, annuler / rétablir ; affichage mobile (A-J3-01) | Livré, recetté (TF-J3 24/25) |
 | 0.5.1 | Correctifs | Clavier de l'éditeur (A-J3-02 à 04), vocabulaire anglais (A-J3-05) | Livré (PR #11), à recetter |
-| 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | Développé (PR), à recetter |
+| 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | En ligne, à recetter (TF-J4) |
+| 0.6.1 | Correctifs RM-J2 / RM-02 | Bouton « Retour » géré partout (A-RM-01), repère « où suis-je » (A-RM-02), boutons de dossier sur une ligne (A-RM-03), libellés de l'éditeur (A-RM-04), Annuler / Rétablir compacts sur téléphone (A-RM-05, partiel), toucher = sélectionner (D-18) | PR, à recetter (nouvelle passe RM-J2 et RM-02 les 14-15/12) |
+| 0.7 | J3.5 – Smartphone first | Éditeur pensé pour le téléphone (A-RM-05 à 08), masquer photos et captures (EV-22), « Choisir des photos » (EV-23), estimation du temps (EV-24), coups de cœur (D-19, EV-25) | Planifiée |
+| 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
 ## Registre des évolutions
@@ -36,14 +39,14 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-01 | Dater à la main les photos sans date fiable (355 dans `D:\Photos`) | Recette J1 (A-01) | 0.5 ou MVP | À arbitrer |
 | EV-02 | Barre latérale de navigation | Écart J1.5 | 0.4 | Livrée |
 | EV-03 | Restaurer dossier « Images » et favoris de test | Recette J1 | Au choix de Richard | À arbitrer |
-| EV-04 | Photos HEIC (iPhone) | Hors POC (règle 6) | MVP 2.0 | Planifiée |
+| EV-04 | Photos HEIC (iPhone) | Hors POC (règle 6), avancé par D-20 (early testers iPhone) | 0.8 | Planifiée |
 | EV-05 | Choix du format d'album à la création (fixé ensuite) | Décision J2, D-16 | 0.6 | En cours |
 | EV-06 | Corbeille des albums supprimés | Décision J2 | V1 3.0 | Planifiée |
 | EV-07 | Communauté de testeurs : modalités | Richard | Avant V1 | Planifiée |
 | EV-08 | Favoris et albums conservés (identité stable) + sauvegarde | Rétro J1 | 0.4 | Livrée |
 | EV-09 | Politique CSP : blocage de toute requête externe | Harnais v1.1 | 0.4 | Livrée |
 | EV-10 | Tests E2E en formats tablette et smartphone | Harnais v1.1 | 0.4 | Livrée |
-| EV-11 | Essais sur vrais appareils (tablette, téléphone) | Harnais v1.1 | V1 3.0 | Planifiée |
+| EV-11 | Essais sur vrais appareils (tablette, téléphone) | Harnais v1.1, avancé par D-17 | Dès 0.6.1 (contrôle téléphone avant chaque fiche) | En cours |
 | EV-12 | Revue de sécurité étendue : droits d'accès, autorisations Google, jetons | Harnais v1.1 | MVP 2.0 | Planifiée |
 | EV-13 | Arrêter l'analyse ; gérer et retirer ses dossiers | Recette J2 | 0.4.1 | Livrée |
 | EV-14 | Dédoublonnage natif (D-10 puis D-13) et alerte dossier imbriqué | Recette J2 | 0.4.2 | Livrée |
@@ -57,9 +60,24 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-19 | Taille des PDF imprimeur sur un très grand album (pages en image à 300 dpi) ; découpage ou compression si RM-04 bute sur la limite de 200 Mo | Développement J4 | Après RM-04 | À arbitrer |
 | EV-21 | Fenêtre d'export plus simple pour une non-technicienne : choisir par intention (« Imprimer un livre », « Envoyer à la famille ») et replier le choix de l'imprimeur | Relecture PR #12 | Après RM-02 / RM-04 | À arbitrer |
 | EV-20 | Migrer dans `docs/tests/` le reste des fichiers de tests (tests fonctionnels J0 à J3, recette utilisateur, README) | ETAT (mode économe) | Avant clôture J4 | Planifiée |
+| A-RM-01 | **Majeure** – le bouton « Retour » du téléphone fait quitter Ambrea | RM-J2 / RM-02 (Android) | 0.6.1 | Livrée, à recetter |
+| A-RM-02 | On ne voit pas si l'on est dans l'album ou dans la bibliothèque | RM-J2 | 0.6.1 | Livrée, à recetter |
+| A-RM-03 | Boutons d'ajout de photos sur 2 lignes en français | RM-J2 | 0.6.1 | Livrée, à recetter |
+| A-RM-04 | Libellés de l'éditeur incompris (« Remplir automatiquement », « Exporter », « Terminé ») | RM-02 | 0.6.1 | Livrée, à recetter |
+| A-RM-05 | Barre de l'éditeur trop large sur téléphone | RM-02 | 0.6.1 (Annuler / Rétablir en icônes), 0.7 (reste) | En cours |
+| A-RM-06 | Pages attendues à la suite (défilement vertical sur téléphone, planche de vignettes) | RM-02 | 0.7 | Planifiée |
+| A-RM-07 | Double page peu lisible (pli, numéros de page) | RM-02 | 0.7 | Planifiée |
+| A-RM-08 | Titre de couverture : toucher le titre sur la couverture pour le modifier | RM-02 | 0.7 | Planifiée |
+| EV-22 | Masquer les captures d'écran (repérées automatiquement) et des photos choisies, réversible | RM-J2 | 0.7 | Planifiée |
+| EV-23 | « Choisir des photos » (sélecteur du téléphone) sans prendre tout le dossier | RM-J2 | 0.7 | Planifiée |
+| EV-24 | Estimation du temps de chargement d'un dossier | RM-J2 | 0.7 | Planifiée |
+| EV-25 | Favoris → « Coups de cœur » (D-19) | RM-J2 | 0.7 | Planifiée |
+| EV-26 | Toucher = sélectionner, appui long = agrandir (D-18) | RM-J2 | 0.6.1 | Livrée, à recetter |
+| EV-27 | Smartphone first : exigence, critère de « terminé », E2E et recette d'abord sur téléphone (D-17) | RM-J2 | Dès 0.6.1 | En cours |
 
 ## Prochaines étapes
 
-1. Recettes J2 (v0.4.2) et J3 (v0.5), puis clôture des deux jalons.
-2. J4 (v0.6) : export PDF prêt à imprimer via nos partenaires imprimeurs.
-3. J5 (v1.0) : recette avec la femme de Richard et décision de lancer le MVP.
+1. Fusion de la 0.6.1, contrôle de mise en ligne, puis 5 min sur un vrai téléphone.
+2. **14 ou 15/12** : nouvelle passe des fiches RM-J2 et RM-02 sur le téléphone de la femme de Richard (appareil, étapes réussies et temps relevés) ; recette TF-J4.
+3. Clôtures J2, J3 et J4 si la moyenne des fiches atteint 4 / 5.
+4. J3.5 (v0.7, smartphone first), puis J4.5 (v0.8, iPhone), puis J5 (v1.0).

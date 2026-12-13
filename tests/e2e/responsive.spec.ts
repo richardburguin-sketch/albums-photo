@@ -46,7 +46,7 @@ test('RESP-02 the page editor fits tablets and phones', async ({ page }, testInf
   await page.getByRole('button', { name: 'OK' }).click();
   await albumWithPhotos(page, 'Mobile', 5);
   await page.getByRole('button', { name: 'Mettre en page' }).click();
-  await page.getByRole('button', { name: 'Remplir automatiquement' }).click();
+  await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
   await page.getByRole('button', { name: 'Double page suivante' }).click();
   await expect(page.getByTestId('page')).toHaveCount(2);
   await noHorizontalScroll(page);
@@ -87,6 +87,9 @@ test('RESP-03 on small screens the photos get the room: the top folds away and c
   }
   await expect.poll(async () => (await appbar.boundingBox())?.height ?? 0).toBeLessThan(2);
   expect(await galleryTop()).toBeLessThan(80);
+  // The page header is gone: a thin bar still says where we are (A-RM-02)
+  await expect(page.getByTestId('context-bar')).toBeVisible();
+  await expect(page.getByTestId('context-bar')).toContainText('Ma bibliothèque');
   await testInfo.attach('bibliotheque-defilement', {
     body: await page.screenshot(),
     contentType: 'image/png',
@@ -99,4 +102,72 @@ test('RESP-03 on small screens the photos get the room: the top folds away and c
   await expect(
     page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }),
   ).toBeVisible();
+});
+
+test('RESP-04 the back button goes back one step and never leaves Ambrea by surprise (A-RM-01)', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('./');
+  await loadFolder(page, undefined, 100_000);
+  await page.getByRole('button', { name: 'OK' }).click();
+  await albumWithPhotos(page, 'Retour', 3);
+  const inAlbum = page.getByTestId('album-summary');
+
+  // Editor → back → album
+  await page.getByRole('button', { name: 'Mettre en page' }).click();
+  await expect(page.getByRole('heading', { name: 'Faisons de cet album un livre' })).toBeVisible();
+  await page.goBack();
+  await expect(inAlbum).toBeVisible();
+
+  // The large view and the dialogs close with back; the album stays on screen
+  await page.locator('.album-photo__open').first().click();
+  await expect(page.getByRole('dialog', { name: 'Photo en grand' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(inAlbum).toBeVisible();
+  await page.getByRole('button', { name: 'Renommer' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(inAlbum).toBeVisible();
+
+  // Album → back → the list of albums (not the choice of photos already done)
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mes albums' })).toBeVisible();
+  // List → back → library; library → back stays in Ambrea and says how to leave
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ma bibliothèque' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText('Touchez encore « Retour » pour quitter Ambrea.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ma bibliothèque' })).toBeVisible();
+});
+
+test('RESP-05 the folder buttons hold on one line, in French and in English (A-RM-03)', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('./');
+  await loadFolder(page, undefined, 100_000);
+  await page.getByRole('button', { name: 'OK' }).click();
+  const oneLine = async () => {
+    const boxes = await page.locator('.library__source-buttons .button').evaluateAll((buttons) =>
+      buttons.map((b) => {
+        // Lines of text = distinct tops of the text's boxes
+        const range = document.createRange();
+        range.selectNodeContents(b);
+        const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+        const box = b.getBoundingClientRect();
+        return { middle: box.top + box.height / 2, lines: tops.size };
+      }),
+    );
+    expect(boxes.length).toBe(2);
+    // Side by side: same middle line
+    expect(Math.abs(boxes[0]!.middle - boxes[1]!.middle)).toBeLessThan(4);
+    for (const box of boxes) expect(box.lines).toBeLessThanOrEqual(1);
+  };
+  await oneLine();
+  await page.getByRole('radio', { name: /English|Anglais/ }).click();
+  await expect(page.getByRole('button', { name: 'Add a folder' })).toBeVisible();
+  await oneLine();
 });

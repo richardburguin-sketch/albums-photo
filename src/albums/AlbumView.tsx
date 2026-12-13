@@ -8,6 +8,7 @@ import { usePhotoLabel } from '../library/PhotoTile';
 import { photosByFingerprint, useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
 import { useThumbnailUrl } from '../library/useObjectUrls';
+import { ContextBar } from '../ui/ContextBar';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 import { useToast } from '../ui/toast';
 import { AlbumNameDialog, DeleteAlbumDialog } from './AlbumDialogs';
@@ -95,6 +96,9 @@ export function AlbumView({ id }: { id: string }) {
 
   return (
     <main className="album">
+      <ContextBar
+        label={t('albums.album.context', { title: album.title, count: album.items.length })}
+      />
       <button
         type="button"
         className="button button--quiet album__back"

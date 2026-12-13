@@ -93,14 +93,13 @@ describe('Albums', () => {
     expect(await screen.findByTestId('toast')).toHaveTextContent('Enregistré, pour toujours.');
   });
 
-  // CT-J2-02
+  // CT-J2-02, D-18: a touch (click) selects; no "Sélectionner" mode any more
   it('selects photos in the library and adds them to an album, with the badge', async () => {
     const user = userEvent.setup();
     await seedLibrary(makePhotos(12));
     await act(() => useAlbums.getState().create('Test Noël'));
     render(<LibraryView />);
 
-    await user.click(screen.getByRole('button', { name: 'Sélectionner' }));
     const tiles = screen.getAllByTestId('photo-tile');
     await user.click(within(tiles[0]!).getByRole('button', { name: /IMG_0\.jpg/ }));
     // Keyboard: Space selects the focused photo
@@ -111,7 +110,7 @@ describe('Albums', () => {
     expect(screen.getByTestId('selected-count')).toHaveTextContent('2 photos sélectionnées');
     const first = within(tiles[0]!).getByRole('button', { name: /IMG_0\.jpg.*Sélectionnée/ });
     expect(first).toHaveAttribute('aria-pressed', 'true');
-    // No large view while selecting
+    // A touch selects, it does not open the large view (D-18)
     expect(screen.queryByTestId('photo-viewer')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Ajouter à un album…' }));
@@ -120,8 +119,8 @@ describe('Albums', () => {
     await waitFor(() => expect(useAlbums.getState().albums[0]!.items).toHaveLength(2));
     await waitFor(() => expect(screen.getAllByTestId('usage-badge')).toHaveLength(2));
     expect(screen.getAllByTestId('usage-badge')[0]).toHaveTextContent('dans 1 album');
-    // Selection mode is over
-    expect(screen.getByRole('button', { name: 'Sélectionner' })).toBeInTheDocument();
+    // The selection is over
+    expect(screen.queryByTestId('selected-count')).not.toBeInTheDocument();
   });
 
   // CT-J2-03
@@ -167,7 +166,7 @@ describe('Albums', () => {
     act(() => useNav.getState().startPicking(album.id));
     render(<LibraryView />);
     expect(screen.getByText('Choisissez les photos à ajouter à « Vide »')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ajouter un dossier de photos' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Ajouter un dossier' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(useNav.getState().view).toEqual({ name: 'album', id: album.id });
   });
@@ -223,7 +222,7 @@ describe('Albums', () => {
         <Toast />
       </>,
     );
-    await user.click(screen.getByRole('button', { name: 'Gérer mes dossiers' }));
+    await user.click(screen.getByRole('button', { name: 'Mes dossiers' }));
     let dialog = screen.getByRole('dialog', { name: 'Mes dossiers de photos' });
     expect(dialog).toHaveTextContent('Racine d’un disque'.replace('’', "'"));
     await user.click(within(dialog).getByRole('button', { name: /Retirer le dossier Racine/ }));

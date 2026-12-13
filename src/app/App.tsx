@@ -13,11 +13,11 @@ import { useLibrary } from '../library/store';
 import { AmbreaSymbol, AmbreaWordmark } from '../ui/brand/Logo';
 import { Toast } from '../ui/Toast';
 import { LanguageSwitch } from './LanguageSwitch';
-import { useNav, type View } from './nav';
+import { startHistory, useNav, type View } from './nav';
 import { Sidebar } from './Sidebar';
 
 const STEPS = ['library', 'albums', 'editor', 'export'] as const;
-const APP_VERSION = '0.6.0';
+const APP_VERSION = '0.6.1';
 
 export function App() {
   const { t } = useTranslation();
@@ -36,6 +36,9 @@ export function App() {
       !s.ready ||
       s.albums.some((a) => a.id === view.id),
   );
+
+  // The phone's back button goes back one screen (A-RM-01)
+  useEffect(() => startHistory(), []);
 
   useEffect(() => {
     void load();
