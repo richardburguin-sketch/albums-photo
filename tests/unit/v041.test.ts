@@ -171,4 +171,59 @@ describe('v0.4.1 (J2 campaign fixes)', () => {
     expect(await findNesting(photos, [record('p', photos)])).toBeNull();
     expect(await findNesting(make('Autre'), [record('p', photos)])).toBeNull();
   });
+
+  // Review of PR #7
+  it('UT-J2-14 stopping is quick inside folders without photos, and is reported', async () => {
+    const { LocalFolderSource } = await import('../../src/sources/LocalFolderSource');
+    const controller = new AbortController();
+    let visited = 0;
+    // A deep tree of empty folders: the stop must be seen without finding any photo
+    const dir = (depth: number): ReadOnlyDirectoryHandle => ({
+      kind: 'directory',
+      name: `d${depth}`,
+      values: async function* () {
+        visited++;
+        if (visited === 3) controller.abort();
+        if (depth < 50) {
+          yield dir(depth + 1);
+          yield dir(depth + 1);
+        }
+      },
+      getDirectoryHandle: async () => dir(depth),
+      getFileHandle: async () => {
+        throw new Error('unused');
+      },
+    });
+    const source = new LocalFolderSource('deep', dir(0));
+    const found: string[] = [];
+    for await (const entry of source.listFiles(controller.signal)) found.push(entry.path);
+    expect(found).toEqual([]);
+    expect(visited).toBeLessThan(10);
+  });
+
+  it('UT-J2-15 a folder being analysed cannot be removed; a second question cancels the first', async () => {
+    const { useFolderPrompt } = await import('../../src/library/folderPrompt');
+    let release: () => void = () => {};
+    setIndexerFactory(() => ({
+      index: () => new Promise<void>((resolve) => (release = resolve)),
+      dispose: () => {},
+    }));
+    const running = useLibrary.getState().indexFolder(memorySource('busy', 3));
+    await vi.waitFor(() => expect(useLibrary.getState().indexing.status).toBe('indexing'));
+    expect(await useLibrary.getState().removeSource('busy')).toBe(false);
+    useLibrary.getState().stopIndexing();
+    expect(useLibrary.getState().indexing.stopping).toBe(true);
+    release();
+    await running;
+
+    const nesting = {
+      kind: 'contains' as const,
+      existing: { id: 'x', kind: 'local-folder' as const, label: 'Photos', createdAt: 0 },
+    };
+    const first = useFolderPrompt.getState().ask('\\', nesting);
+    const second = useFolderPrompt.getState().ask('\\', nesting);
+    expect(await first).toBe(false);
+    useFolderPrompt.getState().answer(true);
+    expect(await second).toBe(true);
+  });
 });

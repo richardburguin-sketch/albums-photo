@@ -32,8 +32,11 @@ export class FileInputSource implements PhotoSource {
     return this.files.size;
   }
 
-  async *listFiles(): AsyncIterable<SourceEntry> {
-    for (const [path, file] of this.files) yield { path, file };
+  async *listFiles(signal?: AbortSignal): AsyncIterable<SourceEntry> {
+    for (const [path, file] of this.files) {
+      if (signal?.aborted) return;
+      yield { path, file };
+    }
   }
 
   async getFile(path: string): Promise<File | null> {

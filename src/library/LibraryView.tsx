@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useAlbums, type AddResult } from '../albums/store';
@@ -25,6 +25,7 @@ export function LibraryView() {
   const photos = useMemo(() => (dedupe ? dedupePhotos(allPhotos) : allPhotos), [allPhotos, dedupe]);
   const hiddenCopies = allPhotos.length - photos.length;
   const [managingFolders, setManagingFolders] = useState(false);
+  const manageRef = useRef<HTMLButtonElement>(null);
   const sources = useLibrary((s) => s.sources);
   const filter = useLibrary((s) => s.filter);
   const setFilter = useLibrary((s) => s.setFilter);
@@ -48,6 +49,17 @@ export function LibraryView() {
   useEffect(() => {
     if (!selecting) setSelected(new Set());
   }, [selecting]);
+
+  // Photos hidden meanwhile (de-duplication ticked, folder removed) leave the selection, so the
+  // count on the button is always what will be added
+  useEffect(() => {
+    setSelected((current) => {
+      if (current.size === 0) return current;
+      const shown = new Set(photos.map((p) => p.id));
+      const kept = [...current].filter((id) => shown.has(id));
+      return kept.length === current.size ? current : new Set(kept);
+    });
+  }, [photos]);
 
   // `usage` is a dependency: "Jamais utilisées" changes when albums change
   const visible = useMemo(
@@ -119,7 +131,9 @@ export function LibraryView() {
     <main className="library">
       <div className="library__header">
         <div>
-          <h1>{t('library.title')}</h1>
+          <h1 tabIndex={-1} data-focus-fallback>
+            {t('library.title')}
+          </h1>
           <p className="library__summary" data-testid="library-summary">
             {t('library.count', { count: supported })}
             {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
@@ -130,6 +144,7 @@ export function LibraryView() {
           <div className="library__source-buttons">
             {sources.length > 0 && (
               <button
+                ref={manageRef}
                 type="button"
                 className="button button--quiet"
                 onClick={() => setManagingFolders(true)}
@@ -254,7 +269,9 @@ export function LibraryView() {
         </>
       )}
 
-      {managingFolders && <FoldersDialog onClose={() => setManagingFolders(false)} />}
+      {managingFolders && (
+        <FoldersDialog onClose={() => setManagingFolders(false)} returnFocusTo={manageRef} />
+      )}
 
       {choosingAlbum && (
         <AddToAlbumDialog

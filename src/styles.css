@@ -691,11 +691,6 @@ button:focus-visible {
 }
 .option--compact {
   margin-top: 0;
-  font-size: var(--amb-text-sm);
-}
-.option--compact .option__box {
-  width: 20px;
-  height: 20px;
 }
 .visually-hidden {
   position: absolute;

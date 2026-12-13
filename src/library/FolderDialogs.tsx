@@ -16,7 +16,14 @@ export function folderName(record: Pick<SourceRecord, 'label'>, t: TFunction): s
 }
 
 /** "Mes dossiers de photos": the folders read by Ambrea, each removable (EV-13). */
-export function FoldersDialog({ onClose }: { onClose(): void }) {
+export function FoldersDialog({
+  onClose,
+  returnFocusTo,
+}: {
+  onClose(): void;
+  /** "Gérer mes dossiers": focus goes back there when the dialog closes */
+  returnFocusTo?: React.RefObject<HTMLElement | null>;
+}) {
   const { t } = useTranslation();
   const sources = useLibrary((s) => s.sources);
   const photos = useLibrary((s) => s.photos);
@@ -56,7 +63,12 @@ export function FoldersDialog({ onClose }: { onClose(): void }) {
               onClick={() => {
                 const id = confirming.id;
                 setConfirming(null);
-                void removeSource(id).then(() => show('folders.removed'));
+                removeSource(id)
+                  .then((removed) => removed && show('folders.removed'))
+                  .catch((error: unknown) => {
+                    console.error(error);
+                    show('folders.removeError');
+                  });
               }}
             >
               {t('folders.confirm')}
@@ -73,6 +85,7 @@ export function FoldersDialog({ onClose }: { onClose(): void }) {
     <Dialog
       title={t('folders.title')}
       onClose={onClose}
+      returnFocusTo={returnFocusTo}
       testId="folders-dialog"
       actions={
         <button type="button" className="button button--secondary" onClick={onClose}>

@@ -60,6 +60,8 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | UT-J2-11 | Retirer un dossier (EV-13) | Photos, miniatures et état d'analyse du dossier retirés ; favoris et photos d'albums conservés |
 | UT-J2-12 | Arrêter l'analyse (EV-13) | Arrêt pendant la recherche : rien à reprendre ; arrêt pendant l'analyse : bandeau « Reprendre » |
 | UT-J2-13 | Dossier imbriqué (EV-14) | Détecte un dossier choisi qui contient, ou se trouve dans, un dossier déjà ajouté |
+| UT-J2-14 | Arrêt pendant la recherche dans des dossiers sans photo | Pris en compte immédiatement, sans attendre une photo (relecture PR #7) |
+| UT-J2-15 | Retrait d'un dossier en cours d'analyse ; deux questions « dossier imbriqué » de suite | Retrait refusé ; « Arrêt en cours… » affiché ; la première question est annulée, aucune attente sans fin |
 
 ## 2. Tests de composants (CT)
 

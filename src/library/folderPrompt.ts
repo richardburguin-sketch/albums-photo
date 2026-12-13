@@ -11,7 +11,11 @@ interface FolderPromptState {
 export const useFolderPrompt = create<FolderPromptState>()((set, get) => ({
   pending: null,
   ask: (pickedLabel, nesting) =>
-    new Promise<boolean>((resolve) => set({ pending: { pickedLabel, nesting, resolve } })),
+    new Promise<boolean>((resolve) => {
+      // A question still open is answered "Annuler", so its caller never waits forever
+      get().pending?.resolve(false);
+      set({ pending: { pickedLabel, nesting, resolve } });
+    }),
   answer(go) {
     get().pending?.resolve(go);
     set({ pending: null });

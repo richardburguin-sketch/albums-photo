@@ -50,7 +50,7 @@ export async function indexSource(
 ): Promise<IndexingSummary> {
   onProgress?.({ phase: 'scanning', done: 0, total: 0 });
   const entries: SourceEntry[] = [];
-  for await (const entry of source.listFiles()) {
+  for await (const entry of source.listFiles(signal)) {
     entries.push(entry);
     if (entries.length % 200 === 0) onProgress?.({ phase: 'scanning', done: 0, total: 0 });
     if (signal?.aborted) break;

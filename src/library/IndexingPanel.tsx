@@ -65,8 +65,13 @@ export function IndexingPanel() {
             </div>
           )}
           <p className="indexing__hint">{t('indexing.keepOpen')}</p>
-          <button type="button" className="button button--secondary" onClick={stopIndexing}>
-            {t('indexing.stop')}
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={stopIndexing}
+            disabled={indexing.stopping}
+          >
+            {t(indexing.stopping ? 'indexing.stopping' : 'indexing.stop')}
           </button>
         </div>
       )}

@@ -109,7 +109,9 @@
     "error": "L'analyse n'a pas pu se terminer. Vérifiez que le dossier est toujours accessible, puis réessayez.",
     "skippedFolders_one": "{{count}} dossier n'a pas pu être lu et a été ignoré (dossier système ou protégé).",
     "skippedFolders_other": "{{count}} dossiers n'ont pas pu être lus et ont été ignorés (dossiers système ou protégés).",
-    "stop": "Arrêter l'analyse"
+    "stop": "Arrêter l'analyse",
+    "stopping": "Arrêt en cours…",
+    "stoppedEarly": "Analyse arrêtée avant la fin de la recherche : rien n'a été ajouté. Vous pourrez choisir ce dossier plus tard."
   },
   "viewer": {
     "label": "Photo en grand",
@@ -205,6 +207,7 @@
       "dedupeOff": "Le dédoublonnage automatique est désactivé : ces photos apparaîtront en double.",
       "continue": "Continuer",
       "cancel": "Annuler"
-    }
+    },
+    "removeError": "Le dossier n'a pas pu être retiré. Réessayez."
   }
 }
