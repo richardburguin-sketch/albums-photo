@@ -2,9 +2,9 @@
 
 | Version en vigueur | Date | Statut |
 |---|---|---|
-| **v0.4** | 12/12/2026 | Identité Ambrea et design system ajoutés – POC en cours (J0 et J1 livrés) |
+| **v0.5** | 13/12/2026 | Décision D-10 (copies identiques), dépôt renommé `ambrea` – POC en cours (J0, J1, J1.5 et J2 livrés) |
 
-> Règles de gestion des versions : voir `README.md` à la racine du dossier « Albums photo ». Les versions précédentes sont figées dans le sous-dossier `Archives/`.
+> Règles de gestion des versions : voir `README.md` à la racine du dossier « Ambrea ». Façon de travailler : `00 Pilotage/harnais-de-pratiques.md` ; plan d'évolution : `00 Pilotage/Ambrea – Trajectoire.pptx`. Les versions précédentes sont figées dans le sous-dossier `Archives/`.
 > Les idées issues du marché sont suivies à part dans `backlog-idees-marche.md`.
 
 ## Historique des versions
@@ -14,7 +14,8 @@
 | v0.1 | 12/12/2026 | Version initiale : un seul foyer, sources D: et Google Drive, 100 % navigateur, modèles 1/2/4 photos, légendes propres à l'album, export imprimeur | Non archivée (remplacée par la v0.2, qui en reprend tout le contenu) |
 | v0.2 | 12/12/2026 | Plusieurs utilisateurs avec leur compte Google ; partage nominatif ; menus « Mes albums » et « Partagés avec moi » ; bascule FR/EN ; contraintes Google Photos et Drive ; service en ligne Supabase ; 15 idées du marché | `Archives/cahier-des-charges-v0.2.md` |
 | v0.3 | 12/12/2026 | Décision D-01 : partage **album par album uniquement**. Décision D-02 : reconnaissance des visages **en local seulement, sur activation explicite** (nouveau § 5.7). Idées du marché déplacées dans un document dédié. Ajout d'un journal des décisions (§ 12) | `archives/cahier-des-charges-v0.3.md` |
-| **v0.4** | 12/12/2026 | Nom de l'application : **Ambrea** (D-06). Nouveau § 13 « Identité de marque et design system » : devise, positionnement, logos, palette « Light & Airy » (D-07), intégration « Warm » (D-08), impression via des partenaires et mention « Made with Ambrea » (D-09). Exigence non fonctionnelle « Respect du design system ». Nouveau § 14 « Avancement du POC » | – (version en vigueur) |
+| v0.4 | 12/12/2026 | Nom de l'application : **Ambrea** (D-06). Nouveau § 13 « Identité de marque et design system » : devise, positionnement, logos, palette « Light & Airy » (D-07), intégration « Warm » (D-08), impression via des partenaires et mention « Made with Ambrea » (D-09). Exigence non fonctionnelle « Respect du design system ». Nouveau § 14 « Avancement du POC » | `Archives/cahier-des-charges-v0.4.md` |
+| **v0.5** | 13/12/2026 | Décision **D-10** : regroupement des **copies identiques** par une option « Dédoublonnage automatique », les quasi-doublons restant en V1 (§ 5.2). Décision **D-11** : dépôt et adresse renommés `ambrea` (point ouvert n° 6 clos). Décision **D-12** : harnais de pratiques et Trajectoire adoptés. § 14 mis à jour (J1.5 et J2 livrés) | – (version en vigueur) |
 
 ---
 
@@ -111,6 +112,7 @@ Barre d'application : recherche, **sélecteur de langue FR | EN**, avatar et men
 | Badge « dans N albums » et filtre « jamais utilisée » | MVP |
 | Filtres : période, source, orientation | MVP |
 | Regroupement automatique par événement (photos proches dans le temps) | V1 |
+| Copies identiques (même fichier) regroupées à l'affichage, option « Dédoublonnage automatique » cochable au choix d'un dossier (D-10) | POC (v0.4.1) |
 | Doublons et rafales (empreinte visuelle) : garder la meilleure | V1 |
 | Détection du flou | V2 |
 | « Meilleurs moments » : présélection automatique d'un événement | V2 |
@@ -232,7 +234,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 3. **Coût** : les offres gratuites de Supabase et de l'hébergeur devraient suffire pour une famille. À confirmer selon le volume des copies de partage.
 4. Le disque D: sera-t-il branché sur le PC de la femme de Richard ?
 5. **Nom de domaine** pour Ambrea (pistes : ambrea.app, ambrea.photos, monambrea.fr) et dépôt de marque, seulement si l'application s'ouvre au-delà de la famille.
-6. **Renommage du dépôt** `albums-photo` en `ambrea` : décidé le 12/12/2026 ; nouvelle adresse https://richardburguin-sketch.github.io/ambrea/.
+6. ~~Renommage du dépôt~~ : **clos** par la décision D-11 (13/12/2026).
 
 ## 12. Journal des décisions
 
@@ -247,6 +249,9 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-07 | 12/12/2026 | Palette **« Light & Airy »** : blanc et gris clair dominants, ambre en touches (logo, bouton principal, sélection), jamais pour du texte | § 13.3 ; tokens `--amb-*` ; test UT-DS-01 |
 | D-08 | 12/12/2026 | Intégration de la marque **« Warm »** : marque visible à l'accueil, dans les écrans vides, les titres d'albums et la confirmation de sauvegarde ; éditeur d'album neutre | § 13.4 |
 | D-09 | 12/12/2026 | Communication : albums « prêts à imprimer via nos partenaires imprimeurs », sans citer d'imprimeur ni de format. Mention « Made with Ambrea » sur la dernière page de l'album imprimé, **activée par défaut et désactivable** | § 13.5 ; § 6 reste la référence technique interne |
+| D-10 | 13/12/2026 | **Copies identiques** : option « Dédoublonnage automatique », proposée là où l'on choisit un dossier, cochée par défaut et décochable ; les fichiers au contenu identique ne s'affichent qu'une fois. Rien n'est supprimé ni déplacé. Les quasi-doublons (rafales, retouches) restent en V1 | Règle n° 6 du `CLAUDE.md` amendée ; § 5.2 ; v0.4.1 ; avertissement quand un dossier choisi en contient un déjà ajouté |
+| D-11 | 13/12/2026 | Dépôt GitHub et adresse renommés **`ambrea`** : https://richardburguin-sketch.github.io/ambrea/ | Base du navigateur conservée sous son nom technique d'origine, pour garder les bibliothèques déjà analysées |
+| D-12 | 13/12/2026 | **Harnais de pratiques** (cycle de jalon en 8 étapes, relecture hors contexte avec revue de sécurité, recette commune, fiche utilisatrice) et **Trajectoire** (plan d'évolution version après version) adoptés comme cadre de travail durable | `00 Pilotage/` ; résumé dans le `CLAUDE.md` du dépôt |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 
@@ -290,19 +295,19 @@ Typographie : **Fraunces** (nom, titres, titres d'albums) et **Inter** (interfac
 ### 13.6 Design system
 Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `tokens.css`, `tokens.ts`, `Logo.tsx`, `favicon.svg`, guide `design-system.md` et tests `design-tokens.test.ts` (UT-DS-01 à 03). Une page de référence « Ambrea Design System » est consultable en ligne.
 
-## 14. Avancement du POC (au 12/12/2026)
+## 14. Avancement du POC (au 13/12/2026)
 
-| Jalon | Contenu | État |
-|---|---|---|
-| J0 | Socle : Vite + React + TypeScript, FR/EN, tests, CI, déploiement GitHub Pages | Livré (fusionné) |
-| J1 | Bibliothèque : dossier local en lecture seule, indexation, galerie, favoris, vue grand format | Livré (fusionné) – recette manuelle à faire |
-| J1.5 | Intégration du design system Ambrea (prompt `PROMPT-DESIGN-SYSTEM.md`) | À lancer |
-| J2 | Albums multiples | À venir |
-| J3 | Éditeur de pages | À venir |
-| J4 | Export PDF / JPG | À venir |
-| J5 | Recette et rapport | À venir |
+| Jalon | Version | Contenu | État |
+|---|---|---|---|
+| J0 | 0.1 | Socle : Vite + React + TypeScript, FR/EN, tests, CI, déploiement GitHub Pages | Livré |
+| J1 | 0.2 – 0.2.1 | Bibliothèque : dossier local en lecture seule, indexation, galerie, favoris, vue grand format ; dates lues dans le nom de fichier | Livré, recetté |
+| J1.5 | 0.3 | Design system Ambrea, nom, adresse `/ambrea/` | Livré, recetté (RM-DS-01 validé) |
+| J2 | 0.4 – 0.4.1 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP ; arrêter l'analyse, gérer ses dossiers, dédoublonnage automatique | Livré, recetté (21/21) ; v0.4.1 en recette ; fiche utilisatrice RM-J2 à faire |
+| J3 | 0.5 | Éditeur de pages | À venir |
+| J4 | 0.6 | Export PDF / JPG | À venir |
+| J5 | 1.0 | Recette et rapport | À venir |
 
-Application en ligne : https://richardburguin-sketch.github.io/ambrea/
+Application en ligne : https://richardburguin-sketch.github.io/ambrea/ · Rapports de recette : `04 Tests/Rapports/`.
 
 ## Sources
 
