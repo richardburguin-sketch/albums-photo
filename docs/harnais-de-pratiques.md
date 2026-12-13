@@ -1,21 +1,21 @@
 # Harnais de pratiques Ambrea
 
-*v1.2 – 13/12/2026 – Richard Burguin et Claude*
+*v1.3 – 13/12/2026 – Richard Burguin et Claude*
 
-Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet.
+Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet. Chaque session commence par `docs/ETAT.md`. Le **mode économe** (§ 10) s'applique partout.
 
 ## 1. Le cycle d'un jalon (8 étapes)
 
 | # | Étape | Qui | Livrable |
 |---|---|---|---|
-| 1 | **Cadrer** : relire la Trajectoire et le cahier des charges ; poser à Richard les 2 ou 3 décisions qui conditionnent le jalon, avec une recommandation | Claude, puis Richard décide | Décisions notées dans le journal (D-xx) |
-| 2 | **Écrire la campagne de tests** fonctionnels du jalon (TF-Jx) **avant** de coder | Claude | `04 Tests/tests-fonctionnels.md` mis à jour |
+| 1 | **Cadrer** : relire `docs/ETAT.md`, puis la Trajectoire et le cahier des charges si besoin ; poser à Richard les 2 ou 3 décisions qui conditionnent le jalon, avec une recommandation | Claude, puis Richard décide | Décisions notées dans le journal (D-xx) |
+| 2 | **Écrire la campagne de tests** fonctionnels du jalon (TF-Jx) **avant** de coder | Claude | `docs/tests/tests-fonctionnels.md` mis à jour, cas marqués `[auto]` ou `[humain]` |
 | 3 | **Développer** sur une branche dédiée, chaque fonctionnalité avec ses tests automatiques (identifiants du plan de tests) | Claude (Claude Code) | Branche `feat/…`, `npm run verify` vert en local |
 | 4 | **Intégrer** : PR en français (contenu, écarts au prompt, ce que Richard doit vérifier, captures avant/après si l'interface change), CI verte, **relecture hors contexte** (§ 3 bis), fusion, déploiement GitHub Pages vérifié, **contrôle de mise en ligne de 2 minutes** (§ 3) | Claude | PR fusionnée, nouvelle version en ligne |
 | 5 | **Recetter ensemble** dans le Chrome de Richard, sur sa vraie bibliothèque. Claude déroule les cas TF, y compris le **contrôle « grands-parents »** (zoom 150 %, clavier, lisibilité) et les formats tablette et smartphone simulés ; Richard fait les gestes que Claude ne peut pas faire (sélecteur de dossier, choix sur le disque). Pour un jalon visible, Claude remet aussi une **fiche de test utilisatrice** (§ 3 ter) | Claude et Richard (puis sa femme) | Constats TF OK / KO ; retours de la fiche |
 | 6 | **Corriger** : toute anomalie reçoit un identifiant (A-xx), un niveau (majeure / mineure), un correctif **avec un test** qui la reproduit, puis une re-recette des cas KO | Claude | Branche `fix/…`, version corrective (x.y.z) |
-| 7 | **Rendre compte** : rapport de campagne (modèle fourni), déposé dans le Drive et le projet | Claude | `04 Tests/Rapports/rapport-AAAA-MM-JJ-….md` |
-| 8 | **Clore** : contrôle visuel ou d'usage par Richard (RM), retours de sa femme pour un jalon visible, **rétrospective de 5 minutes** (§ 9), indicateurs (§ 7), mise à jour de la Trajectoire (versions et registre), du cahier des charges (§ Avancement) et du README | Richard valide (son « OK » clôt le jalon), Claude met à jour | Jalon marqué « Livré » |
+| 7 | **Rendre compte** : rapport de campagne (modèle fourni), court : tableau des cas, anomalies, indicateurs | Claude | `docs/tests/rapports/rapport-AAAA-MM-JJ-….md` |
+| 8 | **Clore** : contrôle visuel ou d'usage par Richard (RM), retours de sa femme pour un jalon visible, **rétrospective de 5 minutes** (§ 9), indicateurs (§ 7), mise à jour de `docs/TRAJECTOIRE.md`, `docs/ETAT.md` et du cahier des charges (§ Avancement) ; **puis seulement** : deck Trajectoire régénéré et copie de lecture du Drive rafraîchie | Richard valide (son « OK » clôt le jalon), Claude met à jour | Jalon marqué « Livré » |
 
 Un jalon n'est **terminé** que lorsque les 8 étapes sont faites. Le jalon suivant démarre ensuite (étape 1), sauf demande contraire de Richard.
 
@@ -24,7 +24,7 @@ Un jalon n'est **terminé** que lorsque les 8 étapes sont faites. Le jalon suiv
 - `npm run verify` vert (lint, types, tests unitaires, composants, E2E, accessibilité), en local et sur la CI.
 - Les règles non négociables du `CLAUDE.md` sont respectées. Elles comprennent : photos d'origine en lecture seule, aucune requête vers un tiers, aucun texte en dur, design system.
 - Recette fonctionnelle passée sans anomalie majeure ouverte.
-- Documentation à jour aux trois endroits (voir § 5).
+- Documentation à jour dans le dépôt (voir § 5) ; `docs/ETAT.md` à jour.
 - Numéro de version de l'application incrémenté et visible dans le pied de page.
 - Relecture hors contexte faite, sans constat bloquant ouvert.
 - **Aucun écart sans trace** : tout écart au prompt, reste à faire ou idée née pendant le jalon figure au registre des évolutions de la Trajectoire, avec une version cible.
@@ -36,7 +36,7 @@ Un jalon n'est **terminé** que lorsque les 8 étapes sont faites. Le jalon suiv
 | Tests automatiques (UT, CT, E2E, A11Y, PERF) | Dépôt, CI GitHub Actions | À chaque commit et à chaque PR |
 | Tests fonctionnels (TF) | Chrome de Richard, par Claude | À chaque jalon fusionné et à chaque correctif |
 | Recette utilisateur (RM) | Richard et sa femme | En fin de jalon visible, et en fin de POC |
-| Rapport de campagne | Drive et projet | Après chaque campagne TF |
+| Rapport de campagne | Dépôt `docs/tests/rapports/` | Après chaque campagne TF |
 
 Bonnes pratiques de recette :
 - On teste sur **la vraie bibliothèque** (`D:\Photos`) en plus des photos synthétiques.
@@ -80,19 +80,21 @@ On avance au fil des disponibilités de Richard. **Claude alerte et propose de r
 
 - `0.y.0` : un jalon livré (J1 = 0.2, J1.5 = 0.3, J2 = 0.4…) ; `0.y.z` : un correctif de recette.
 - `1.0.0` : fin du POC validée (jalon J5).
-- La **Trajectoire** (deck dans `00 Pilotage`) fait le lien entre versions, jalons et contenus. Elle est mise à jour à chaque clôture de jalon et dès qu'une évolution est décidée ou ajoutée au backlog.
+- La **Trajectoire** (`docs/TRAJECTOIRE.md`) fait le lien entre versions, jalons et contenus. Elle est mise à jour en quelques lignes dès qu'une évolution est décidée ; le deck du Drive n'est régénéré qu'à la clôture d'un jalon.
 
 ## 5. Où vivent les documents
 
-| Document | Référence | Copies |
-|---|---|---|
-| Trajectoire, harnais de pratiques | Drive `00 Pilotage` | Projet Claude `claude/pilotage/` |
-| Cahier des charges, backlog | Drive `01 Cadrage` | Projet Claude, dépôt `docs/` |
-| Marque, design system | Drive `02 Marque`, `03 Kit Claude Code/design-system` | Projet Claude, dépôt `docs/` et `src/ui/brand/` |
-| Kit Claude Code (CLAUDE.md, prompts, plan de tests) | Drive `03 Kit Claude Code` | Projet Claude, dépôt |
-| Campagnes et rapports de tests | Drive `04 Tests` | Projet Claude |
+**Une seule source de vérité : le dépôt Git** (`docs/`). On modifie un document une fois, par un diff, et l'historique Git remplace les archives manuelles.
 
-Règle : **une modification = Drive et projet Claude mis à jour en même temps** (et le dépôt quand le document y figure). Le Drive ne réécrit pas un fichier : on dépose la nouvelle version et on met l'ancienne à la corbeille (ou en archive pour le cahier des charges).
+| Lieu | Rôle | Mis à jour |
+|---|---|---|
+| Dépôt `docs/` | Référence : ETAT, harnais, Trajectoire, cahier des charges, plan de tests, tests fonctionnels, recette, rapports, design system, backlog | À chaque changement |
+| Projet Claude (claude.ai) | **Contexte léger** pour les conversations de cadrage : `ETAT.md`, harnais, Trajectoire, cahier des charges, marque, backlog, README, script du deck | À la clôture d'un jalon (ou si une décision de cadrage change ces fichiers) |
+| Drive `Ambrea` | **Copie de lecture** pour Richard, sa femme et l'archive : deck Trajectoire, copie des documents | À la clôture d'un jalon (synchronisation par Google Drive pour ordinateur une fois le PC local installé) |
+
+Règles :
+- **Cahier des charges** : plus d'archives copiées à la main. Chaque version est un commit, avec une étiquette Git `cdc-vX.Y` ; l'historique des versions et le journal des décisions (D-xx) restent dans le document. Les archives v0.2 à v0.5 restent dans le Drive (`Archives/`), figées.
+- **Ne jamais réécrire un document entier pour changer quelques lignes** : modification ciblée dans le dépôt, copies rafraîchies à la clôture seulement.
 
 ## 6. Décisions et escalade
 
@@ -133,3 +135,46 @@ Les valeurs sont reportées dans chaque rapport de jalon et résumées dans la T
 | 12/12/2026 | J1.5 | Relecture du code par son propre auteur uniquement | Relecture hors contexte avec revue de sécurité avant chaque fusion ; Dependabot et CodeQL | v1.1 |
 | 12/12/2026 | J1 | Le défaut au zoom 150 % (A-06) trouvé par hasard | Contrôle « grands-parents » et formats d'écran à chaque recette | v1.1 |
 | 13/12/2026 | J2 | Richard a choisi `D:\` au lieu de `D:\Photos` : consigne pas assez précise ; sauvegarde demandée en milieu de campagne | Gestes décrits pas à pas dans la fenêtre Windows ; sauvegarde au début de chaque campagne | v1.2 |
+| 13/12/2026 | Pilotage | Consommation de tokens élevée : documents écrits 2 à 3 fois, contexte du projet lourd, captures en recette, longues conversations | Mode économe (§ 10) ; source unique Git ; PC local avec Claude Code | v1.3 |
+
+## 10. Mode économe (v1.3)
+
+Objectif : dépenser les tokens sur le produit, pas sur la duplication ni sur le récit.
+
+### 10.1 Deux voies
+
+| Voie | Pour | Étapes |
+|---|---|---|
+| **Complète** | Un jalon (0.y.0) | Les 8 étapes du § 1 |
+| **Rapide** | Un correctif (0.y.z), une modification de documentation ou de configuration | Test qui reproduit l'anomalie → correctif → `npm run verify` → PR, CI verte → fusion → contrôle de mise en ligne de 2 min → **une ligne** dans le rapport du jalon en cours et dans `ETAT.md`. Pas de rapport dédié, pas de rétrospective, pas de régénération du deck. La relecture hors contexte ne s'impose que si le correctif touche à la lecture des photos, à la persistance, à la CSP ou aux permissions |
+
+### 10.2 Recette économe
+
+- **Automatiser d'abord** : tout cas TF vérifiable par Playwright (libellés, parcours clavier, formats d'écran, journal réseau, persistance après rechargement) devient un test E2E. La recette dans Chrome se concentre sur ce qui demande un humain : la vraie bibliothèque, les fenêtres Windows, le ressenti, la fiche utilisatrice.
+- Dans Chrome, Claude **lit la page en texte** et ne fait une capture qu'en cas de KO ou pour un contrôle visuel (design, mise en page).
+- Sur le PC local, les E2E tournent aussi sur `sample-photos/` (sous-ensemble de `D:\Photos`, hors Git).
+
+### 10.3 Conversations
+
+- **Une conversation par étape** (cadrage, développement, recette, clôture), qui démarre sur `docs/ETAT.md`. Pas de long fil qui enchaîne tout.
+- **Cadrage et décisions** : chat claude.ai (projet Ambrea). **Code, tests, documents** : Claude Code sur le PC local. **Recette** : Claude in Chrome, piloté depuis Claude Code ou le chat.
+- Claude répond court : résultat, geste attendu, prochaine étape. Pas de récapitulatif de ce qui vient d'être fait. Richard peut répondre en un mot (« OK J3 », « go correctif A-J3-02 »).
+- Dans Claude Code : `/clear` entre deux tâches, `/compact` si une session s'allonge.
+
+### 10.4 Modèles
+
+- **Opus** : cadrage, arbitrages, revue de sécurité difficile.
+- **Sonnet** (défaut de Claude Code dans ce dépôt) : développement courant, tests, documents, relecture hors contexte.
+- Le changement se fait avec `/model` dans Claude Code.
+
+### 10.5 Outillage Claude Code (dépôt `.claude/`)
+
+| Élément | Rôle |
+|---|---|
+| `/jalon <Jx>` | Lance l'étape 1 à 3 d'un jalon (cadrage, campagne TF, branche) |
+| `/correctif <A-xx>` | Voie rapide d'un correctif |
+| `/campagne-tf <Jx>` | Automatise les cas TF possibles, puis prépare la recette humaine |
+| `/cloture <Jx>` | Étapes 7 et 8 : rapport, rétrospective, ETAT, Trajectoire |
+| Agent `relecteur` | Relecture hors contexte (§ 3 bis), sur un contexte isolé |
+| Hook avant `git commit` | Lint, types et tests unitaires ; n'affiche que les erreurs |
+| Permissions | Toute modification de `D:\Photos` est refusée par la configuration (règle n° 1 garantie par la machine) |

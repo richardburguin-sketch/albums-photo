@@ -75,6 +75,8 @@ tests/
 
 ## Harnais de pratiques (résumé de `docs/harnais-de-pratiques.md`)
 
+**Toujours commencer par `docs/ETAT.md`.** Mode économe (harnais § 10) : voie rapide pour les correctifs (`/correctif`), E2E avant recette manuelle, réponses courtes, une session par étape, `/clear` entre deux tâches. Le dépôt est la seule source de vérité des documents.
+
 Chaque jalon suit 8 étapes, et n'est terminé qu'une fois les 8 faites :
 
 1. Cadrer : décisions posées à Richard avec une recommandation.
@@ -83,15 +85,15 @@ Chaque jalon suit 8 étapes, et n'est terminé qu'une fois les 8 faites :
 4. Intégrer : PR en français, CI verte, **relecture hors contexte avec revue de sécurité**, fusion, contrôle de mise en ligne de 2 minutes.
 5. Recetter avec Richard dans son Chrome, sur sa vraie bibliothèque. Inclure le contrôle « grands-parents » (zoom 150 %, clavier) et les formats tablette et smartphone. Pour un jalon visible, remettre une fiche de test utilisatrice.
 6. Corriger : chaque anomalie a un identifiant, un test et un correctif.
-7. Rendre compte : rapport dans le Drive et le projet.
-8. Clore : rétrospective, indicateurs, Trajectoire et documents à jour.
+7. Rendre compte : rapport court dans `docs/tests/rapports/`.
+8. Clore : rétrospective, indicateurs, `docs/TRAJECTOIRE.md` et `docs/ETAT.md` à jour.
 
 Règles associées :
 
 - **Protéger les données de Richard** : sauvegarde avant tout test destructif, jamais de suppression sans accord. Favoris et albums suivent l'empreinte de la photo, pas son chemin.
-- **Aucun écart sans trace** : tout écart, reste à faire ou idée va au registre des évolutions de la Trajectoire.
+- **Aucun écart sans trace** : tout écart, reste à faire ou idée va au registre des évolutions de `docs/TRAJECTOIRE.md`.
 - **Alerter pour ralentir** le développement si les tests ne suivent plus.
 
 ## Quand demander
 
-Demander avant de : modifier une règle non négociable, élargir le périmètre du POC, changer de bibliothèque structurante, modifier un token du design system, ou supprimer un test existant.
+Ne jamais modifier quoi que ce soit sous `D:\Photos` (interdit aussi par `.claude/settings.json`). Demander avant de : modifier une règle non négociable, élargir le périmètre du POC, changer de bibliothèque structurante, modifier un token du design system, ou supprimer un test existant.

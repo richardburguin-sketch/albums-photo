@@ -20,7 +20,16 @@
       "Bash(git switch *)",
       "Bash(git checkout -b *)"
     ],
-    "ask": ["Bash(npm install *)", "Bash(git push *)", "Bash(gh pr *)"],
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(git push *)",
+      "Bash(gh pr *)",
+      "Bash(rm *)",
+      "Bash(del *)",
+      "Bash(Remove-Item *)",
+      "Bash(mv *)",
+      "Bash(move *)"
+    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
@@ -29,7 +38,12 @@
       "Bash(rm -rf *)",
       "Bash(git push --force *)",
       "Bash(git push -f *)",
-      "Bash(git reset --hard *)"
+      "Bash(git reset --hard *)",
+      "Edit(//d/Photos/**)",
+      "Edit(//D:/Photos/**)",
+      "Bash(* D:\\Photos*)",
+      "Bash(* D:/Photos*)",
+      "Bash(* /d/Photos*)"
     ]
   },
   "hooks": {
@@ -43,6 +57,19 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-commit-check.mjs",
+            "timeout": 300
+          }
+        ]
+      }
     ]
-  }
+  },
+  "model": "sonnet"
 }
