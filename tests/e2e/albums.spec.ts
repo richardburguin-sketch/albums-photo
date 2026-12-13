@@ -41,7 +41,6 @@ test.describe('Albums (J2)', () => {
     ).toBeVisible();
 
     await page.getByRole('navigation').getByRole('button', { name: 'Ma bibliothèque' }).click();
-    await page.getByRole('button', { name: 'Sélectionner' }).click();
     const tiles = page.locator('.tile__open');
     for (const i of [0, 1, 2]) await tiles.nth(i).click();
     await expect(page.getByTestId('selected-count')).toHaveText('3 photos sélectionnées');

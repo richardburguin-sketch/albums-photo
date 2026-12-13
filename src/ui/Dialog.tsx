@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useBackCloses } from '../app/nav';
 
 const FOCUSABLE =
   'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
@@ -31,6 +32,8 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
+  // The phone's back button closes the dialog instead of leaving Ambrea (A-RM-01)
+  useBackCloses(onClose);
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;

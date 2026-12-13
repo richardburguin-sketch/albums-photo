@@ -608,7 +608,8 @@ export function EditorView({ id }: { id: string }) {
               disabled={!editor.canUndo}
               onClick={undo}
             >
-              {t('editor.toolbar.undo')}
+              <span aria-hidden="true">↶</span>
+              <span className="toolbar__label">{t('editor.toolbar.undo')}</span>
             </button>
             <button
               type="button"
@@ -617,7 +618,8 @@ export function EditorView({ id }: { id: string }) {
               disabled={!editor.canRedo}
               onClick={redo}
             >
-              {t('editor.toolbar.redo')}
+              <span aria-hidden="true">↷</span>
+              <span className="toolbar__label">{t('editor.toolbar.redo')}</span>
             </button>
             <button
               type="button"
@@ -638,13 +640,6 @@ export function EditorView({ id }: { id: string }) {
             </button>
             <button type="button" className="button" onClick={() => setDialog('export')}>
               {t('editor.toolbar.export')}
-            </button>
-            <button
-              type="button"
-              className="button button--secondary"
-              onClick={() => go({ name: 'album', id })}
-            >
-              {t('editor.done')}
             </button>
           </div>
         </div>

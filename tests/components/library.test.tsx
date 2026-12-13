@@ -135,7 +135,8 @@ describe('Gallery', () => {
     await seedLibrary(makePhotos(10));
     render(<LibraryView />);
 
-    await user.click(screen.getByRole('button', { name: /^IMG_0\.jpg/ }));
+    // D-18: double-click (long press on a phone) opens the large view; a click selects
+    await user.dblClick(screen.getByRole('button', { name: /^IMG_0\.jpg/ }));
     const dialog = screen.getByRole('dialog', { name: 'Photo en grand' });
     expect(dialog).toHaveTextContent('IMG_0.jpg');
     expect(dialog).toHaveTextContent('1 sur 10');
@@ -154,5 +155,30 @@ describe('Gallery', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     // Focus goes back to the photo that was shown
     await waitFor(() => expect(screen.getByRole('button', { name: /^IMG_1\.jpg/ })).toHaveFocus());
+  });
+
+  it('D-18 a click selects, Entrée opens the large view, Espace selects', async () => {
+    const user = userEvent.setup();
+    await seedLibrary(makePhotos(4));
+    render(<LibraryView />);
+
+    await user.click(screen.getByRole('button', { name: /^IMG_0\.jpg/ }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^IMG_0\.jpg.*Sélectionnée/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByTestId('selected-count')).toHaveTextContent('1 photo sélectionnée');
+
+    screen.getByRole('button', { name: /^IMG_1\.jpg/ }).focus();
+    await user.keyboard(' ');
+    expect(screen.getByTestId('selected-count')).toHaveTextContent('2 photos sélectionnées');
+
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('dialog', { name: 'Photo en grand' })).toHaveTextContent('IMG_1.jpg');
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('button', { name: 'Tout désélectionner' }));
+    expect(screen.queryByTestId('selected-count')).not.toBeInTheDocument();
   });
 });

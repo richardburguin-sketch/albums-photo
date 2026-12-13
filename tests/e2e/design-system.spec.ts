@@ -47,7 +47,7 @@ test.describe('Design system Ambrea', () => {
     await contrast();
     await loadFolder(page);
     await contrast();
-    await page.locator('.tile__img').first().click();
+    await page.locator('.tile__img').first().dblclick(); // D-18
     await expect(page.getByRole('dialog')).toBeVisible();
     await contrast();
   });

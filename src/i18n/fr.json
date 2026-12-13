@@ -34,7 +34,8 @@
     "home": "Accueil",
     "library": "Ma bibliothèque",
     "albums": "Mes albums",
-    "albumList": "Mes albums"
+    "albumList": "Mes albums",
+    "exitHint": "Touchez encore « Retour » pour quitter Ambrea."
   },
   "library": {
     "title": "Ma bibliothèque",
@@ -42,7 +43,7 @@
     "count_other": "{{count}} photos",
     "unsupportedCount_one": "{{count}} fichier dans un format non pris en charge",
     "unsupportedCount_other": "{{count}} fichiers dans un format non pris en charge",
-    "pickFolder": "Ajouter un dossier de photos",
+    "pickFolder": "Ajouter un dossier",
     "empty": {
       "title": "Votre bibliothèque est vide",
       "text": "Choisissez le dossier où se trouvent vos photos, par exemple « Images » ou un disque externe."
@@ -56,8 +57,7 @@
       "noUnused": "Toutes vos photos sont déjà dans un album."
     },
     "select": "Sélectionner",
-    "selectDone": "Terminer la sélection",
-    "selectHint": "Cliquez sur les photos pour les choisir (Espace au clavier).",
+    "selectHint": "Touchez les photos pour les choisir. Appui long, double-clic ou Entrée pour agrandir.",
     "selectedCount_one": "{{count}} photo sélectionnée",
     "selectedCount_other": "{{count}} photos sélectionnées",
     "addToAlbum": "Ajouter à un album…",
@@ -70,7 +70,11 @@
     "addDialogText_other": "Dans quel album ajouter ces {{count}} photos ?",
     "newAlbum": "Nouvel album…",
     "hiddenCopies_one": "{{count}} copie identique masquée",
-    "hiddenCopies_other": "{{count}} copies identiques masquées"
+    "hiddenCopies_other": "{{count}} copies identiques masquées",
+    "clearSelection": "Tout désélectionner",
+    "pickWhere": "Vous êtes dans votre bibliothèque",
+    "context_one": "Ma bibliothèque · {{count}} photo",
+    "context_other": "Ma bibliothèque · {{count}} photos"
   },
   "gallery": {
     "label": "Photos classées par date",
@@ -227,7 +231,9 @@
         "text": "Cette photo est utilisée dans la mise en page : sa case deviendra vide. La photo reste dans votre bibliothèque.",
         "confirm": "Retirer",
         "cancel": "Annuler"
-      }
+      },
+      "context_one": "Album « {{title}} » · {{count}} photo",
+      "context_other": "Album « {{title}} » · {{count}} photos"
     },
     "toast": {
       "already": "Ces photos sont déjà dans l'album.",
@@ -250,7 +256,7 @@
     "invalid": "Ce fichier n'est pas une sauvegarde Ambrea valide."
   },
   "folders": {
-    "manage": "Gérer mes dossiers",
+    "manage": "Mes dossiers",
     "title": "Mes dossiers de photos",
     "intro": "Les dossiers qu'Ambrea lit pour afficher vos photos.",
     "count_one": "{{count}} photo",
@@ -279,11 +285,10 @@
     "open": "Mettre en page",
     "title": "Mise en page",
     "back": "Retour à l'album",
-    "done": "Terminé",
     "welcome": {
       "title": "Faisons de cet album un livre",
       "text": "Ambrea peut placer toutes les photos pour vous, dans l'ordre où elles ont été prises. Vous pourrez ensuite tout changer.",
-      "autofill": "Remplir automatiquement",
+      "autofill": "Placer les photos pour moi",
       "blank": "Commencer avec une page vide",
       "noPhotos": "Ajoutez d'abord quelques photos à l'album : elles seront placées dans les pages."
     },
@@ -292,10 +297,10 @@
       "undo": "Annuler",
       "redo": "Rétablir",
       "addPage": "Ajouter une double page",
-      "autofill": "Remplir automatiquement",
+      "autofill": "Replacer automatiquement",
       "undoLabel": "Annuler la dernière action",
       "redoLabel": "Rétablir l'action annulée",
-      "export": "Exporter"
+      "export": "Imprimer ou partager"
     },
     "refill": {
       "title": "Remplir à nouveau automatiquement ?",

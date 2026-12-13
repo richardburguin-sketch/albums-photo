@@ -35,7 +35,7 @@ test.describe('J2 campaign fixes', () => {
       .waitFor({ timeout: 60_000 });
     await page.getByRole('button', { name: 'OK' }).click();
     await loadFolder(page, path.join(FIXTURES_DIR, '2024'));
-    await page.getByRole('button', { name: 'Gérer mes dossiers' }).click();
+    await page.getByRole('button', { name: 'Mes dossiers' }).click();
     const dialog = page.getByRole('dialog', { name: 'Mes dossiers de photos' });
     await expect(dialog.getByRole('listitem')).toHaveCount(2);
     await dialog.getByRole('button', { name: 'Retirer le dossier 2024' }).click();
@@ -48,7 +48,6 @@ test.describe('J2 campaign fixes', () => {
     await page.setViewportSize({ width: 900, height: 500 });
     await loadFolder(page);
     await page.getByRole('button', { name: 'OK' }).click();
-    await page.getByRole('button', { name: 'Sélectionner' }).click();
     await page.locator('.tile__open').first().click();
     await page.mouse.wheel(0, 600);
     await page.waitForTimeout(200);

@@ -1,6 +1,6 @@
 # Harnais de pratiques Ambrea
 
-*v1.3 – 13/12/2026 – Richard Burguin et Claude*
+*v1.4 – 13/12/2026 – Richard Burguin et Claude*
 
 Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet. Chaque session commence par `docs/ETAT.md`. Le **mode économe** (§ 10) s'applique partout.
 
@@ -27,6 +27,7 @@ Un jalon n'est **terminé** que lorsque les 8 étapes sont faites. Le jalon suiv
 - Documentation à jour dans le dépôt (voir § 5) ; `docs/ETAT.md` à jour.
 - Numéro de version de l'application incrémenté et visible dans le pied de page.
 - Relecture hors contexte faite, sans constat bloquant ouvert.
+- **Smartphone first (D-17)** : le parcours principal du jalon passe sur un vrai téléphone, d'une main, sans zoom, avec le bouton « Retour » du téléphone ; les E2E au format smartphone couvrent le retour arrière de chaque nouvel écran et les boutons principaux sur une ligne, en FR et en EN.
 - **Aucun écart sans trace** : tout écart au prompt, reste à faire ou idée née pendant le jalon figure au registre des évolutions de la Trajectoire, avec une version cible.
 
 ## 3. Les tests : quatre niveaux
@@ -45,7 +46,7 @@ Bonnes pratiques de recette :
 - Toute action irréversible ou sensible (suppression, réglage de compte, partage) est **annoncée et confirmée** par Richard avant d'être faite.
 - **Gestes demandés à Richard** : toujours le chemin exact **et** la manière de le faire dans la fenêtre Windows (par exemple « ouvrir `D:`, cliquer une fois sur « Photos », puis « Sélectionner le dossier » »). La sauvegarde est demandée **au début** de chaque campagne.
 - **Contrôle « grands-parents »** à chaque recette : zoom à 150 %, parcours au clavier, texte lisible, boutons assez grands.
-- **Formats d'écran** : les E2E tournent en PC, tablette (1024 × 768 et 768 × 1024) et smartphone (412 × 915) ; en recette, Claude simule ces formats en redimensionnant la fenêtre. Les essais sur vrais appareils (tablette, téléphone) commencent avec la liseuse (V1), avec une fiche dédiée.
+- **Formats d'écran** : les E2E tournent en smartphone (412 × 915) **d'abord**, puis tablette (1024 × 768 et 768 × 1024) et PC ; en recette, Claude simule ces formats en redimensionnant la fenêtre. **Vrai téléphone** (EV-11, avancé au POC) : avant chaque fiche utilisatrice, Richard fait 5 minutes de contrôle sur son téléphone (ouvrir, naviguer, bouton « Retour »). La fiche utilisatrice indique l'appareil utilisé.
 - **Contrôle de mise en ligne (2 minutes)**, à chaque déploiement même mineur : l'application s'ouvre, le nombre de photos est le bon, la langue et les favoris sont conservés.
 
 ### 3 bis. Relecture hors contexte avant chaque fusion
@@ -136,6 +137,7 @@ Les valeurs sont reportées dans chaque rapport de jalon et résumées dans la T
 | 12/12/2026 | J1 | Le défaut au zoom 150 % (A-06) trouvé par hasard | Contrôle « grands-parents » et formats d'écran à chaque recette | v1.1 |
 | 13/12/2026 | J2 | Richard a choisi `D:\` au lieu de `D:\Photos` : consigne pas assez précise ; sauvegarde demandée en milieu de campagne | Gestes décrits pas à pas dans la fenêtre Windows ; sauvegarde au début de chaque campagne | v1.2 |
 | 13/12/2026 | Pilotage | Consommation de tokens élevée : documents écrits 2 à 3 fois, contexte du projet lourd, captures en recette, longues conversations | Mode économe (§ 10) ; source unique Git ; PC local avec Claude Code | v1.3 |
+| 13/12/2026 | RM-J2 / RM-02 | Recette faite spontanément sur un smartphone Android : le bouton « Retour » faisait quitter Ambrea (anomalie majeure), non vue par les E2E smartphone | Smartphone first (D-17) dans la définition de « terminé » ; E2E retour arrière et boutons sur une ligne ; contrôle sur vrai téléphone avant chaque fiche | v1.4 |
 
 ## 10. Mode économe (v1.3)
 

@@ -34,7 +34,8 @@
     "home": "Home",
     "library": "My library",
     "albums": "My albums",
-    "albumList": "My albums"
+    "albumList": "My albums",
+    "exitHint": "Press Back again to leave Ambrea."
   },
   "library": {
     "title": "My library",
@@ -42,7 +43,7 @@
     "count_other": "{{count}} photos",
     "unsupportedCount_one": "{{count}} file in an unsupported format",
     "unsupportedCount_other": "{{count}} files in an unsupported format",
-    "pickFolder": "Add a photo folder",
+    "pickFolder": "Add a folder",
     "empty": {
       "title": "Your library is empty",
       "text": "Choose the folder where your photos are, for example \"Pictures\" or an external drive."
@@ -56,8 +57,7 @@
       "noUnused": "All your photos are already in an album."
     },
     "select": "Select",
-    "selectDone": "Finish selecting",
-    "selectHint": "Click the photos to choose them (Space on the keyboard).",
+    "selectHint": "Tap photos to choose them. Long press, double-click or Enter to enlarge.",
     "selectedCount_one": "{{count}} photo selected",
     "selectedCount_other": "{{count}} photos selected",
     "addToAlbum": "Add to an album…",
@@ -70,7 +70,11 @@
     "addDialogText_other": "Which album should these {{count}} photos go in?",
     "newAlbum": "New album…",
     "hiddenCopies_one": "{{count}} identical copy hidden",
-    "hiddenCopies_other": "{{count}} identical copies hidden"
+    "hiddenCopies_other": "{{count}} identical copies hidden",
+    "clearSelection": "Clear selection",
+    "pickWhere": "You are in your library",
+    "context_one": "My library · {{count}} photo",
+    "context_other": "My library · {{count}} photos"
   },
   "gallery": {
     "label": "Photos sorted by date",
@@ -227,7 +231,9 @@
         "text": "This photo is used in the page layout: its slot will become empty. The photo stays in your library.",
         "confirm": "Remove",
         "cancel": "Cancel"
-      }
+      },
+      "context_one": "Album “{{title}}” · {{count}} photo",
+      "context_other": "Album “{{title}}” · {{count}} photos"
     },
     "toast": {
       "already": "These photos are already in the album.",
@@ -250,7 +256,7 @@
     "invalid": "This file is not a valid Ambrea backup."
   },
   "folders": {
-    "manage": "Manage my folders",
+    "manage": "My folders",
     "title": "My photo folders",
     "intro": "The folders Ambrea reads to show your photos.",
     "count_one": "{{count}} photo",
@@ -279,11 +285,10 @@
     "open": "Lay out",
     "title": "Page layout",
     "back": "Back to the album",
-    "done": "Done",
     "welcome": {
       "title": "Let's turn this album into a book",
       "text": "Ambrea can place all the photos for you, in the order they were taken. You can change everything afterwards.",
-      "autofill": "Auto-fill",
+      "autofill": "Place my photos for me",
       "blank": "Start with an empty page",
       "noPhotos": "First add a few photos to the album: they will be placed on the pages."
     },
@@ -292,10 +297,10 @@
       "undo": "Undo",
       "redo": "Redo",
       "addPage": "Add two pages",
-      "autofill": "Auto-fill",
+      "autofill": "Re-place automatically",
       "undoLabel": "Undo the last action",
       "redoLabel": "Redo the undone action",
-      "export": "Export"
+      "export": "Print or share"
     },
     "refill": {
       "title": "Auto-fill again?",

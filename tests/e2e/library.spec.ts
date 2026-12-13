@@ -93,7 +93,7 @@ test.describe('Library', () => {
 
     // The large view still works, from the cached thumbnail (the folder must be chosen again
     // for the original with the <input> fallback)
-    await page.locator('.tile__img').first().click();
+    await page.locator('.tile__img').first().dblclick();
     await expect(page.getByRole('dialog').locator('img')).toHaveAttribute(
       'data-quality',
       'thumbnail',
@@ -116,7 +116,7 @@ test.describe('Library', () => {
   test('CT-05 (E2E) large view: original photo, arrows, favourite and Escape', async ({ page }) => {
     await loadFolder(page);
     const firstPhoto = page.locator('.tile__img').first();
-    await firstPhoto.click();
+    await firstPhoto.dblclick(); // D-18: a click selects
     const dialog = page.getByRole('dialog', { name: 'Photo en grand' });
     await expect(dialog.locator('img')).toHaveAttribute('data-quality', 'original');
     const position = dialog.locator('.viewer__position');
@@ -148,7 +148,7 @@ test.describe('Library', () => {
       expect(blocking.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     };
     await check();
-    await page.locator('.tile__img').first().click();
+    await page.locator('.tile__img').first().dblclick();
     await expect(page.getByRole('dialog')).toBeVisible();
     await check();
   });
@@ -175,7 +175,7 @@ test.describe('Library', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('My library');
     await expect(page.getByRole('status')).toHaveText(/301 new photos added/);
     await expect(page.locator('body')).not.toContainText(rawKey);
-    await page.locator('.tile__img').first().click();
+    await page.locator('.tile__img').first().dblclick();
     await expect(page.getByRole('dialog', { name: 'Large photo view' })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(rawKey);
     await page.keyboard.press('Escape');
@@ -194,7 +194,7 @@ test.describe('Library', () => {
       if (url.protocol.startsWith('http') && url.origin !== origin) external.push(request.url());
     });
     await loadFolder(page);
-    await page.locator('.tile__img').first().click();
+    await page.locator('.tile__img').first().dblclick();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Escape');
     await page.reload();

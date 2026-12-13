@@ -23,6 +23,13 @@ interface GalleryProps {
   focusRequest?: { index: number; seq: number } | null;
   /** Selection mode (J2): click, Entrée or Espace selects the photo */
   selecting?: boolean;
+  /**
+   * Opens the large view while tiles select (D-18): double-click, long press or Entrée. Without
+   * it, Entrée selects like Espace.
+   */
+  onEnlarge?(index: number): void;
+  /** Shows the ★ toggle and the F shortcut (default: when not selecting) */
+  allowFavorite?: boolean;
   selectedIds?: ReadonlySet<string>;
 }
 
@@ -55,6 +62,8 @@ export function Gallery({
   focusRequest,
   selecting = false,
   selectedIds = NO_SELECTION,
+  onEnlarge,
+  allowFavorite = !selecting,
 }: GalleryProps) {
   const { t } = useTranslation();
   const usage = useAlbums((s) => s.usage);
@@ -164,10 +173,16 @@ export function Gallery({
             onOpen(index);
           }
           return;
+        case 'Enter':
+          if (selecting && onEnlarge) {
+            event.preventDefault();
+            onEnlarge(index);
+          }
+          return;
         case 'f':
         case 'F': {
           const photo = photos[index];
-          if (photo && !selecting && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          if (photo && allowFavorite && !event.ctrlKey && !event.metaKey && !event.altKey) {
             event.preventDefault();
             onToggleFavorite(photo.id);
           }
@@ -179,7 +194,7 @@ export function Gallery({
       event.preventDefault();
       if (target !== null) moveFocus(target);
     },
-    [rows, photos, moveFocus, onToggleFavorite, onOpen, selecting],
+    [rows, photos, moveFocus, onToggleFavorite, onOpen, onEnlarge, selecting, allowFavorite],
   );
 
   const items = virtualizer.getVirtualItems();
@@ -253,6 +268,8 @@ export function Gallery({
                       selecting={selecting}
                       selected={selectedIds.has(photo.id)}
                       onOpen={onOpen}
+                      onEnlarge={onEnlarge}
+                      allowFavorite={allowFavorite}
                       onToggleFavorite={onToggleFavorite}
                       onKeyDown={onTileKeyDown}
                     />

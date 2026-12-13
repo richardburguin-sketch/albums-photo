@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
 import { formatLongDate } from '../i18n/format';
@@ -16,6 +16,10 @@ interface PhotoTileProps {
   selecting: boolean;
   selected: boolean;
   onOpen(index: number): void;
+  /** Large view while tiles select (D-18): double-click or long press */
+  onEnlarge?(index: number): void;
+  /** Shows the ★ toggle */
+  allowFavorite?: boolean;
   onToggleFavorite(id: string): void;
   onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number): void;
 }
@@ -44,10 +48,13 @@ export const PhotoTile = memo(function PhotoTile({
   selecting,
   selected,
   onOpen,
+  onEnlarge,
+  allowFavorite = !selecting,
   onToggleFavorite,
   onKeyDown,
 }: PhotoTileProps) {
   const { t } = useTranslation();
+  const press = useLongPress(onEnlarge ? () => onEnlarge(index) : null);
   const url = useThumbnailUrl(photo.status === 'ok' ? photo.id : null);
   // Unsupported files are named by their visible text (axe: label-content-name-mismatch)
   const baseLabel = usePhotoLabel(photo);
@@ -68,7 +75,13 @@ export const PhotoTile = memo(function PhotoTile({
         aria-label={photo.status === 'ok' ? label : undefined}
         aria-pressed={selectable ? selected : undefined}
         aria-disabled={selecting && !selectable ? true : undefined}
-        onClick={() => onOpen(index)}
+        onClick={() => {
+          if (press.consumeLongPress()) return;
+          onOpen(index);
+        }}
+        onDoubleClick={onEnlarge ? () => onEnlarge(index) : undefined}
+        onContextMenu={onEnlarge ? (event) => event.preventDefault() : undefined}
+        {...press.handlers}
         onKeyDown={(event) => onKeyDown(event, index)}
       >
         {photo.status === 'ok' ? (
@@ -99,7 +112,7 @@ export const PhotoTile = memo(function PhotoTile({
           {t('gallery.usage', { count: usage })}
         </span>
       )}
-      {!selecting && (
+      {allowFavorite && (
         <button
           type="button"
           className={photo.favorite ? 'tile__fav is-on' : 'tile__fav'}
@@ -115,3 +128,54 @@ export const PhotoTile = memo(function PhotoTile({
     </div>
   );
 });
+
+const LONG_PRESS_MS = 500;
+const MOVE_TOLERANCE = 10;
+
+/** Long press on a touch screen (D-18): opens the large view; scrolling cancels it. */
+function useLongPress(onLongPress: (() => void) | null) {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const fired = useRef(false);
+  const cancel = () => {
+    clearTimeout(timer.current);
+    start.current = null;
+  };
+  const handlers = onLongPress
+    ? {
+        onPointerDown: (event: React.PointerEvent) => {
+          // Any new press starts afresh, mouse included (review of PR #13)
+          fired.current = false;
+          if (event.pointerType === 'mouse') return;
+          start.current = { x: event.clientX, y: event.clientY };
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => {
+            fired.current = true;
+            start.current = null;
+            onLongPress();
+          }, LONG_PRESS_MS);
+        },
+        onPointerMove: (event: React.PointerEvent) => {
+          const origin = start.current;
+          if (!origin) return;
+          if (Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > MOVE_TOLERANCE)
+            cancel();
+        },
+        onPointerUp: cancel,
+        onPointerCancel: () => {
+          cancel();
+          fired.current = false;
+        },
+        onPointerLeave: cancel,
+      }
+    : {};
+  return {
+    handlers,
+    /** True once after a long press: the click that follows must not also select */
+    consumeLongPress() {
+      const was = fired.current;
+      fired.current = false;
+      return was;
+    },
+  };
+}

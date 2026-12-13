@@ -4,22 +4,22 @@
 
 | Champ | Valeur |
 |---|---|
-| Mise à jour | 13/12/2026 |
-| Version en ligne | **0.5.0** – https://richardburguin-sketch.github.io/ambrea/ (0.5.1 et 0.6.0 en attente de fusion : PR #11 puis PR J4) |
-| Jalon en cours | **J4 – Export** (v0.6.0, D-16) : développé, **relecture hors contexte puis fusion, puis recette TF-J4** (`docs/tests/campagne-TF-J4.md`) |
-| En attente aussi | Re-recette v0.4.2 (TF-J2-30 à 32) ; fiches utilisatrices RM-J2 et RM-02/RM-03 (consignes envoyées à Richard le 13/12) ; RM-04 et RM-05 |
+| Mise à jour | 13/12/2026, 23 h 45 |
+| Version en ligne | **0.6.0** – https://richardburguin-sketch.github.io/ambrea/ (0.6.1 en PR #13, CI verte : correctifs RM-J2 / RM-02) |
+| Jalon en cours | **Correctif 0.6.1** (retour arrière, repères, gestes D-18) issu des fiches RM-J2 / RM-02 faites sur smartphone ; puis recette TF-J4 |
+| En attente aussi | **Nouvelle passe RM-J2 et RM-02 le 14 ou le 15/12 sur le téléphone de la testeuse** ; re-recette v0.4.2 (TF-J2-30 à 32) ; RM-04 et RM-05 |
 | J3 | Recetté le 13/12 (24 OK, 1 bloqué, 0 KO) ; correctif 0.5.1 (A-J3-02 à 05) ; clôture après RM-02 |
-| Décisions récentes | D-14 J3 ; D-15 harnais v1.3 « mode économe » ; D-16 J4 (3 profils, JPG, PDF de partage, EV-05) |
-| Bibliothèque de référence | `D:\Photos`, **6 992 photos** ; album « Test J3 » gardé comme jeu de test jusqu'au nettoyage de TF-J4 |
-| Tests automatiques | 148 (107 unitaires, 41 E2E) |
-| Harnais | v1.3 – `docs/harnais-de-pratiques.md` (§ 10 : mode économe) |
+| Décisions récentes | D-17 smartphone first ; D-18 toucher = sélectionner ; D-19 coups de cœur ; D-20 HEIC dans le POC (v0.8) |
+| Bibliothèques de référence | Smartphone de la testeuse (D-17) ; `D:\Photos` (disque externe de Richard), 6 992 photos |
+| Tests automatiques | 158 (110 unitaires et composants, 48 E2E) |
+| Harnais | v1.4 – `docs/harnais-de-pratiques.md` (smartphone first dans « terminé » ; § 10 : mode économe) |
 | Source de vérité | Ce dépôt (`docs/`). Drive `Ambrea` et projet Claude = copies de lecture, rafraîchies à chaque clôture de jalon |
 
 ## Prochaine action
 
-1. **Fusionner PR #11 (0.5.1) puis la PR J4 (0.6.0)** après relecture hors contexte ; contrôle de mise en ligne de 2 min.
-2. **Ce soir avec Richard** : re-recette 0.4.2, fiches RM-J2 et RM-02/RM-03, puis campagne TF-J4 (`/campagne-tf J4`) et RM-04 / RM-05.
-3. **Clôtures J2, J3 puis J4** (`/cloture`). Installer le PC local (`docs/SETUP-PC-LOCAL.md`) et finir la migration des tests (EV-20).
+1. **Fusionner la PR #13 (0.6.1)** après relecture hors contexte (touche la navigation, pas la lecture des photos ni la persistance) ; contrôle de mise en ligne de 2 min, puis 5 min sur un vrai téléphone (bouton « Retour », sélection, appui long).
+2. **14 ou 15/12** : nouvelle passe des fiches RM-J2 et RM-02 sur le téléphone de la testeuse ; noter appareil, étapes réussies et temps. Rapport : `docs/tests/rapports/rapport-2026-12-13-RM-J2-RM-02.md`.
+3. Recette TF-J4, puis clôtures J2, J3, J4 ; cadrage de J3.5 (v0.7, smartphone first).
 
 ## Où trouver quoi
 

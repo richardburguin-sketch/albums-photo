@@ -225,6 +225,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 - **Performance** : galerie fluide avec 8 000 photos ; première indexation de quelques minutes, pouvant être reprise ; ouverture suivante en moins de 3 secondes.
 - **Sécurité** : cloisonnement garanti par des règles en base (testées automatiquement) ; aucune écriture sur les sources d'origine ; photos d'origine jamais envoyées au serveur, seules les copies de partage le sont ; HTTPS partout.
 - **RGPD** : hébergement UE ; export et suppression des données par l'utilisateur ; information claire sur ce qui est stocké ; reconnaissance des visages uniquement en local et sur activation explicite (§ 5.7).
+- **Smartphone first (D-17)** : chaque parcours fonctionne d'abord sur un téléphone, d'une main, sans zoom ; boutons principaux sur une ligne, zones tactiles de 48 px au moins, actions principales à portée du pouce ; le bouton « Retour » du téléphone revient d'un écran (ou ferme la fenêtre ouverte) et ne fait jamais quitter Ambrea par surprise.
 - **Accessibilité** : contraste, navigation au clavier, tailles de texte lisibles (grands-parents).
 - **Respect du design system** : l'interface utilise exclusivement les tokens Ambrea (§ 13) ; aucune couleur écrite en dur ; contraste AA ; vérifié par des tests automatiques (UT-DS-01 à 03).
 
@@ -233,7 +234,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 1. **Imprimeur cible** (proposition : Saal Digital).
 2. **Comptes techniques à créer** : projet Google Cloud (écran d'autorisation, liste des utilisateurs de test), compte Supabase, hébergement du site, éventuellement un nom de domaine.
 3. **Coût** : les offres gratuites de Supabase et de l'hébergeur devraient suffire pour une famille. À confirmer selon le volume des copies de partage.
-4. Le disque D: sera-t-il branché sur le PC de la femme de Richard ?
+4. ~~Le disque D: sera-t-il branché sur le PC de la femme de Richard ?~~ **Clos** par D-17 : `D:` est le disque externe de Richard, un cas d'usage parmi d'autres ; le téléphone passe en premier.
 5. **Nom de domaine** pour Ambrea (pistes : ambrea.app, ambrea.photos, monambrea.fr) et dépôt de marque, seulement si l'application s'ouvre au-delà de la famille.
 6. ~~Renommage du dépôt~~ : **clos** par la décision D-11 (13/12/2026).
 
@@ -257,6 +258,10 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-14 | 13/12/2026 | **Cadrage de J3 (éditeur)** : 6 modèles de page pour le POC (1 photo pleine page, 1 photo avec légende, 2 côte à côte, 1 grande et 1 petite, grille de 4, couverture) ; **remplissage automatique** inclus ; **vue en double page** comme un livre ouvert | § 5.4 ; les autres modèles du § 5.4 viendront après le POC ; campagne TF-J3 |
 | D-15 | 13/12/2026 | **Harnais v1.3 « mode économe »** : le dépôt Git devient la seule source de vérité des documents (Drive et projet Claude = copies rafraîchies à la clôture des jalons) ; plus d'archives manuelles du cahier des charges (étiquettes Git `cdc-vX.Y`) ; voie rapide pour les correctifs ; développement dans Claude Code sur un PC local | Harnais § 5 et § 10 ; `docs/ETAT.md`, `docs/TRAJECTOIRE.md` |
 | D-16 | 13/12/2026 | **Cadrage de J4 (export)** : trois profils d'impression dès J4 (Saal Digital, Blurb « PDF to Book », générique 3 mm) ; PDF prêt à imprimer, JPG page par page (archive .zip), PDF de partage léger ; mention « Made with Ambrea » activée par défaut, désactivable par album ; **EV-05 intégré** : format choisi à la création (carré 30 × 30, paysage 28 × 21, carré 20 × 20), fixé ensuite ; les albums existants sont en 30 × 30. Pages dessinées par Ambrea à 300 dpi (polices dans l'image) ; couverture en fichier à part pour l'imprimeur ; aucune donnée EXIF ni GPS dans les fichiers | `docs/export-profils.md` ; `docs/tests/campagne-TF-J4.md` ; v0.6.0 |
+| D-17 | 13/12/2026 | **Smartphone first** (recette RM-J2 sur Android) : Ambrea vise de nombreux utilisateurs aux pratiques différentes ; chaque écran est conçu d'abord pour un téléphone (412 × 915), puis adapté à la tablette et au PC. `D:` est le disque externe de Richard, un cas d'usage parmi d'autres. Critère de « terminé » de chaque jalon | § 10 ; harnais v1.4 § 2 et § 3 ; EV-27 |
+| D-18 | 13/12/2026 | **Geste sur une photo de la bibliothèque** : toucher (ou clic) = sélectionner, pour en choisir beaucoup à la volée ; appui long (double-clic, Entrée) = ouvrir en grand. Le mode « Sélectionner » disparaît ; les actions de sélection flottent en bas de l'écran | v0.6.1 ; EV-26 |
+| D-19 | 13/12/2026 | **Favoris → « Coups de cœur »** : trier sans album ; « Ajouter mes coups de cœur de cette période » à la création d'un album ; la mise en page automatique place les coups de cœur en grand et les propose pour la couverture. Le cœur quitte les vignettes (vue en grand et barre de sélection). Les favoris existants sont conservés | v0.7 ; EV-25 |
+| D-20 | 13/12/2026 | **Photos HEIC (iPhone) dans le POC** : des early testers auront un iPhone. Décodage dans le navigateur, sans requête externe ; la règle n° 6 du `CLAUDE.md` est modifiée en conséquence au démarrage du jalon | v0.8 ; EV-04 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 
@@ -309,7 +314,9 @@ Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `toke
 | J1.5 | 0.3 | Design system Ambrea, nom, adresse `/ambrea/` | Livré, recetté (RM-DS-01 validé) |
 | J2 | 0.4 – 0.4.2 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP ; arrêter l'analyse, gérer ses dossiers, dédoublonnage natif | Livré, recetté (21/21) ; re-recette v0.4.2 et fiche utilisatrice RM-J2 à faire |
 | J3 | 0.5 – 0.5.1 | Éditeur de pages : 6 modèles, légendes, recadrage, remplissage automatique, vue en double page (D-14) ; correctifs clavier (A-J3-02 à 05) | Livré, recetté (TF-J3 : 24 OK, 1 bloqué) ; fiche utilisatrice RM-02 à faire |
-| J4 | 0.6 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, mention « Made with Ambrea », formats d'album (EV-05) – D-16 | Développé (PR), recette TF-J4 à faire |
+| J4 | 0.6 – 0.6.1 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, mention « Made with Ambrea », formats d'album (EV-05) – D-16 ; correctif 0.6.1 issu de RM-J2 / RM-02 (retour arrière, repères, gestes D-18) | En ligne ; recette TF-J4 à faire |
+| J3.5 | 0.7 | **Smartphone first** (D-17) : éditeur pensé pour le téléphone, masquer photos et captures, « Choisir des photos », estimation du temps, coups de cœur (D-19) | Planifié |
+| J4.5 | 0.8 | **iPhone** : photos HEIC (D-20) | Planifié |
 | J5 | 1.0 | Recette et rapport | À venir |
 
 Application en ligne : https://richardburguin-sketch.github.io/ambrea/ · Rapports de recette : `04 Tests/Rapports/`.
