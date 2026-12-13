@@ -39,4 +39,4 @@ Toutes au registre de `docs/TRAJECTOIRE.md` : A-RM-01 à A-RM-08, EV-22 à EV-27
 | A-RM-05 (partiel) | Annuler / Rétablir réduits à leur flèche sur téléphone | RESP-02 |
 | EV-26 (D-18) | Toucher ou clic = sélectionner ; appui long, double-clic ou Entrée = agrandir ; Espace = sélectionner ; barre d'actions flottante en bas (« Tout désélectionner », « Ajouter à un album… ») | CT-J2-02 et CT-05 adaptés ; nouveau test D-18 (composants) |
 
-Contrôle local : lint, types, 110 tests unitaires et composants, 47 E2E sur 48. E2E-J4-02 échoue aussi sur 0.6.0 en local (nom de fichier « download » avec Google Chrome au lieu du Chromium de Playwright) : à confirmer sur la CI.
+CI verte sur la PR #13 (lint, types, 110 tests unitaires et composants, 48 E2E sur 4 formats). En local, E2E-J4-02 échoue aussi sur 0.6.0 (Google Chrome au lieu du Chromium de Playwright) : sans lien avec le correctif.
