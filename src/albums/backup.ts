@@ -1,3 +1,11 @@
+import { TEMPLATES, clampCrop, emptyPage } from '../editor/layout';
+import {
+  MAX_TEXT,
+  type Layout,
+  type Page,
+  type SlotContent,
+  type TemplateId,
+} from '../editor/types';
 import { ALBUM_SCHEMA_VERSION, ALBUM_TITLE_MAX, type Album, type AlbumItem } from './types';
 
 /**
@@ -7,7 +15,8 @@ import { ALBUM_SCHEMA_VERSION, ALBUM_TITLE_MAX, type Album, type AlbumItem } fro
 export interface BackupFile {
   app: 'ambrea';
   kind: 'backup';
-  schemaVersion: 1;
+  /** 2 since J3 (albums may carry pages); version 1 files are still read */
+  schemaVersion: 2;
   exportedAt: string;
   albums: Album[];
   favorites: string[];
@@ -21,6 +30,8 @@ const MAX_ALBUMS = 1_000;
 const MAX_ITEMS = 10_000;
 const FINGERPRINT = /^[0-9a-f]{64}$/;
 const ALBUM_ID = /^album:[0-9a-zA-Z-]{1,64}$/;
+const PAGE_ID = /^page:[0-9a-zA-Z-]{1,64}$/;
+const MAX_PAGES = 500;
 
 export function buildBackup(
   albums: Album[],
@@ -30,7 +41,7 @@ export function buildBackup(
   return {
     app: 'ambrea',
     kind: 'backup',
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: now.toISOString(),
     albums,
     favorites: [...favorites].sort(),
@@ -62,6 +73,61 @@ function parseItem(value: unknown): AlbumItem {
   };
 }
 
+function parseSlot(value: unknown, items: Set<string>): SlotContent | null {
+  if (value === null) return null;
+  if (!isRecord(value) || typeof value.fingerprint !== 'string') throw new BackupError('slot');
+  // A page only shows photos of its own album
+  if (!FINGERPRINT.test(value.fingerprint) || !items.has(value.fingerprint)) return null;
+  const crop = isRecord(value.crop) ? value.crop : {};
+  return {
+    fingerprint: value.fingerprint,
+    crop: clampCrop({ zoom: Number(crop.zoom), x: Number(crop.x), y: Number(crop.y) }),
+  };
+}
+
+function parsePage(value: unknown, index: number, items: Set<string>, seen: Set<string>): Page {
+  if (
+    !isRecord(value) ||
+    typeof value.template !== 'string' ||
+    !Object.hasOwn(TEMPLATES, value.template)
+  )
+    throw new BackupError('page');
+  const template = value.template as TemplateId;
+  if ((index === 0) !== (template === 'cover')) throw new BackupError('page template');
+  const model = TEMPLATES[template];
+  const slots = Array.isArray(value.slots) ? value.slots : [];
+  const texts = Array.isArray(value.texts) ? value.texts : [];
+  return {
+    // Page ids are React keys: a missing, invalid or repeated one gets a new id (C-5)
+    id:
+      typeof value.id === 'string' && PAGE_ID.test(value.id) && !seen.has(value.id)
+        ? value.id
+        : emptyPage(template).id,
+    template,
+    slots: model.slots.map((_, i) => parseSlot(slots[i] ?? null, items)),
+    texts: model.texts.map((box, i) => {
+      const text: unknown = texts[i];
+      if (typeof text === 'string') return text.slice(0, MAX_TEXT);
+      return box.role === 'title' ? null : '';
+    }),
+  };
+}
+
+function parseLayout(value: unknown, items: Set<string>): Layout | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!isRecord(value) || !Array.isArray(value.pages)) throw new BackupError('layout');
+  if (value.pages.length === 0 || value.pages.length > MAX_PAGES) throw new BackupError('layout');
+  const seen = new Set<string>();
+  const pages = value.pages.map((page, i) => {
+    const parsed = parsePage(page, i, items, seen);
+    seen.add(parsed.id);
+    return parsed;
+  });
+  // Inside pages come by two
+  if ((pages.length - 1) % 2 === 1) pages.push(emptyPage('single-caption'));
+  return { pages };
+}
+
 function parseAlbum(value: unknown): Album {
   if (!isRecord(value)) throw new BackupError('album');
   const { id, title, items } = value;
@@ -70,6 +136,11 @@ function parseAlbum(value: unknown): Album {
   const clean = title.replace(/\s+/g, ' ').trim().slice(0, ALBUM_TITLE_MAX);
   if (!clean) throw new BackupError('album title');
   if (!Array.isArray(items) || items.length > MAX_ITEMS) throw new BackupError('album items');
+  // A fingerprint appears once per album (same rule as when adding photos)
+  const albumItems = items
+    .map(parseItem)
+    .filter((item, i, all) => all.findIndex((o) => o.fingerprint === item.fingerprint) === i);
+  const layout = parseLayout(value.layout, new Set(albumItems.map((i) => i.fingerprint)));
   // Only the known fields are kept: nothing unexpected reaches the database or the screen
   return {
     id,
@@ -78,10 +149,8 @@ function parseAlbum(value: unknown): Album {
     format: 'square-30',
     createdAt: isTime(value.createdAt) ? value.createdAt : Date.now(),
     updatedAt: isTime(value.updatedAt) ? value.updatedAt : Date.now(),
-    // A fingerprint appears once per album (same rule as when adding photos)
-    items: items
-      .map(parseItem)
-      .filter((item, i, all) => all.findIndex((o) => o.fingerprint === item.fingerprint) === i),
+    items: albumItems,
+    ...(layout ? { layout } : {}),
   };
 }
 
@@ -96,7 +165,8 @@ export function parseBackup(text: string): BackupFile {
   }
   if (!isRecord(data) || data.app !== 'ambrea' || data.kind !== 'backup')
     throw new BackupError('not an Ambrea backup');
-  if (data.schemaVersion !== 1) throw new BackupError('unknown version');
+  if (data.schemaVersion !== 1 && data.schemaVersion !== 2)
+    throw new BackupError('unknown version');
   if (!Array.isArray(data.albums) || data.albums.length > MAX_ALBUMS)
     throw new BackupError('albums');
   if (!Array.isArray(data.favorites) || data.favorites.length > MAX_ITEMS * 10)
@@ -107,7 +177,7 @@ export function parseBackup(text: string): BackupFile {
   return {
     app: 'ambrea',
     kind: 'backup',
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt.slice(0, 40) : '',
     albums: data.albums.map(parseAlbum),
     favorites,

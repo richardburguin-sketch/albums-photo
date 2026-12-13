@@ -39,7 +39,11 @@ export function Sidebar({ view }: { view: View }) {
               <button
                 type="button"
                 className="sidebar__album"
-                aria-current={view.name === 'album' && view.id === album.id ? 'page' : undefined}
+                aria-current={
+                  (view.name === 'album' || view.name === 'editor') && view.id === album.id
+                    ? 'page'
+                    : undefined
+                }
                 onClick={() => go({ name: 'album', id: album.id })}
               >
                 {album.title}

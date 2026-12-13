@@ -1,0 +1,45 @@
+import { expect, type Page } from '@playwright/test';
+
+/** Creates an album and fills it with the first `count` photos of the library. */
+export async function albumWithPhotos(page: Page, title: string, count: number): Promise<void> {
+  await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
+  await page.getByRole('button', { name: 'Créer un album' }).click();
+  await page.getByLabel("Nom de l'album").fill(title);
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: new RegExp(`Ouvrir l'album ${title}`) }).click();
+  await page.getByRole('button', { name: 'Ajouter des photos' }).click();
+  const tiles = page.locator('.tile__open');
+  for (let i = 0; i < count; i++) await tiles.nth(i).click();
+  await page.getByRole('button', { name: `Ajouter ${count} photos` }).click();
+  await expect(page.getByTestId('album-photo')).toHaveCount(count);
+}
+
+export async function layoutInDb(page: Page, title: string) {
+  return page.evaluate(
+    (name) =>
+      new Promise<
+        | {
+            pages: {
+              template: string;
+              slots: ({
+                fingerprint: string;
+                crop: { zoom: number; x: number; y: number };
+              } | null)[];
+              texts: (string | null)[];
+            }[];
+          }
+        | undefined
+      >((resolve) => {
+        const open = indexedDB.open('albums-photo');
+        open.onsuccess = () => {
+          const request = open.result.transaction('albums').objectStore('albums').getAll();
+          request.onsuccess = () => {
+            const albums = request.result as { title: string; layout?: never }[];
+            resolve(albums.find((a) => a.title === name)?.layout);
+            open.result.close();
+          };
+        };
+      }),
+    title,
+  );
+}

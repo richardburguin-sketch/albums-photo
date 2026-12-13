@@ -63,6 +63,20 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | UT-J2-14 | Arrêt pendant la recherche dans des dossiers sans photo | Pris en compte immédiatement, sans attendre une photo (relecture PR #7) |
 | UT-J2-15 | Retrait d'un dossier en cours d'analyse ; deux questions « dossier imbriqué » de suite | Retrait refusé ; « Arrêt en cours… » affiché ; la première question est annulée, aucune attente sans fin |
 
+### Éditeur de pages (J3, décision D-14)
+
+| ID | Objet | Attendu |
+|---|---|---|
+| UT-J3-01 | Modèles de page (JSON) | 6 modèles ; cases et zones de texte dans la page, sans chevauchement ; couverture avec un titre |
+| UT-J3-02 | Recadrage (`cropStyle`) | La photo couvre toujours la case, quels que soient sa forme, le zoom et la position ; proportions gardées |
+| UT-J3-03 | Recadrage enregistré | Réglage dans la mise en page, borné (zoom de 1 à 4) ; mise en page précédente inchangée (règle n° 1) |
+| UT-J3-04 | Alerte de qualité | Sous 150 points par pouce à 30 × 30 cm : alerte ; 12 Mpx en pleine page : pas d'alerte ; le zoom fait baisser la résolution |
+| UT-J3-05 | Remplissage automatique (0 à 200 photos) | Chaque photo placée une fois, par date ; couverture puis pages intérieures en nombre pair (au moins 2) ; plusieurs modèles ; moins de 2 s |
+| UT-J3-06 | Changement de modèle, placement | Les photos en trop restent dans l'album, « non placées » ; retrait d'une photo de l'album = case vide |
+| UT-J3-07 | Doubles pages | Ajout et suppression par deux ; déplacement ; la couverture reste en premier |
+| UT-J3-08 | Annuler / rétablir, enregistrement | Une saisie de légende = une seule étape ; rétablir effacé après une nouvelle action ; chaque changement enregistré dans l'album (schemaVersion 2) |
+| UT-J3-09 | Sauvegarde avec pages | Aller-retour des pages ; fichier v2 ; fichier v1 (J2) toujours lu ; modèle inconnu refusé ; photo hors album écartée ; recadrage borné |
+
 ## 2. Tests de composants (CT)
 
 | ID | Composant | Cas testé | Résultat attendu |
@@ -83,6 +97,10 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | CT-J2-05 | Albums | Double Entrée sur « Créer » ; photo introuvable | Un seul album créé ; bouton « Retirer la photo introuvable de l'album » |
 | CT-J2-06 | Bibliothèque | Copies identiques (dédoublonnage natif, D-13) | Copies masquées et comptées ; aucune case à cocher |
 | CT-J2-07 | Bibliothèque | « Gérer mes dossiers » puis « Retirer ce dossier » | Confirmation avec le focus sur « Annuler » (A-v041-02) ; « Annuler » ne change rien et garde le focus dans la fenêtre ; dossier retiré, notification |
+| CT-J3-01 | Éditeur | « Mettre en page » puis « Remplir automatiquement » | Couverture seule, puis pages 2-3 ; toutes les photos placées ; notification |
+| CT-J3-02 | Éditeur | « Changer de modèle (page 2) » | 5 modèles proposés ; photo en trop « non placée » ; Annuler puis Ctrl+Y |
+| CT-J3-03 | Éditeur | Placer une photo au clavier, recadrer aux flèches, écrire une légende | Noms des cases lisibles ; focus sur la case au recadrage ; légende annulée en une fois |
+| CT-J3-04 | Éditeur, album | Supprimer 2 pages ; retirer de l'album une photo placée | Confirmation dans les deux cas ; photos « non placées » ; case vidée |
 
 ## 3. Parcours de bout en bout (E2E – Playwright)
 
@@ -110,6 +128,9 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | E2E-J2-04 | Un sous-dossier ajouté en plus du dossier parent | Copies masquées nativement, y compris après rechargement ; aucune case à cocher |
 | E2E-J2-05 | « Arrêter l'analyse » visible pendant l'analyse ; « Gérer mes dossiers » retire un dossier | Dossier retiré, copies plus comptées |
 | E2E-J2-06 | Barre de sélection dans une fenêtre peu haute | Toujours visible après défilement (A-J2-02) |
+| E2E-J3-01 | Remplissage automatique, doubles pages, glisser une photo sur une case, recadrer à la souris | Pages carrées et en nombre pair ; photo placée par glisser ; recadrage enregistré ; annulé en une étape, rétabli par Ctrl+Y ; aucune violation axe grave |
+| E2E-J3-02 | Titre, modèle, légende ; rechargement | Tout est retrouvé ; le titre de couverture ne renomme pas l'album ; nouveau remplissage après confirmation |
+| RESP-02 | Éditeur en tablette et smartphone | Aucun défilement horizontal ; message « préférez un ordinateur ou une tablette » sur smartphone |
 
 ## 4. Accessibilité (A11Y)
 

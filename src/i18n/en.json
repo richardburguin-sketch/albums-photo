@@ -165,7 +165,13 @@
       "empty": "This album is empty. Add photos from your library.",
       "back": "All my albums",
       "photosLabel": "Album photos",
-      "removeMissingLabel": "Remove the missing photo from the album"
+      "removeMissingLabel": "Remove the missing photo from the album",
+      "usedInLayout": {
+        "title": "Remove this photo from the album?",
+        "text": "This photo is used in the page layout: its box will become empty. The photo stays in your library.",
+        "confirm": "Remove",
+        "cancel": "Cancel"
+      }
     },
     "toast": {
       "already": "These photos are already in the album.",
@@ -204,5 +210,121 @@
       "dedupe": "Each photo will be shown only once: identical copies are grouped automatically."
     },
     "removeError": "The folder could not be removed. Please try again."
+  },
+  "editor": {
+    "open": "Lay out",
+    "title": "Page layout",
+    "back": "Back to the album",
+    "done": "Done",
+    "welcome": {
+      "title": "Let's turn this album into a book",
+      "text": "Ambrea can place all the photos for you, in the order they were taken. You can change everything afterwards.",
+      "autofill": "Auto-fill",
+      "blank": "Start with an empty page",
+      "noPhotos": "First add a few photos to the album: they will be placed on the pages."
+    },
+    "toolbar": {
+      "label": "Layout actions",
+      "undo": "Undo",
+      "redo": "Redo",
+      "addPage": "Add two pages",
+      "autofill": "Auto-fill",
+      "undoLabel": "Undo the last action",
+      "redoLabel": "Redo the undone action"
+    },
+    "refill": {
+      "title": "Auto-fill again?",
+      "text": "The current layout will be replaced. As long as you stay on this screen, “Undo” takes you back.",
+      "confirm": "Fill",
+      "cancel": "Cancel"
+    },
+    "spread": {
+      "cover": "Cover",
+      "pages": "Pages {{first}}-{{last}} of {{total}}",
+      "page": "Page {{first}} of {{total}}",
+      "stripLabel": "Spreads of the book",
+      "previous": "Previous spread",
+      "next": "Next spread",
+      "moveLeft": "Move left",
+      "moveRight": "Move right",
+      "delete": "Delete these pages",
+      "dragHint": "Drag a spread to change its order."
+    },
+    "deleteSpread": {
+      "title": "Delete these 2 pages?",
+      "text": "The photos stay in the album: they will become “not placed” again.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "page": {
+      "label": "Page {{number}}",
+      "coverLabel": "Cover",
+      "changeTemplate": "Change layout",
+      "changeTemplateLabel": "Change layout (page {{number}})"
+    },
+    "templates": {
+      "title": "Choose a page layout",
+      "cancel": "Cancel",
+      "current": "current layout",
+      "cover": "Cover",
+      "single-full": "One full-page photo",
+      "single-caption": "One photo and its caption",
+      "two-side": "Two photos side by side",
+      "large-small": "One large and one small",
+      "grid-4": "Four photos",
+      "captionLost": "This page's caption will be removed."
+    },
+    "slot": {
+      "label": "Box {{number}} of {{total}}, {{photo}}",
+      "empty": "Box {{number}} of {{total}}, empty: choose a photo",
+      "missing": "photo not found",
+      "change": "Change the photo",
+      "crop": "Crop",
+      "clear": "Empty the box",
+      "lowQuality": "This photo may look blurry once printed",
+      "actionsLabel": "Photo actions"
+    },
+    "crop": {
+      "title": "Crop the photo",
+      "zoom": "Zoom",
+      "help": "Drag the photo, or use the arrow keys. The + and − keys set the zoom.",
+      "done": "Apply the crop",
+      "reset": "Centre",
+      "original": "Your original photo is not changed."
+    },
+    "text": {
+      "title": "Album title",
+      "caption": "Caption",
+      "placeholder": "Write a caption…"
+    },
+    "photos": {
+      "title": "Photos of the album",
+      "unplaced_one": "{{count}} photo not placed",
+      "unplaced_other": "{{count}} photos not placed",
+      "allPlaced": "All the photos are placed.",
+      "placed": "already placed",
+      "choose": "Choose a photo for the box",
+      "chooseHint": "Click a photo to put it in the chosen box, or drag it onto a box.",
+      "cancel": "Cancel",
+      "place": "Put {{photo}} in the box",
+      "placedLabel": "{{photo}}, already placed",
+      "selectFirst": "To place a photo, first choose a box on the page."
+    },
+    "narrow": "For a comfortable layout, prefer a computer or a tablet.",
+    "toast": {
+      "filled": "Saved, forever."
+    },
+    "dnd": {
+      "photoRole": "photo to place",
+      "spreadRole": "spread",
+      "photoInstructions": "To place this photo with the keyboard, first choose a box on the page, then this photo.",
+      "spreadInstructions": "To change the order of the pages with the keyboard, use the “Move left” and “Move right” buttons.",
+      "picked": "Photo picked up: drop it on a box.",
+      "over": "Over box {{number}}, page {{page}}.",
+      "dropped": "Photo placed in box {{number}}, page {{page}}.",
+      "cancelled": "Move cancelled.",
+      "spreadPicked": "Spread picked up.",
+      "spreadMoved": "Spread moved."
+    }
   }
 }

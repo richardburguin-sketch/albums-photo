@@ -1,7 +1,11 @@
 import { create } from 'zustand';
 
 export type View =
-  { name: 'home' } | { name: 'library' } | { name: 'albums' } | { name: 'album'; id: string };
+  | { name: 'home' }
+  | { name: 'library' }
+  | { name: 'albums' }
+  | { name: 'album'; id: string }
+  | { name: 'editor'; id: string };
 
 interface NavState {
   /** null until the user navigates: the app then picks home or library by itself */

@@ -165,7 +165,13 @@
       "empty": "Cet album est vide. Ajoutez-y des photos depuis votre bibliothèque.",
       "back": "Tous mes albums",
       "photosLabel": "Photos de l'album",
-      "removeMissingLabel": "Retirer la photo introuvable de l'album"
+      "removeMissingLabel": "Retirer la photo introuvable de l'album",
+      "usedInLayout": {
+        "title": "Retirer cette photo de l'album ?",
+        "text": "Cette photo est utilisée dans la mise en page : sa case deviendra vide. La photo reste dans votre bibliothèque.",
+        "confirm": "Retirer",
+        "cancel": "Annuler"
+      }
     },
     "toast": {
       "already": "Ces photos sont déjà dans l'album.",
@@ -204,5 +210,121 @@
       "dedupe": "Chaque photo ne s'affichera qu'une fois : les copies identiques sont regroupées automatiquement."
     },
     "removeError": "Le dossier n'a pas pu être retiré. Réessayez."
+  },
+  "editor": {
+    "open": "Mettre en page",
+    "title": "Mise en page",
+    "back": "Retour à l'album",
+    "done": "Terminé",
+    "welcome": {
+      "title": "Faisons de cet album un livre",
+      "text": "Ambrea peut placer toutes les photos pour vous, dans l'ordre où elles ont été prises. Vous pourrez ensuite tout changer.",
+      "autofill": "Remplir automatiquement",
+      "blank": "Commencer avec une page vide",
+      "noPhotos": "Ajoutez d'abord quelques photos à l'album : elles seront placées dans les pages."
+    },
+    "toolbar": {
+      "label": "Actions de mise en page",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "addPage": "Ajouter une double page",
+      "autofill": "Remplir automatiquement",
+      "undoLabel": "Annuler la dernière action",
+      "redoLabel": "Rétablir l'action annulée"
+    },
+    "refill": {
+      "title": "Remplir à nouveau automatiquement ?",
+      "text": "La mise en page actuelle sera remplacée. Tant que vous restez sur cet écran, « Annuler » permet de revenir en arrière.",
+      "confirm": "Remplir",
+      "cancel": "Annuler"
+    },
+    "spread": {
+      "cover": "Couverture",
+      "pages": "Pages {{first}}-{{last}} sur {{total}}",
+      "page": "Page {{first}} sur {{total}}",
+      "stripLabel": "Doubles pages du livre",
+      "previous": "Double page précédente",
+      "next": "Double page suivante",
+      "moveLeft": "Déplacer vers la gauche",
+      "moveRight": "Déplacer vers la droite",
+      "delete": "Supprimer ces pages",
+      "dragHint": "Glissez une double page pour changer son ordre."
+    },
+    "deleteSpread": {
+      "title": "Supprimer ces 2 pages ?",
+      "text": "Les photos restent dans l'album : elles redeviendront « non placées ».",
+      "confirm": "Supprimer",
+      "cancel": "Annuler"
+    },
+    "page": {
+      "label": "Page {{number}}",
+      "coverLabel": "Couverture",
+      "changeTemplate": "Changer de modèle",
+      "changeTemplateLabel": "Changer de modèle (page {{number}})"
+    },
+    "templates": {
+      "title": "Choisir un modèle de page",
+      "cancel": "Annuler",
+      "current": "modèle actuel",
+      "cover": "Couverture",
+      "single-full": "Une photo pleine page",
+      "single-caption": "Une photo et sa légende",
+      "two-side": "Deux photos côte à côte",
+      "large-small": "Une grande et une petite",
+      "grid-4": "Quatre photos",
+      "captionLost": "La légende de cette page sera retirée."
+    },
+    "slot": {
+      "label": "Case {{number}} sur {{total}}, {{photo}}",
+      "empty": "Case {{number}} sur {{total}}, vide : choisir une photo",
+      "missing": "photo introuvable",
+      "change": "Changer la photo",
+      "crop": "Recadrer",
+      "clear": "Vider la case",
+      "lowQuality": "Cette photo risque d'être floue à l'impression",
+      "actionsLabel": "Actions sur la photo"
+    },
+    "crop": {
+      "title": "Recadrer la photo",
+      "zoom": "Zoom",
+      "help": "Faites glisser la photo, ou utilisez les flèches du clavier. Les touches + et − règlent le zoom.",
+      "done": "Valider le recadrage",
+      "reset": "Recentrer",
+      "original": "Votre photo d'origine n'est pas modifiée."
+    },
+    "text": {
+      "title": "Titre de l'album",
+      "caption": "Légende",
+      "placeholder": "Écrivez une légende…"
+    },
+    "photos": {
+      "title": "Photos de l'album",
+      "unplaced_one": "{{count}} photo non placée",
+      "unplaced_other": "{{count}} photos non placées",
+      "allPlaced": "Toutes les photos sont placées.",
+      "placed": "déjà placée",
+      "choose": "Choisir une photo pour la case",
+      "chooseHint": "Cliquez sur une photo pour la mettre dans la case choisie, ou faites-la glisser sur une case.",
+      "cancel": "Annuler",
+      "place": "Mettre {{photo}} dans la case",
+      "placedLabel": "{{photo}}, déjà placée",
+      "selectFirst": "Pour placer une photo, choisissez d'abord une case de la page."
+    },
+    "narrow": "Pour mettre en page confortablement, préférez un ordinateur ou une tablette.",
+    "toast": {
+      "filled": "Enregistré, pour toujours."
+    },
+    "dnd": {
+      "photoRole": "photo à placer",
+      "spreadRole": "double page",
+      "photoInstructions": "Pour placer cette photo au clavier, choisissez d'abord une case de la page, puis cette photo.",
+      "spreadInstructions": "Pour changer l'ordre des pages au clavier, utilisez les boutons « Déplacer vers la gauche » et « Déplacer vers la droite ».",
+      "picked": "Photo saisie : déposez-la sur une case.",
+      "over": "Au-dessus de la case {{number}}, page {{page}}.",
+      "dropped": "Photo placée dans la case {{number}}, page {{page}}.",
+      "cancelled": "Déplacement annulé.",
+      "spreadPicked": "Double page saisie.",
+      "spreadMoved": "Double page déplacée."
+    }
   }
 }
