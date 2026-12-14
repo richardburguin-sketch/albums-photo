@@ -13,22 +13,32 @@
     "enFull": "Anglais"
   },
   "home": {
-    "intro": "Et voici ce qui arrive bientôt :",
-    "steps": {
-      "library": "Parcourir vos photos, depuis votre téléphone ou un dossier de votre ordinateur",
-      "albums": "Créer plusieurs albums et y ajouter vos photos préférées",
-      "editor": "Mettre en page avec des modèles de 1, 2 ou 4 photos et des légendes",
-      "export": "Exporter un PDF prêt à imprimer"
-    },
     "privacy": "Vos photos restent chez vous : rien n'est envoyé sur Internet.",
     "pickFolder": "Ajouter un dossier",
     "pickFolderHint": "Ambrea ne modifie jamais vos photos. Celles que vous choisissez une à une sont gardées dans ce navigateur, pour les retrouver même après l'avoir fermé.",
     "empty": {
       "title": "Votre premier album vous attend.",
-      "body": "Choisissez quelques photos et une mise en page, on s'occupe du reste.",
       "cta": "Créer un album"
     },
-    "pickPhotos": "Choisir des photos"
+    "pickPhotos": "Choisir des photos",
+    "purpose": "Ambrea transforme vos milliers de photos éparpillées en souvenirs intemporels : de vrais albums à feuilleter, à imprimer et à transmettre à ceux qui vous sont chers.",
+    "openLibrary": "Voir ma bibliothèque",
+    "openAlbums": "Mes albums",
+    "quickstart": {
+      "title": "Démarrer en 3 étapes",
+      "choose": {
+        "title": "Choisissez vos photos",
+        "text": "Dans la galerie de votre téléphone ou un dossier de votre ordinateur. Les captures d'écran sont mises de côté."
+      },
+      "keep": {
+        "title": "Gardez vos coups de cœur",
+        "text": "Touchez ♡ sur les photos que vous aimez, puis créez un album : Ambrea y ajoute celles de la période choisie."
+      },
+      "book": {
+        "title": "Faites-en un livre",
+        "text": "Ambrea place les photos pour vous. Il ne reste qu'à imprimer ou partager l'album."
+      }
+    }
   },
   "nav": {
     "label": "Navigation principale",

@@ -401,3 +401,16 @@ test.describe('Coups de cœur (D-19, EV-25)', () => {
     }
   });
 });
+
+test('E2E-J35-09 the home page says why Ambrea exists and how to start; once photos are in, it leads back to them', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await expect(page.locator('.home__lead')).toContainText('souvenirs intemporels');
+  await expect(page.getByRole('heading', { level: 2, name: 'Démarrer en 3 étapes' })).toBeVisible();
+  await expect(page.locator('.home__steps li')).toHaveCount(3);
+  await choosePhotos(page, fixturePhotos(2));
+  await page.getByRole('navigation').getByRole('button', { name: 'Accueil' }).click();
+  await page.getByRole('button', { name: 'Voir ma bibliothèque' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ma bibliothèque' })).toBeVisible();
+});
