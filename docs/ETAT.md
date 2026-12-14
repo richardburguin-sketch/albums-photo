@@ -11,7 +11,7 @@
 | J3 | Recetté le 13/12 (24 OK, 1 bloqué, 0 KO) ; correctif 0.5.1 (A-J3-02 à 05) ; clôture après RM-02 |
 | Décisions récentes | D-17 smartphone first ; D-18 toucher = sélectionner ; D-19 coups de cœur ; D-20 HEIC (v0.8) ; D-21 copie locale des photos du téléphone ; D-22 pages à la suite sur téléphone ; D-23 captures masquées |
 | Bibliothèques de référence | Smartphone de la testeuse (D-17) ; `D:\Photos` (disque externe de Richard), 6 992 photos |
-| Tests automatiques | 182 (122 unitaires et composants, 60 E2E) |
+| Tests automatiques | 187 (127 unitaires et composants, 60 E2E) |
 | Harnais | v1.4 – `docs/harnais-de-pratiques.md` (smartphone first dans « terminé » ; § 10 : mode économe) |
 | Source de vérité | Ce dépôt (`docs/`). Drive `Ambrea` et projet Claude = copies de lecture, rafraîchies à chaque clôture de jalon |
 

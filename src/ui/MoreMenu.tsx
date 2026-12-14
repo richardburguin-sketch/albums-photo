@@ -46,6 +46,8 @@ export function MoreMenu({ label, items }: { label: string; items: MoreMenuItem[
                 className="more-menu__item"
                 onClick={() => {
                   setOpen(false);
+                  // Focus back on « … »; a dialog opened by the action takes it from there
+                  buttonRef.current?.focus();
                   item.onSelect();
                 }}
               >
@@ -101,6 +103,9 @@ function MenuList({
       event.preventDefault();
       event.stopPropagation();
       onClose(true);
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      items[event.key === 'Home' ? 0 : items.length - 1]?.focus();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       event.stopPropagation();

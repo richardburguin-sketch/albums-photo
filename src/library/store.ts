@@ -10,7 +10,11 @@ import { useToast } from '../ui/toast';
 import { evictThumbnails } from './thumbnailCache';
 import type { IndexingStateRecord, PhotoRecord, SourceKind, SourceRecord } from './types';
 import { rememberRate } from '../indexing/estimate';
-import { DEVICE_SOURCE_ID, DevicePhotosSource } from '../sources/DevicePhotosSource';
+import {
+  CopyFailedError,
+  DEVICE_SOURCE_ID,
+  DevicePhotosSource,
+} from '../sources/DevicePhotosSource';
 import { usageCount } from './usage';
 import { isScreenshotRecord } from './screenshots';
 
@@ -299,7 +303,15 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       flush();
       // Technical details stay in the console; the user gets a translated message (A-02)
       console.error(error);
-      set({ indexing: IDLE, error: error instanceof Error ? error.message : String(error) });
+      set({
+        indexing: IDLE,
+        error:
+          error instanceof CopyFailedError
+            ? 'copy-failed'
+            : error instanceof Error
+              ? error.message
+              : String(error),
+      });
     } finally {
       indexer.dispose();
       if (currentIndexing?.controller === controller) currentIndexing = null;
@@ -323,6 +335,10 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
 
   async removeSource(sourceId) {
     if (currentIndexing?.sourceId === sourceId) return false;
+    // Photos chosen on the phone: Ambrea's own copies are deleted first to free the space (D-21);
+    // if that fails, nothing else changes and the user is told (no orphan copies left behind)
+    const live = liveSource(sourceId);
+    if (live instanceof DevicePhotosSource) await live.removeCopies();
     const db = await getDb();
     const ids = await db.getAllKeysFromIndex('photos', 'bySource', sourceId);
     const tx = db.transaction(['photos', 'thumbnails', 'sources', 'indexingState'], 'readwrite');
@@ -333,9 +349,6 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     void tx.objectStore('sources').delete(sourceId);
     void tx.objectStore('indexingState').delete(sourceId);
     await tx.done;
-    // Photos chosen on the phone: Ambrea's own copies are deleted to free the space (D-21)
-    const live = liveSource(sourceId);
-    if (live instanceof DevicePhotosSource) await live.removeCopies();
     unregisterSource(sourceId);
     evictThumbnails(ids);
     set((s) => ({

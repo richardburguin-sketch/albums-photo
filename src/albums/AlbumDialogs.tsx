@@ -146,6 +146,7 @@ export function AlbumNameDialog({
         )}
         {mode === 'create' && offerFavorites && range && chosen && (
           <fieldset className="period-choice">
+            <legend className="visually-hidden">{t('albums.favorites.legend')}</legend>
             <label className="check">
               <input
                 type="checkbox"

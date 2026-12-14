@@ -2,6 +2,14 @@ import { classifyFileName } from '../indexing/formats';
 import { copyStore, type CopyStore } from './copyStore';
 import type { PhotoSource, SourceEntry } from './PhotoSource';
 
+/** A chosen photo could not be copied (storage full, most often): told to the user (D-21) */
+export class CopyFailedError extends Error {
+  constructor() {
+    super('copy-failed');
+    this.name = 'CopyFailedError';
+  }
+}
+
 /** The single source of the photos chosen one by one with « Choisir des photos ». */
 export const DEVICE_SOURCE_ID = 'device:photos';
 
@@ -10,7 +18,10 @@ export const DEVICE_SOURCE_ID = 'device:photos';
  * path, so it is neither copied nor analysed twice; the copy keeps the photo's own name.
  */
 export function copyPath(file: Pick<File, 'name' | 'size' | 'lastModified'>): string {
-  const name = file.name.replace(/[/\\]/g, '_') || 'photo';
+  // One plain entry name: no separator, control character, « . » or « .. »
+  // eslint-disable-next-line no-control-regex
+  const cleaned = file.name.replace(/[/\\\u0000-\u001f]/g, '_');
+  const name = cleaned === '' || cleaned === '.' || cleaned === '..' ? 'photo' : cleaned;
   return `${file.lastModified}-${file.size}/${name}`;
 }
 
@@ -56,13 +67,19 @@ export class DevicePhotosSource implements PhotoSource {
   }
 
   async *listFiles(signal?: AbortSignal): AsyncIterable<SourceEntry> {
-    // 1. Copy the photos just chosen (a photo chosen again is not copied twice)
-    const chosen = this.pending;
-    this.pending = [];
-    for (const file of chosen) {
+    // 1. Copy the photos just chosen (a photo chosen again is not copied twice). A photo leaves
+    // the waiting list only once copied: after a failure (storage full) the others still wait.
+    while (this.pending.length > 0) {
       if (signal?.aborted) return;
+      const file = this.pending[0]!;
       const path = copyPath(file);
-      if (!(await this.store.has(this.id, path))) await this.store.put(this.id, path, file);
+      try {
+        if (!(await this.store.has(this.id, path))) await this.store.put(this.id, path, file);
+      } catch (error) {
+        console.error(error);
+        throw new CopyFailedError();
+      }
+      this.pending.shift();
     }
     // 2. List every copy: the analysis skips those already done
     for await (const { path, file } of this.store.list(this.id)) {

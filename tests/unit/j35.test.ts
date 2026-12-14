@@ -1,5 +1,11 @@
 import { IdbCopyStore, type CopyStore } from '../../src/sources/copyStore';
-import { copyPath, DevicePhotosSource } from '../../src/sources/DevicePhotosSource';
+import {
+  copyPath,
+  CopyFailedError,
+  DevicePhotosSource,
+} from '../../src/sources/DevicePhotosSource';
+import { wallClockToUtc } from '../../src/indexing/metadata';
+import { closeDbForTests, DB_NAME, getDb } from '../../src/storage/db';
 import {
   durationParts,
   estimateSeconds,
@@ -240,5 +246,97 @@ describe('J3.5 – favourites in the automatic layout (D-19, EV-25)', () => {
         { from: '2024-07', to: '2024-08' },
       ).map((p) => p.name),
     ).toEqual(['c']);
+  });
+});
+
+describe('J3.5 – review of the PR (relecture hors contexte)', () => {
+  it('UT-J35-11 a failed copy keeps the photos not copied yet, for a next try', async () => {
+    const store = new MemoryCopyStore();
+    let fail = true;
+    const put = store.put.bind(store);
+    store.put = async (id, path, file) => {
+      if (fail && file.name === 'IMG_2.jpg') throw new DOMException('full', 'QuotaExceededError');
+      return put(id, path, file);
+    };
+    const source = new DevicePhotosSource(store);
+    source.addFiles([photo('IMG_1.jpg'), photo('IMG_2.jpg'), photo('IMG_3.jpg')]);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(listed(source)).rejects.toBeInstanceOf(CopyFailedError);
+    expect(source.pendingCount).toBe(2);
+    fail = false;
+    expect((await listed(source)).map((e) => e.file.name).sort()).toEqual([
+      'IMG_1.jpg',
+      'IMG_2.jpg',
+      'IMG_3.jpg',
+    ]);
+  });
+
+  it('UT-J35-12 a copy path is one plain entry, whatever the file name', () => {
+    expect(copyPath({ name: '..', size: 1, lastModified: 2 })).toBe('2-1/photo');
+    expect(copyPath({ name: 'a/b\\c\u0000.jpg', size: 1, lastModified: 2 })).toBe('2-1/a_b_c_.jpg');
+  });
+
+  it('UT-J35-13 months follow the wall-clock date of the photo, at the edges too', () => {
+    const at = (iso: string) => wallClockToUtc(new Date(iso));
+    const photo = (name: string, takenAt: number): PhotoRecord => ({
+      id: name,
+      sourceId: 's',
+      path: name,
+      name,
+      size: 1,
+      lastModified: 1,
+      fingerprint: name.padEnd(64, '0'),
+      takenAt,
+      dateEstimated: false,
+      width: 4,
+      height: 3,
+      orientation: 1,
+      isPortrait: false,
+      status: 'ok',
+      favorite: true,
+      indexedAt: 0,
+    });
+    const photos = [photo('a', at('2024-01-31T23:30:00')), photo('b', at('2024-02-01T00:10:00'))];
+    expect(
+      favoritesOfPeriod(photos, {}, { from: '2024-02', to: '2024-02' }).map((p) => p.name),
+    ).toEqual(['b']);
+  });
+
+  it('UT-J35-14 a forged backup cannot hide anything else than valid fingerprints', () => {
+    const ok = 'c'.repeat(64);
+    const text = `{"app":"ambrea","kind":"backup","schemaVersion":2,"albums":[],"favorites":[],"visibility":{"__proto__":{"x":true},"${ok}":false,"constructor":true}}`;
+    const visibility = parseBackup(text).visibility!;
+    expect(visibility).toEqual({ [ok]: false });
+    expect(Object.getPrototypeOf(visibility)).toBe(Object.prototype);
+  });
+
+  it('UT-J35-15 a v2 database opens as v3 with its photos, favourites and albums kept', async () => {
+    await closeDbForTests();
+    await new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open(DB_NAME, 2);
+      open.onupgradeneeded = () => {
+        const db = open.result;
+        db.createObjectStore('sources', { keyPath: 'id' });
+        db.createObjectStore('photos', { keyPath: 'id' }).createIndex('bySource', 'sourceId');
+        db.createObjectStore('thumbnails', { keyPath: 'id' });
+        db.createObjectStore('indexingState', { keyPath: 'sourceId' });
+        db.createObjectStore('albums', { keyPath: 'id' }).put({ id: 'album:1', title: 'Été' });
+        db.createObjectStore('favorites', { keyPath: 'fingerprint' }).put({
+          fingerprint: 'f',
+          createdAt: 1,
+        });
+      };
+      open.onsuccess = () => {
+        open.result.close();
+        resolve();
+      };
+      open.onerror = () => reject(open.error);
+    });
+    const db = await getDb();
+    expect(db.version).toBe(3);
+    expect(await db.count('favorites')).toBe(1);
+    expect(await db.count('albums')).toBe(1);
+    expect(await db.count('copies')).toBe(0);
+    expect(await db.count('visibility')).toBe(0);
   });
 });

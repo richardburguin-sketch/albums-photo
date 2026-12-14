@@ -135,7 +135,8 @@
     "copying": "Getting your photos ready…",
     "estimate_one": "{{count}} photo · about {{duration}}",
     "estimate_other": "{{count}} photos · about {{duration}}",
-    "remaining": "About {{duration}} left"
+    "remaining": "About {{duration}} left",
+    "copyError": "Your photos could not be kept in Ambrea: this phone's storage may be full. Free some space, then choose them again."
   },
   "viewer": {
     "label": "Large photo view",
@@ -278,7 +279,8 @@
       "count_one": "{{count}} favourite in this period",
       "count_other": "{{count}} favourites in this period",
       "added_one": "Album created with {{count}} favourite.",
-      "added_other": "Album created with {{count}} favourites."
+      "added_other": "Album created with {{count}} favourites.",
+      "legend": "Favourites from a period"
     }
   },
   "backup": {
@@ -438,6 +440,8 @@
   },
   "photos": {
     "unsupportedSkipped_one": "{{count}} photo in a format not supported yet (iPhone, HEIC) was left aside.",
-    "unsupportedSkipped_other": "{{count}} photos in a format not supported yet (iPhone, HEIC) were left aside."
+    "unsupportedSkipped_other": "{{count}} photos in a format not supported yet (iPhone, HEIC) were left aside.",
+    "queued_one": "{{count}} photo will be added as soon as the current analysis ends.",
+    "queued_other": "{{count}} photos will be added as soon as the current analysis ends."
   }
 }

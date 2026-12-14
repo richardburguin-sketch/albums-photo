@@ -191,6 +191,7 @@ Les E2E tournent en 412 × 915 (projet `phone`) puis sur PC (projet `chromium`) 
 | UT-J35-04, 05 | Unitaire | Estimation du temps (vitesse mémorisée puis mesurée) ; durées et tailles arrondies (FR, EN) |
 | UT-J35-06 à 08 | Unitaire | Captures repérées (nom, forme d'écran sans appareil photo ; panorama gardé) ; choix manuel prioritaire ; sauvegarde `visibility` filtrée |
 | UT-J35-09, 10 | Unitaire | Mise en page : coup de cœur en couverture et en pleine page ; coups de cœur d'une période |
+| UT-J35-11 à 15 | Unitaire | Relecture : copie interrompue reprise, noms de fichier assainis, mois aux bornes, sauvegarde forgée, migration de la base v2 → v3 |
 | E2E-J35-01 | E2E | TF-J35-02 : « Choisir des photos » puis « Ajouter un dossier » (accueil, bibliothèque) |
 | E2E-J35-02 | E2E | TF-J35-03 à 06, 22 : estimation, copie unique dans l'OPFS, original après rechargement, PDF sans aperçu réduit, retrait = copies supprimées, aucune requête externe |
 | E2E-J35-03 à 06 | E2E | TF-J35-14 à 18 : pages à la suite sur téléphone ; pli, numéros et planche sur PC ; crayon du titre ; barre sur une ligne, menu « … », « Retour » |

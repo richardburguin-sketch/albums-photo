@@ -148,7 +148,7 @@ export function IndexingPanel() {
 
       {error && (
         <p className="indexing__card indexing__card--warning" role="alert">
-          {t('indexing.error')}
+          {t(error === 'copy-failed' ? 'indexing.copyError' : 'indexing.error')}
         </p>
       )}
     </div>

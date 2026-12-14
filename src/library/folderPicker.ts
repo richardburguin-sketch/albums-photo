@@ -29,6 +29,11 @@ export function indexChosenPhotos(files: FileList | null): void {
   if (unsupported > 0)
     useToast.getState().show('photos.unsupportedSkipped', { count: unsupported });
   if (added === 0) return;
+  // Another analysis is running: these photos follow it, and the user knows they were taken
+  const { status } = useLibrary.getState().indexing;
+  if (status === 'scanning' || status === 'indexing') {
+    useToast.getState().show('photos.queued', { count: added });
+  }
   void useLibrary.getState().indexFolder(source);
 }
 
