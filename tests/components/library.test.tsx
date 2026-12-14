@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '../../src/i18n';
 import { Gallery } from '../../src/library/Gallery';
+import { IndexingPanel } from '../../src/library/IndexingPanel';
 import { LibraryView } from '../../src/library/LibraryView';
 import { resetLibraryForTests, useLibrary } from '../../src/library/store';
 import type { PhotoRecord } from '../../src/library/types';
@@ -179,5 +180,32 @@ describe('Gallery', () => {
 
     await user.click(screen.getByRole('button', { name: 'Tout désélectionner' }));
     expect(screen.queryByTestId('selected-count')).not.toBeInTheDocument();
+  });
+});
+
+describe('Interrupted analysis message (A-J35-02)', () => {
+  it('CT-J35-01 is one short line with « Reprendre », and « ✕ » hides it for good', async () => {
+    const user = userEvent.setup();
+    resetLibraryForTests();
+    const state = {
+      sourceId: 'folder:1',
+      status: 'running' as const,
+      total: 51,
+      done: 16,
+      updatedAt: 1,
+    };
+    await (await getDb()).put('indexingState', state);
+    useLibrary.setState({
+      ready: true,
+      sources: [{ id: 'folder:1', kind: 'local-folder', label: 'Screenshots', createdAt: 1 }],
+      interrupted: [state],
+    });
+    render(<IndexingPanel />);
+    const banner = screen.getByTestId('interrupted-banner');
+    expect(banner).toHaveTextContent('Analyse de « Screenshots » interrompue (16 sur 51).');
+    expect(within(banner).getByRole('button', { name: 'Reprendre' })).toBeInTheDocument();
+    await user.click(within(banner).getByRole('button', { name: 'Ne plus afficher ce message' }));
+    expect(screen.queryByTestId('interrupted-banner')).toBeNull();
+    expect(await (await getDb()).get('indexingState', 'folder:1')).toBeUndefined();
   });
 });

@@ -493,6 +493,39 @@ button:focus-visible {
   border-color: color-mix(in srgb, var(--amb-warning) 40%, var(--amb-bg));
   background: var(--amb-amber-soft);
 }
+/* « Analyse interrompue »: one short line, Reprendre and ✕ beside it (A-J35-02) */
+.indexing__card--compact {
+  flex-wrap: nowrap;
+  margin-top: var(--amb-space-2);
+  padding: var(--amb-space-2) var(--amb-space-2) var(--amb-space-2) var(--amb-space-3);
+  font-size: var(--amb-text-sm);
+}
+.indexing__compact-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--amb-space-1);
+}
+.button--small {
+  padding: 6px 14px;
+  font-size: var(--amb-text-sm);
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--amb-touch-target);
+  height: var(--amb-touch-target);
+  border: 0;
+  border-radius: var(--amb-radius-pill);
+  background: transparent;
+  color: var(--amb-text);
+  font: inherit;
+  cursor: pointer;
+}
+.icon-button:hover {
+  background: color-mix(in srgb, var(--amb-ink) 8%, transparent);
+}
 .progress {
   flex-basis: 100%;
   height: 10px;
@@ -1781,7 +1814,8 @@ textarea.page__text:focus {
   .appbar,
   .sidebar,
   .library__header,
-  .library__toolbar {
+  .library__toolbar,
+  .indexing__card--compact {
     max-height: 240px;
     transition:
       max-height 0.2s ease,
@@ -1792,7 +1826,8 @@ textarea.page__text:focus {
   .shell--chrome-hidden .appbar,
   .shell--chrome-hidden .sidebar,
   .shell--chrome-hidden .library__header,
-  .shell--chrome-hidden .library__toolbar {
+  .shell--chrome-hidden .library__toolbar,
+  .shell--chrome-hidden .indexing__card--compact {
     max-height: 0;
     min-height: 0;
     padding-top: 0;
@@ -1816,7 +1851,8 @@ textarea.page__text:focus {
   .appbar,
   .sidebar,
   .library__header,
-  .library__toolbar {
+  .library__toolbar,
+  .indexing__card--compact {
     transition: none;
   }
 }

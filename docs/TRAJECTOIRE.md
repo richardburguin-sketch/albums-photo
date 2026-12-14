@@ -27,6 +27,7 @@
 | 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | En ligne, à recetter (TF-J4) |
 | 0.6.1 | Correctifs RM-J2 / RM-02 | Bouton « Retour » géré partout (A-RM-01), repère « où suis-je » (A-RM-02), boutons de dossier sur une ligne (A-RM-03), libellés de l'éditeur (A-RM-04), Annuler / Rétablir compacts sur téléphone (A-RM-05, partiel), toucher = sélectionner (D-18) | En ligne (PR #13), à recetter (nouvelle passe RM-J2 et RM-02 les 14-15/12) |
 | 0.7 | J3.5 – Smartphone first | « Choisir des photos » avec copie locale (D-21, EV-23), estimation du temps (EV-24), pages à la suite sur téléphone et double page lisible (D-22, A-RM-05 à 08), captures masquées (D-23, EV-22), coups de cœur (D-19, EV-25) | Développée (PR v0.7.0), à recetter (TF-J3.5) |
+| 0.7.1 | Correctif A-J35-02 | Message « analyse interrompue » sur une ligne, replié au défilement, avec ✕ pour le retirer | En ligne après fusion, à recetter |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
@@ -75,6 +76,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-26 | Toucher = sélectionner, appui long = agrandir (D-18) | RM-J2 | 0.6.1 | Livrée, à recetter |
 | EV-27 | Smartphone first : exigence, critère de « terminé », E2E et recette d'abord sur téléphone (D-17) | RM-J2 | Dès 0.6.1 | En cours |
 | A-J35-01 | Mineure – sur PC, un double-clic sur une photo du bas de l'écran tombe sur la barre de sélection qui vient d'apparaître (le 1er clic sélectionne) : la vue en grand ne s'ouvre pas. Contournement : Entrée, ou photo plus haut | Développement J3.5 | Correctif 0.7.x | À arbitrer |
+| A-J35-02 | Mineure – le message « analyse interrompue » prend un tiers de l'écran du téléphone, ne se replie pas et ne peut pas être retiré | Richard (téléphone, 14/12) | 0.7.1 | Livrée, à recetter |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
 | EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
 
