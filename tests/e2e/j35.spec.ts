@@ -409,6 +409,9 @@ test('E2E-J35-09 the home page says why Ambrea exists and how to start; once pho
   await expect(page.locator('.home__lead')).toContainText('souvenirs intemporels');
   await expect(page.getByRole('heading', { level: 2, name: 'Démarrer en 3 étapes' })).toBeVisible();
   await expect(page.locator('.home__steps li')).toHaveCount(3);
+  await expect(page.locator('.home__hint')).toHaveText(
+    'Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais.',
+  );
   await choosePhotos(page, fixturePhotos(2));
   await page.getByRole('navigation').getByRole('button', { name: 'Accueil' }).click();
   await page.getByRole('button', { name: 'Voir ma bibliothèque' }).click();

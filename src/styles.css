@@ -121,10 +121,6 @@ body {
 .home__steps li span {
   color: var(--amb-text-muted);
 }
-.home__privacy {
-  color: var(--amb-text-muted);
-  font-size: var(--amb-text-sm);
-}
 .footer {
   text-align: center;
   color: var(--amb-text-muted);

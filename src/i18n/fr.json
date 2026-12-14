@@ -13,9 +13,7 @@
     "enFull": "Anglais"
   },
   "home": {
-    "privacy": "Vos photos restent chez vous : rien n'est envoyé sur Internet.",
     "pickFolder": "Ajouter un dossier",
-    "pickFolderHint": "Ambrea ne modifie jamais vos photos. Celles que vous choisissez une à une sont gardées dans ce navigateur, pour les retrouver même après l'avoir fermé.",
     "empty": {
       "title": "Votre premier album vous attend.",
       "cta": "Créer un album"
@@ -38,7 +36,8 @@
         "title": "Faites-en un livre",
         "text": "Ambrea place les photos pour vous. Il ne reste qu'à imprimer ou partager l'album."
       }
-    }
+    },
+    "trust": "Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais."
   },
   "nav": {
     "label": "Navigation principale",
