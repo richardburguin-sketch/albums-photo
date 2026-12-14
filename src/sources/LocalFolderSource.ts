@@ -128,6 +128,9 @@ export function isSystemFolder(name: string): boolean {
   return SYSTEM_FOLDERS.has(name.toLowerCase());
 }
 
+/** Deeper than any real photo tree: beyond it, a folder is skipped (loop through a mount, a junction…) */
+export const MAX_FOLDER_DEPTH = 32;
+
 async function* walk(
   dir: ReadOnlyDirectoryHandle,
   prefix: string,
@@ -150,8 +153,8 @@ async function* walk(
   for (const entry of entries) {
     if (signal?.aborted) return;
     if (entry.name.startsWith('.')) continue;
-    // A folder name the browser could not decode comes back empty and points to the folder
-    // itself: following it never ends (A-J35-05). Skip it and count it as skipped.
+    // A name the browser could not decode comes back empty; for a folder, it points to the
+    // folder itself and following it never ends (A-J35-05). Skip it; count skipped folders.
     if (entry.name === '') {
       if (entry.kind === 'directory') counter.skipped++;
       continue;
@@ -159,6 +162,10 @@ async function* walk(
     const path = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.kind === 'directory') {
       if (isSystemFolder(entry.name)) continue;
+      if (path.split('/').length > MAX_FOLDER_DEPTH) {
+        counter.skipped++;
+        continue;
+      }
       yield* walk(entry, path, counter, signal);
     } else if (classifyFileName(entry.name) !== 'ignored') {
       try {

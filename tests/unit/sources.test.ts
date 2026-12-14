@@ -1,6 +1,7 @@
 import { FileInputSource } from '../../src/sources/FileInputSource';
 import {
   LocalFolderSource,
+  MAX_FOLDER_DEPTH,
   type ReadOnlyDirectoryHandle,
 } from '../../src/sources/LocalFolderSource';
 import { localFolderSourceFor } from '../../src/sources/registry';
@@ -181,6 +182,18 @@ describe('LocalFolderSource with unreadable folders', () => {
     const paths: string[] = [];
     for await (const entry of source.listFiles()) paths.push(entry.path);
     expect(paths).toEqual(['a.jpg']);
+    expect(source.skippedFolders).toBe(1);
+  });
+
+  it('CT-J35-06 stops at a maximum depth whatever the loop (A-J35-05, relecture)', async () => {
+    const children: object[] = [file('a.jpg')];
+    const root = dir('', children);
+    // A folder that contains itself under a readable name (mount point, junction)
+    children.push({ ...root, name: 'boucle' });
+    const source = new LocalFolderSource('d', root as unknown as ReadOnlyDirectoryHandle);
+    const paths: string[] = [];
+    for await (const entry of source.listFiles()) paths.push(entry.path);
+    expect(paths).toHaveLength(MAX_FOLDER_DEPTH + 1); // the root, then one file per level
     expect(source.skippedFolders).toBe(1);
   });
 
