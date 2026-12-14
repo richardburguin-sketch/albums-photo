@@ -1,6 +1,6 @@
 # Trajectoire Ambrea
 
-*v1.6 – 13/12/2026 (smartphone first, D-17 à D-20). Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
+*v1.7 – 14/12/2026 (J3.5 développé, A-J35-01, EV-28, EV-29). Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
 
 ## Grandes étapes
 
@@ -26,7 +26,7 @@
 | 0.5.1 | Correctifs | Clavier de l'éditeur (A-J3-02 à 04), vocabulaire anglais (A-J3-05) | Livré (PR #11), à recetter |
 | 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | En ligne, à recetter (TF-J4) |
 | 0.6.1 | Correctifs RM-J2 / RM-02 | Bouton « Retour » géré partout (A-RM-01), repère « où suis-je » (A-RM-02), boutons de dossier sur une ligne (A-RM-03), libellés de l'éditeur (A-RM-04), Annuler / Rétablir compacts sur téléphone (A-RM-05, partiel), toucher = sélectionner (D-18) | En ligne (PR #13), à recetter (nouvelle passe RM-J2 et RM-02 les 14-15/12) |
-| 0.7 | J3.5 – Smartphone first | « Choisir des photos » avec copie locale (D-21, EV-23), estimation du temps (EV-24), pages à la suite sur téléphone et double page lisible (D-22, A-RM-05 à 08), captures masquées (D-23, EV-22), coups de cœur (D-19, EV-25) | Cadrée, campagne TF écrite ; développement à lancer |
+| 0.7 | J3.5 – Smartphone first | « Choisir des photos » avec copie locale (D-21, EV-23), estimation du temps (EV-24), pages à la suite sur téléphone et double page lisible (D-22, A-RM-05 à 08), captures masquées (D-23, EV-22), coups de cœur (D-19, EV-25) | Développée (PR v0.7.0), à recetter (TF-J3.5) |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
@@ -64,16 +64,19 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-RM-02 | On ne voit pas si l'on est dans l'album ou dans la bibliothèque | RM-J2 | 0.6.1 | Livrée, à recetter |
 | A-RM-03 | Boutons d'ajout de photos sur 2 lignes en français | RM-J2 | 0.6.1 | Livrée, à recetter |
 | A-RM-04 | Libellés de l'éditeur incompris (« Remplir automatiquement », « Exporter », « Terminé ») | RM-02 | 0.6.1 | Livrée, à recetter |
-| A-RM-05 | Barre de l'éditeur trop large sur téléphone | RM-02 | 0.6.1 (Annuler / Rétablir en icônes), 0.7 (reste) | En cours |
-| A-RM-06 | Pages attendues à la suite (défilement vertical sur téléphone, planche de vignettes) | RM-02 | 0.7 | Planifiée |
-| A-RM-07 | Double page peu lisible (pli, numéros de page) | RM-02 | 0.7 | Planifiée |
-| A-RM-08 | Titre de couverture : toucher le titre sur la couverture pour le modifier | RM-02 | 0.7 | Planifiée |
-| EV-22 | Masquer les captures d'écran (repérées automatiquement) et des photos choisies, réversible | RM-J2 | 0.7 | Planifiée |
-| EV-23 | « Choisir des photos » (sélecteur du téléphone) sans prendre tout le dossier | RM-J2 | 0.7 | Planifiée |
-| EV-24 | Estimation du temps de chargement d'un dossier | RM-J2 | 0.7 | Planifiée |
-| EV-25 | Favoris → « Coups de cœur » (D-19) | RM-J2 | 0.7 | Planifiée |
+| A-RM-05 | Barre de l'éditeur trop large sur téléphone | RM-02 | 0.6.1 (Annuler / Rétablir en icônes), 0.7 (une ligne, menu « … ») | Livrée, à recetter |
+| A-RM-06 | Pages attendues à la suite (défilement vertical sur téléphone, planche de vignettes) | RM-02 | 0.7 | Livrée, à recetter |
+| A-RM-07 | Double page peu lisible (pli, numéros de page) | RM-02 | 0.7 | Livrée, à recetter |
+| A-RM-08 | Titre de couverture : toucher le titre sur la couverture pour le modifier | RM-02 | 0.7 | Livrée, à recetter |
+| EV-22 | Masquer les captures d'écran (repérées automatiquement) et des photos choisies, réversible | RM-J2 | 0.7 | Livrée, à recetter |
+| EV-23 | « Choisir des photos » (sélecteur du téléphone) sans prendre tout le dossier | RM-J2 | 0.7 | Livrée, à recetter |
+| EV-24 | Estimation du temps de chargement d'un dossier | RM-J2 | 0.7 | Livrée, à recetter |
+| EV-25 | Favoris → « Coups de cœur » (D-19) | RM-J2 | 0.7 | Livrée, à recetter |
 | EV-26 | Toucher = sélectionner, appui long = agrandir (D-18) | RM-J2 | 0.6.1 | Livrée, à recetter |
 | EV-27 | Smartphone first : exigence, critère de « terminé », E2E et recette d'abord sur téléphone (D-17) | RM-J2 | Dès 0.6.1 | En cours |
+| A-J35-01 | Mineure – sur PC, un double-clic sur une photo du bas de l'écran tombe sur la barre de sélection qui vient d'apparaître (le 1er clic sélectionne) : la vue en grand ne s'ouvre pas. Contournement : Entrée, ou photo plus haut | Développement J3.5 | Correctif 0.7.x | À arbitrer |
+| EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
+| EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
 
 ## Prochaines étapes
 

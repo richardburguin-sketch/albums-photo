@@ -28,13 +28,14 @@ Une utilisatrice principale pas technicienne (puis la famille élargie, dont des
 
 ## Règles non négociables
 
-1. **Photos d'origine en lecture seule.** Jamais de `createWritable`, `move`, `remove` ni de permission `readwrite` sur une source de photos. Les recadrages sont des réglages enregistrés dans l'album.
+1. **Photos d'origine en lecture seule.** Jamais de `createWritable`, `move`, `remove` ni de permission `readwrite` sur une source de photos. Les recadrages sont des réglages enregistrés dans l'album. Seules les copies d'Ambrea dans l'OPFS (`src/sources/copyStore.ts`, D-21) sont écrites et supprimées.
 2. **Aucune vraie photo dans le dépôt.** Uniquement des photos synthétiques générées par script. `sample-photos/` (photos réelles pour essais locaux) est dans `.gitignore`.
 3. **Aucune requête réseau vers un tiers** pendant l'utilisation : pas d'analytics, pas de CDN au moment de l'exécution, polices auto-hébergées.
 4. **Aucun texte écrit en dur dans l'interface** : tout passe par `t('…')`, avec la même clé en FR et en EN (vérifié par un test).
 5. **Une photo est référencée, jamais copiée** dans un album. Elle peut figurer dans plusieurs albums. La légende appartient à l'album, pas à la photo.
    **Exception (D-21)** : les photos choisies sur un téléphone avec « Choisir des photos » sont copiées une fois dans l'espace privé du navigateur (OPFS), parce que le téléphone ne permet pas de les relire après un rechargement. Ces copies ne sont jamais modifiées, sont supprimées avec leur source, et l'album continue de les référencer par empreinte.
 6. **Le POC n'inclut pas** : serveur, Supabase, Google, partage, visages, quasi-doublons (photos ressemblantes, rafales : analyse visuelle prévue en V1), HEIC. Ne pas les coder sans validation.
+   **Photos masquées (D-23)** : les captures d'écran sont masquées par défaut (nom, forme d'écran sans appareil photo) ; toute photo peut être masquée ou réaffichée ; c'est un réglage d'affichage suivi par empreinte, rien n'est touché sur le disque.
    **Copies identiques (décisions D-10 puis D-13, 13/12/2026)** : dédoublonnage **natif**, toujours actif, sans option à cocher. Les fichiers au contenu identique (même empreinte) ne s'affichent qu'une fois. Rien n'est jamais supprimé ni déplacé sur le disque : c'est un regroupement à l'affichage. Un avertissement prévient quand un dossier choisi contient, ou se trouve dans, un dossier déjà ajouté.
 7. **Respect du design system** : aucune couleur écrite en dur hors de `src/ui/brand/tokens.*` (test UT-DS-01) ; l'ambre n'est jamais une couleur de texte ; la devise « Every moment, forever. » n'est jamais traduite.
 
