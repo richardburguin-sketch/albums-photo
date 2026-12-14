@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '../i18n';
-import { formatNumber } from '../i18n/format';
+import { formatDuration, formatNumber } from '../i18n/format';
+import { durationParts, estimateSeconds, remainingSeconds } from '../indexing/estimate';
+import { deviceSource } from '../sources/registry';
 import { pickFolder } from './folderPicker';
 import { LocalFolderSource } from '../sources/LocalFolderSource';
 import { folderName } from './FolderDialogs';
@@ -18,9 +20,30 @@ export function IndexingPanel() {
   const indexFolder = useLibrary((s) => s.indexFolder);
   const stopIndexing = useLibrary((s) => s.stopIndexing);
   const busy = indexing.status === 'scanning' || indexing.status === 'indexing';
+  const duration = (seconds: number) => formatDuration(durationParts(seconds), language);
+  // EV-24: how long it will take, before it starts, then how long is left
+  const estimate =
+    indexing.status === 'scanning' && indexing.chosen
+      ? t('indexing.estimate', {
+          count: indexing.chosen,
+          duration: duration(estimateSeconds(indexing.chosen)),
+        })
+      : indexing.status === 'indexing' && indexing.todo
+        ? t('indexing.remaining', {
+            duration: duration(
+              remainingSeconds(
+                indexing.todo - (indexing.processed ?? 0),
+                indexing.processed ?? 0,
+                Date.now() - (indexing.startedAt ?? Date.now()),
+              ),
+            ),
+          })
+        : null;
 
   const resume = async (sourceId: string) => {
     const record = sources.find((s) => s.id === sourceId);
+    // Photos chosen on the phone: Ambrea has its copies, nothing to ask (D-21)
+    if (record?.kind === 'device-copy') return indexFolder(deviceSource());
     const folder = record && LocalFolderSource.fromRecord(record);
     // A folder opened with the native picker only needs the permission again; otherwise the
     // folder must be chosen again (already analysed photos are skipped).
@@ -34,7 +57,11 @@ export function IndexingPanel() {
         <div className="indexing__card">
           <p className="indexing__title">
             {indexing.status === 'scanning'
-              ? t('indexing.scanning', { folder: folderName({ label: indexing.sourceLabel }, t) })
+              ? indexing.sourceKind === 'device-copy'
+                ? t('indexing.copying')
+                : t('indexing.scanning', {
+                    folder: folderName({ label: indexing.sourceLabel }, t),
+                  })
               : t('indexing.progress', {
                   done: formatNumber(indexing.done, language),
                   total: formatNumber(indexing.total, language),
@@ -64,6 +91,11 @@ export function IndexingPanel() {
                 }}
               />
             </div>
+          )}
+          {estimate && (
+            <p className="indexing__estimate" data-testid="indexing-estimate">
+              {estimate}
+            </p>
           )}
           <p className="indexing__hint">{t('indexing.keepOpen')}</p>
           <button

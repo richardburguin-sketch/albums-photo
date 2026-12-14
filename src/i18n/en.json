@@ -15,19 +15,20 @@
   "home": {
     "intro": "And here is what's coming soon:",
     "steps": {
-      "library": "Browse your photos from a folder on your computer",
+      "library": "Browse your photos, from your phone or a folder on your computer",
       "albums": "Create several albums and add your favourite photos",
       "editor": "Lay out pages with 1, 2 or 4-photo templates and captions",
       "export": "Export a print-ready PDF"
     },
-    "privacy": "Your photos stay on your computer: nothing is sent over the Internet.",
-    "pickFolder": "Choose my photo folder",
-    "pickFolderHint": "Your photos stay where they are: the app reads them without ever changing, moving or deleting them.",
+    "privacy": "Your photos stay with you: nothing is sent over the Internet.",
+    "pickFolder": "Add a folder",
+    "pickFolderHint": "Ambrea never changes your photos. Those you choose one by one are kept in this browser, so they are still there after you close it.",
     "empty": {
       "title": "Your first album is waiting.",
       "body": "Pick a few photos, choose a layout, and we take care of the rest.",
       "cta": "Create an album"
-    }
+    },
+    "pickPhotos": "Choose photos"
   },
   "nav": {
     "label": "Main navigation",
@@ -46,7 +47,7 @@
     "pickFolder": "Add a folder",
     "empty": {
       "title": "Your library is empty",
-      "text": "Choose the folder where your photos are, for example \"Pictures\" or an external drive."
+      "text": "Choose photos from your phone's gallery, or a folder on your computer."
     },
     "filters": {
       "label": "Show",
@@ -74,7 +75,8 @@
     "clearSelection": "Clear selection",
     "pickWhere": "You are in your library",
     "context_one": "My library · {{count}} photo",
-    "context_other": "My library · {{count}} photos"
+    "context_other": "My library · {{count}} photos",
+    "pickPhotos": "Choose photos"
   },
   "gallery": {
     "label": "Photos sorted by date",
@@ -111,7 +113,11 @@
     "skippedFolders_other": "{{count}} folders could not be read and were skipped (system or protected folders).",
     "stop": "Stop the analysis",
     "stopping": "Stopping…",
-    "stoppedEarly": "Analysis stopped before the search was over: nothing was added. You can choose this folder later."
+    "stoppedEarly": "Analysis stopped before the search was over: nothing was added. You can choose this folder later.",
+    "copying": "Getting your photos ready…",
+    "estimate_one": "{{count}} photo · about {{duration}}",
+    "estimate_other": "{{count}} photos · about {{duration}}",
+    "remaining": "About {{duration}} left"
   },
   "viewer": {
     "label": "Large photo view",
@@ -258,7 +264,7 @@
   "folders": {
     "manage": "My folders",
     "title": "My photo folders",
-    "intro": "The folders Ambrea reads to show your photos.",
+    "intro": "The folders and photos Ambrea shows you.",
     "count_one": "{{count}} photo",
     "count_other": "{{count}} photos",
     "driveRoot": "Root of a drive",
@@ -279,7 +285,12 @@
       "cancel": "Cancel",
       "dedupe": "Each photo will be shown only once: identical copies are grouped automatically."
     },
-    "removeError": "The folder could not be removed. Please try again."
+    "removeError": "The folder could not be removed. Please try again.",
+    "devicePhotos": "Phone photos",
+    "space": "{{size}} kept in Ambrea",
+    "confirmDeviceTitle": "Remove the phone photos from Ambrea?",
+    "confirmDeviceText": "Ambrea deletes the copies it kept and frees the space. The photos on your phone are not touched. Your albums and favourites are kept; if you choose these photos again, they will come back.",
+    "deviceRemoved": "Copies deleted, space freed. The photos on your phone are untouched."
   },
   "editor": {
     "open": "Lay out",
@@ -396,5 +407,9 @@
       "spreadPicked": "Spread picked up.",
       "spreadMoved": "Spread moved."
     }
+  },
+  "photos": {
+    "unsupportedSkipped_one": "{{count}} photo in a format not supported yet (iPhone, HEIC) was left aside.",
+    "unsupportedSkipped_other": "{{count}} photos in a format not supported yet (iPhone, HEIC) were left aside."
   }
 }

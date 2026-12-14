@@ -2,22 +2,32 @@ import { create } from 'zustand';
 import { indexSource, interruptedIndexings, type IndexingSummary } from '../indexing/controller';
 import { WorkerIndexer, type Indexer } from '../indexing/indexer';
 import type { PhotoSource } from '../sources/PhotoSource';
-import { restoreSources, saveSource, unregisterSource } from '../sources/registry';
+import { liveSource, restoreSources, saveSource, unregisterSource } from '../sources/registry';
 import { fallbackDate } from '../indexing/metadata';
 import { getDb } from '../storage/db';
 import { comparePhotos } from './grouping';
 import { useToast } from '../ui/toast';
 import { evictThumbnails } from './thumbnailCache';
-import type { IndexingStateRecord, PhotoRecord, SourceRecord } from './types';
+import type { IndexingStateRecord, PhotoRecord, SourceKind, SourceRecord } from './types';
+import { rememberRate } from '../indexing/estimate';
+import { DEVICE_SOURCE_ID, DevicePhotosSource } from '../sources/DevicePhotosSource';
 import { usageCount } from './usage';
 
-export type LibraryFilter = 'all' | 'favorites' | 'unused';
+export type LibraryFilter = 'all' | 'favorites' | 'unused' | 'hidden';
 
 export interface IndexingView {
   status: 'idle' | 'scanning' | 'indexing' | 'done';
   done: number;
   total: number;
   sourceLabel: string;
+  sourceKind?: SourceKind;
+  /** Photos just chosen with « Choisir des photos », shown with an estimate before the copy (EV-24) */
+  chosen?: number;
+  /** Files to analyse in this run, and those analysed so far (EV-24) */
+  todo?: number;
+  processed?: number;
+  /** When the analysis itself started (after the listing), for the time left */
+  startedAt?: number;
   summary: IndexingSummary | null;
   /** "Arrêter l'analyse" clicked: the current batch finishes, then it stops */
   stopping?: boolean;
@@ -184,7 +194,13 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     set((s) => ({
       sources: [...s.sources.filter((r) => r.id !== record.id), record],
       interrupted: s.interrupted.filter((i) => i.sourceId !== source.id),
-      indexing: { ...IDLE, status: 'scanning', sourceLabel: source.label },
+      indexing: {
+        ...IDLE,
+        status: 'scanning',
+        sourceLabel: source.label,
+        sourceKind: source.kind,
+        chosen: source instanceof DevicePhotosSource ? source.pendingCount : undefined,
+      },
       error: null,
     }));
 
@@ -203,8 +219,19 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       const summary = await indexSource(source, {
         indexer,
         signal: controller.signal,
-        onProgress: ({ phase, done, total }) =>
-          set((s) => ({ indexing: { ...s.indexing, status: phase, done, total } })),
+        onProgress: ({ phase, done, total, todo, processed }) =>
+          set((s) => ({
+            indexing: {
+              ...s.indexing,
+              status: phase,
+              done,
+              total,
+              todo,
+              processed,
+              startedAt:
+                phase === 'indexing' ? (s.indexing.startedAt ?? Date.now()) : s.indexing.startedAt,
+            },
+          })),
         onRecords: (records) => {
           buffer.push(...records);
           // The gallery fills up as photos arrive, without re-sorting on every single photo
@@ -227,6 +254,8 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
         }
         // Otherwise the "Reprendre" banner offers to finish later
       } else {
+        const startedAt = get().indexing.startedAt;
+        if (startedAt) rememberRate(summary.indexed, Date.now() - startedAt);
         set((s) => ({ indexing: { ...s.indexing, status: 'done', summary } }));
       }
     } catch (error) {
@@ -238,6 +267,15 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     } finally {
       indexer.dispose();
       if (currentIndexing?.controller === controller) currentIndexing = null;
+    }
+    // Photos chosen while another analysis was running: their turn now
+    const device = liveSource(DEVICE_SOURCE_ID);
+    if (
+      device instanceof DevicePhotosSource &&
+      device.pendingCount > 0 &&
+      !controller.signal.aborted
+    ) {
+      await get().indexFolder(device);
     }
   },
 
@@ -259,6 +297,9 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     void tx.objectStore('sources').delete(sourceId);
     void tx.objectStore('indexingState').delete(sourceId);
     await tx.done;
+    // Photos chosen on the phone: Ambrea's own copies are deleted to free the space (D-21)
+    const live = liveSource(sourceId);
+    if (live instanceof DevicePhotosSource) await live.removeCopies();
     unregisterSource(sourceId);
     evictThumbnails(ids);
     set((s) => ({

@@ -15,19 +15,20 @@
   "home": {
     "intro": "Et voici ce qui arrive bientôt :",
     "steps": {
-      "library": "Parcourir vos photos depuis un dossier de votre ordinateur",
+      "library": "Parcourir vos photos, depuis votre téléphone ou un dossier de votre ordinateur",
       "albums": "Créer plusieurs albums et y ajouter vos photos préférées",
       "editor": "Mettre en page avec des modèles de 1, 2 ou 4 photos et des légendes",
       "export": "Exporter un PDF prêt à imprimer"
     },
-    "privacy": "Vos photos restent sur votre ordinateur : rien n'est envoyé sur Internet.",
-    "pickFolder": "Choisir mon dossier de photos",
-    "pickFolderHint": "Vos photos restent où elles sont : l'application les lit sans jamais les modifier, les déplacer ni les supprimer.",
+    "privacy": "Vos photos restent chez vous : rien n'est envoyé sur Internet.",
+    "pickFolder": "Ajouter un dossier",
+    "pickFolderHint": "Ambrea ne modifie jamais vos photos. Celles que vous choisissez une à une sont gardées dans ce navigateur, pour les retrouver même après l'avoir fermé.",
     "empty": {
       "title": "Votre premier album vous attend.",
       "body": "Choisissez quelques photos et une mise en page, on s'occupe du reste.",
       "cta": "Créer un album"
-    }
+    },
+    "pickPhotos": "Choisir des photos"
   },
   "nav": {
     "label": "Navigation principale",
@@ -46,7 +47,7 @@
     "pickFolder": "Ajouter un dossier",
     "empty": {
       "title": "Votre bibliothèque est vide",
-      "text": "Choisissez le dossier où se trouvent vos photos, par exemple « Images » ou un disque externe."
+      "text": "Choisissez des photos dans la galerie de votre téléphone, ou un dossier de votre ordinateur."
     },
     "filters": {
       "label": "Afficher",
@@ -74,7 +75,8 @@
     "clearSelection": "Tout désélectionner",
     "pickWhere": "Vous êtes dans votre bibliothèque",
     "context_one": "Ma bibliothèque · {{count}} photo",
-    "context_other": "Ma bibliothèque · {{count}} photos"
+    "context_other": "Ma bibliothèque · {{count}} photos",
+    "pickPhotos": "Choisir des photos"
   },
   "gallery": {
     "label": "Photos classées par date",
@@ -111,7 +113,11 @@
     "skippedFolders_other": "{{count}} dossiers n'ont pas pu être lus et ont été ignorés (dossiers système ou protégés).",
     "stop": "Arrêter l'analyse",
     "stopping": "Arrêt en cours…",
-    "stoppedEarly": "Analyse arrêtée avant la fin de la recherche : rien n'a été ajouté. Vous pourrez choisir ce dossier plus tard."
+    "stoppedEarly": "Analyse arrêtée avant la fin de la recherche : rien n'a été ajouté. Vous pourrez choisir ce dossier plus tard.",
+    "copying": "Préparation de vos photos…",
+    "estimate_one": "{{count}} photo · environ {{duration}}",
+    "estimate_other": "{{count}} photos · environ {{duration}}",
+    "remaining": "Encore environ {{duration}}"
   },
   "viewer": {
     "label": "Photo en grand",
@@ -258,7 +264,7 @@
   "folders": {
     "manage": "Mes dossiers",
     "title": "Mes dossiers de photos",
-    "intro": "Les dossiers qu'Ambrea lit pour afficher vos photos.",
+    "intro": "Les dossiers et les photos qu'Ambrea vous montre.",
     "count_one": "{{count}} photo",
     "count_other": "{{count}} photos",
     "driveRoot": "Racine d'un disque",
@@ -279,7 +285,12 @@
       "cancel": "Annuler",
       "dedupe": "Chaque photo ne s'affichera qu'une fois : les copies identiques sont regroupées automatiquement."
     },
-    "removeError": "Le dossier n'a pas pu être retiré. Réessayez."
+    "removeError": "Le dossier n'a pas pu être retiré. Réessayez.",
+    "devicePhotos": "Photos du téléphone",
+    "space": "{{size}} gardés dans Ambrea",
+    "confirmDeviceTitle": "Retirer les photos du téléphone d'Ambrea ?",
+    "confirmDeviceText": "Ambrea supprime les copies qu'il avait gardées et libère l'espace. Les photos de votre téléphone ne sont pas touchées. Vos albums et vos coups de cœur sont conservés ; si vous choisissez à nouveau ces photos, elles y reviendront.",
+    "deviceRemoved": "Copies supprimées, espace libéré. Les photos de votre téléphone sont intactes."
   },
   "editor": {
     "open": "Mettre en page",
@@ -396,5 +407,9 @@
       "spreadPicked": "Double page saisie.",
       "spreadMoved": "Double page déplacée."
     }
+  },
+  "photos": {
+    "unsupportedSkipped_one": "{{count}} photo dans un format pas encore pris en charge (iPhone, HEIC) a été laissée de côté.",
+    "unsupportedSkipped_other": "{{count}} photos dans un format pas encore pris en charge (iPhone, HEIC) ont été laissées de côté."
   }
 }

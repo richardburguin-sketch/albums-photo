@@ -344,6 +344,18 @@ button:focus-visible {
   color: var(--amb-text-muted);
   font-size: 0.95rem;
 }
+/* « Choisir des photos » then « Ajouter un dossier », side by side when there is room (EV-23) */
+.home__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--amb-space-3);
+}
+.indexing__estimate {
+  margin: 0;
+  font-weight: var(--amb-weight-bold);
+}
 
 /* ---------- Library ---------- */
 .shell--app {

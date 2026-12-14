@@ -1,11 +1,36 @@
 import { FileInputSource } from '../sources/FileInputSource';
 import { LocalFolderSource, supportsDirectoryPicker } from '../sources/LocalFolderSource';
 import { findNesting } from '../sources/nesting';
-import { localFolderSourceFor } from '../sources/registry';
+import { deviceSource, localFolderSourceFor } from '../sources/registry';
+import { useToast } from '../ui/toast';
 import { useFolderPrompt } from './folderPrompt';
 import { useLibrary } from './store';
 
 let fallbackInput: HTMLInputElement | null = null;
+let photosInput: HTMLInputElement | null = null;
+
+/** The hidden `<input type="file" multiple accept="image/*">` rendered once by <PhotosInput />. */
+export function registerPhotosInput(input: HTMLInputElement | null): void {
+  photosInput = input;
+}
+
+/**
+ * « Choisir des photos » (EV-23): opens the phone's own photo picker, so a few photos can be
+ * chosen without taking a whole folder. They are copied in Ambrea (D-21), then analysed.
+ */
+export function pickPhotos(): void {
+  photosInput?.click();
+}
+
+export function indexChosenPhotos(files: FileList | null): void {
+  if (!files || files.length === 0) return;
+  const source = deviceSource();
+  const { added, unsupported } = source.addFiles(Array.from(files));
+  if (unsupported > 0)
+    useToast.getState().show('photos.unsupportedSkipped', { count: unsupported });
+  if (added === 0) return;
+  void useLibrary.getState().indexFolder(source);
+}
 
 /** The hidden `<input webkitdirectory>` rendered once by <FolderInput />. */
 export function registerFolderInput(input: HTMLInputElement | null): void {

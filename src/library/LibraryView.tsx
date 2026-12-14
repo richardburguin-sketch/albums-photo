@@ -9,7 +9,7 @@ import { IndexingPanel } from './IndexingPanel';
 import { AmbreaSymbol } from '../ui/brand/Logo';
 import { ContextBar } from '../ui/ContextBar';
 import { PhotoViewer } from './PhotoViewer';
-import { pickFolder } from './folderPicker';
+import { pickFolder, pickPhotos } from './folderPicker';
 import { FoldersDialog } from './FolderDialogs';
 import { dedupePhotos, filterPhotos, useLibrary, type LibraryFilter } from './store';
 
@@ -138,24 +138,35 @@ export function LibraryView() {
             {t('library.count', { count: supported })}
             {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
             {hiddenCopies > 0 && ` · ${t('library.hiddenCopies', { count: hiddenCopies })}`}
+            {sources.length > 0 && (
+              <>
+                {' · '}
+                <button
+                  ref={manageRef}
+                  type="button"
+                  className="link-button"
+                  onClick={() => setManagingFolders(true)}
+                >
+                  {t('folders.manage')}
+                </button>
+              </>
+            )}
           </p>
         </div>
         <div className="library__sources">
           <div className="library__source-buttons">
-            {sources.length > 0 && (
-              <button
-                ref={manageRef}
-                type="button"
-                className="button button--quiet"
-                onClick={() => setManagingFolders(true)}
-              >
-                {t('folders.manage')}
-              </button>
-            )}
+            {/* « Choisir des photos » first: the way to start on a phone (EV-23) */}
             <button
               type="button"
               // A single primary (amber) button per screen: it becomes secondary once photos are in
               className={photos.length === 0 ? 'button' : 'button button--secondary'}
+              onClick={pickPhotos}
+            >
+              {t('library.pickPhotos')}
+            </button>
+            <button
+              type="button"
+              className="button button--quiet"
               onClick={() => void pickFolder()}
             >
               {t('library.pickFolder')}

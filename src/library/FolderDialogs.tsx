@@ -6,9 +6,19 @@ import { useToast } from '../ui/toast';
 import { useFolderPrompt } from './folderPrompt';
 import { useLibrary } from './store';
 import type { SourceRecord } from './types';
+import { DEVICE_SOURCE_ID } from '../sources/DevicePhotosSource';
+import { currentLanguage } from '../i18n';
+import { formatBytes } from '../i18n/format';
 
-/** Readable name of a source folder: the root of a drive has no name of its own. */
-export function folderName(record: Pick<SourceRecord, 'label'>, t: TFunction): string {
+/**
+ * Readable name of a source: the root of a drive has no name of its own, and the photos chosen
+ * one by one are « Photos du téléphone » (D-21).
+ */
+export function folderName(
+  record: Pick<SourceRecord, 'label'> & { kind?: SourceRecord['kind'] },
+  t: TFunction,
+): string {
+  if (record.kind === 'device-copy') return t('folders.devicePhotos');
   return !record.label || record.label === '\\' || record.label === '/'
     ? t('folders.driveRoot')
     : record.label;
@@ -49,13 +59,22 @@ export function FoldersDialog({
       if (p.status === 'ok') map.set(p.sourceId, (map.get(p.sourceId) ?? 0) + 1);
     return map;
   }, [photos]);
+  // Space taken by Ambrea's own copies of the photos chosen on the phone (D-21)
+  const copiedBytes = useMemo(
+    () => photos.reduce((sum, p) => (p.sourceId === DEVICE_SOURCE_ID ? sum + p.size : sum), 0),
+    [photos],
+  );
+  const language = currentLanguage();
   const busy = indexing.status === 'scanning' || indexing.status === 'indexing';
 
   if (confirming) {
     return (
       <Dialog
         key="confirm"
-        title={t('folders.confirmTitle', { name: folderName(confirming, t) })}
+        title={t(
+          confirming.kind === 'device-copy' ? 'folders.confirmDeviceTitle' : 'folders.confirmTitle',
+          { name: folderName(confirming, t) },
+        )}
         onClose={() => setConfirming(null)}
         initialFocus={cancelRef}
         testId="remove-folder-dialog"
@@ -75,8 +94,12 @@ export function FoldersDialog({
               onClick={() => {
                 const id = confirming.id;
                 setConfirming(null);
+                const device = confirming.kind === 'device-copy';
                 removeSource(id)
-                  .then((removed) => removed && show('folders.removed'))
+                  .then(
+                    (removed) =>
+                      removed && show(device ? 'folders.deviceRemoved' : 'folders.removed'),
+                  )
                   .catch((error: unknown) => {
                     console.error(error);
                     show('folders.removeError');
@@ -88,7 +111,11 @@ export function FoldersDialog({
           </>
         }
       >
-        <p>{t('folders.confirmText')}</p>
+        <p>
+          {t(
+            confirming.kind === 'device-copy' ? 'folders.confirmDeviceText' : 'folders.confirmText',
+          )}
+        </p>
       </Dialog>
     );
   }
@@ -113,14 +140,17 @@ export function FoldersDialog({
         {sources.map((source) => (
           <li key={source.id} className="choice-list__row">
             <span className="choice-list__title">{folderName(source, t)}</span>
-            <span className="choice-list__meta">
+            <span className="choice-list__meta" data-testid="folder-meta">
               {t('folders.count', { count: counts.get(source.id) ?? 0 })}
+              {source.kind === 'device-copy' &&
+                ` · ${t('folders.space', { size: formatBytes(copiedBytes, language) })}`}
             </span>
             <button
               type="button"
               className="button button--quiet"
               disabled={busy}
               aria-label={t('folders.removeLabel', { name: folderName(source, t) })}
+              data-kind={source.kind}
               ref={(el) => {
                 if (el) rowRefs.current.set(source.id, el);
                 else rowRefs.current.delete(source.id);
