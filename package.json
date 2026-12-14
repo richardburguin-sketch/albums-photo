@@ -16,7 +16,8 @@
     "e2e": "playwright test --project=chromium --project=tablet --project=tablet-portrait --project=phone",
     "fixtures": "node scripts/generate-fixtures.mjs",
     "verify": "npm run lint && npm run typecheck && npm test && npm run e2e",
-    "perf": "playwright test --project=perf"
+    "perf": "playwright test --project=perf",
+    "smoke": "playwright test --config playwright.smoke.config.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

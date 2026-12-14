@@ -166,6 +166,16 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 - PERF-01 à PERF-04 : tâche CI séparée et non bloquante, avec les résultats publiés en artefact et repris dans `docs/rapport-poc.md`.
 - Captures d'écran de référence des E2E versionnées ; toute différence visuelle doit être validée dans la PR.
 
+### 7 bis. Contrôle de mise en ligne automatique (SMOKE)
+
+Workflow `.github/workflows/smoke.yml`, lancé après chaque déploiement GitHub Pages réussi, chaque jour à 6 h 17 et à la demande ; `npm run smoke` (config `playwright.smoke.config.ts`), en PC et en smartphone 412 × 915, sur le site en ligne.
+
+| ID | Vérification |
+|---|---|
+| SMOKE-01 | L'application s'ouvre en français, sans erreur JavaScript, et le pied de page affiche la version de `package.json` |
+| SMOKE-02 | La bascule FR/EN fonctionne et est conservée après rechargement |
+| SMOKE-03 | Aucune requête ne sort de l'origine de l'application |
+
 ## J4 – Export (v0.6.0, D-16)
 
 | ID | Niveau | Ce qui est vérifié |
