@@ -1062,6 +1062,12 @@ button:focus-visible {
   flex-wrap: wrap;
   gap: var(--amb-space-2);
   margin-top: var(--amb-space-4);
+  /* A-J35-06: the buttons stay in view when the phone keyboard shrinks the dialog */
+  position: sticky;
+  bottom: calc(-1 * var(--amb-space-5));
+  padding-block: var(--amb-space-3) var(--amb-space-5);
+  margin-bottom: calc(-1 * var(--amb-space-5));
+  background: var(--amb-bg);
 }
 .field {
   display: flex;

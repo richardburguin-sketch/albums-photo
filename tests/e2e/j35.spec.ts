@@ -417,3 +417,22 @@ test('E2E-J35-09 the home page says why Ambrea exists and how to start; once pho
   await page.getByRole('button', { name: 'Voir ma bibliothèque' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Ma bibliothèque' })).toBeVisible();
 });
+
+test.describe('Clavier du téléphone (A-J35-06)', () => {
+  test('E2E-J35-20 « Créer » stays in view when the keyboard leaves 360 px of screen', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    const viewport = await page.locator('meta[name=viewport]').getAttribute('content');
+    expect(viewport).toContain('interactive-widget=resizes-content');
+    await page.getByRole('button', { name: 'Mes albums' }).first().click();
+    await page.getByRole('button', { name: 'Créer un album' }).click();
+    // The keyboard resizes the page (interactive-widget=resizes-content): a short screen
+    await page.setViewportSize({ width: page.viewportSize()?.width ?? 412, height: 360 });
+    const dialog = page.getByRole('dialog', { name: 'Nouvel album' });
+    await dialog.getByRole('textbox', { name: "Nom de l'album" }).fill('Clavier');
+    await expect(dialog.getByRole('button', { name: 'Créer', exact: true })).toBeInViewport();
+    await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
+    await expect(page.getByRole('button', { name: /Ouvrir l'album Clavier/ })).toBeVisible();
+  });
+});
