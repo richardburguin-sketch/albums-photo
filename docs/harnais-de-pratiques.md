@@ -47,7 +47,7 @@ Bonnes pratiques de recette :
 - **Gestes demandés à Richard** : toujours le chemin exact **et** la manière de le faire dans la fenêtre Windows (par exemple « ouvrir `D:`, cliquer une fois sur « Photos », puis « Sélectionner le dossier » »). La sauvegarde est demandée **au début** de chaque campagne.
 - **Contrôle « grands-parents »** à chaque recette : zoom à 150 %, parcours au clavier, texte lisible, boutons assez grands.
 - **Formats d'écran** : les E2E tournent en smartphone (412 × 915) **d'abord**, puis tablette (1024 × 768 et 768 × 1024) et PC ; en recette, Claude simule ces formats en redimensionnant la fenêtre. **Vrai téléphone** (EV-11, avancé au POC) : avant chaque fiche utilisatrice, Richard fait 5 minutes de contrôle sur son téléphone (ouvrir, naviguer, bouton « Retour »). La fiche utilisatrice indique l'appareil utilisé.
-- **Contrôle de mise en ligne (2 minutes)**, à chaque déploiement même mineur : l'application s'ouvre, le nombre de photos est le bon, la langue et les favoris sont conservés.
+- **Contrôle de mise en ligne (2 minutes)**, à chaque déploiement même mineur : l'application s'ouvre, le nombre de photos est le bon, la langue et les favoris sont conservés. La partie automatisable (ouverture, version affichée, langue, aucune requête vers un tiers, format PC et smartphone) tourne seule après chaque déploiement et chaque jour (workflow « Contrôle de mise en ligne », `npm run smoke`, SMOKE-01 à 03) ; le contrôle humain se limite au nombre de photos et aux coups de cœur.
 
 ### 3 bis. Relecture hors contexte avant chaque fusion
 
