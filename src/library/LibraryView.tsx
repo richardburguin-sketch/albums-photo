@@ -83,7 +83,7 @@ export function LibraryView() {
   const viewerIndex = viewerId ? visible.findIndex((p) => p.id === viewerId) : -1;
   const supported =
     photos.filter((p) => p.status === 'ok').length - hidden.captures - hidden.others;
-  const unsupported = photos.length - supported;
+  const unsupported = photos.filter((p) => p.status !== 'ok').length;
 
   const onOpen = useCallback(
     (index: number) => {
@@ -268,15 +268,17 @@ export function LibraryView() {
             role="region"
             aria-label={t('library.select')}
           >
-            <p className="selection-bar__text" aria-live="polite">
-              <strong data-testid="selected-count">
-                {t('library.selectedCount', { count: selected.size })}
-              </strong>
-            </p>
-            <div className="selection-bar__actions">
+            <div className="selection-bar__head">
+              <p className="selection-bar__text" aria-live="polite">
+                <strong data-testid="selected-count">
+                  {t('library.selectedCount', { count: selected.size })}
+                </strong>
+              </p>
               <button type="button" className="button button--quiet" onClick={endSelection}>
                 {t('library.clearSelection')}
               </button>
+            </div>
+            <div className="selection-bar__actions">
               {filter === 'hidden' ? (
                 <button type="button" className="button" onClick={() => void hideSelected(false)}>
                   {t('library.unhide')}

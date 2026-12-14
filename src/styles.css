@@ -815,6 +815,28 @@ button:focus-visible {
   gap: var(--amb-space-2);
   flex-wrap: wrap;
 }
+.selection-bar__head .button {
+  white-space: nowrap;
+}
+.selection-bar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--amb-space-2);
+}
+/* Phone: the count and « Tout désélectionner » on one line, the three actions below (D-19, D-23) */
+@media (max-width: 600px) {
+  .selection-bar--floating {
+    padding: var(--amb-space-2) var(--amb-space-3);
+    gap: var(--amb-space-2);
+  }
+  .selection-bar--floating .selection-bar__head {
+    width: 100%;
+  }
+  .selection-bar--floating .selection-bar__actions .button {
+    padding-inline: var(--amb-space-3);
+  }
+}
 
 /* ---------- Albums (J2) ---------- */
 .albums,
