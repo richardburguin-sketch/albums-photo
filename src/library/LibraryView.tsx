@@ -168,10 +168,12 @@ export function LibraryView() {
           <h1 tabIndex={-1} data-focus-fallback>
             {t('library.title')}
           </h1>
-          <p className="library__summary" data-testid="library-summary">
-            {t('library.count', { count: supported })}
-            {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
-            {hiddenCopies > 0 && ` · ${t('library.hiddenCopies', { count: hiddenCopies })}`}
+          <p className="library__summary">
+            <span data-testid="library-summary">
+              {t('library.count', { count: supported })}
+              {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
+              {hiddenCopies > 0 && ` · ${t('library.hiddenCopies', { count: hiddenCopies })}`}
+            </span>
             {(hidden.captures > 0 || hidden.others > 0) && (
               <span data-testid="hidden-summary">
                 {' · '}
