@@ -18,7 +18,7 @@ import { Sidebar } from './Sidebar';
 
 /** « Démarrer en 3 étapes »: the path of the app as it is today (J3.5) */
 const STEPS = ['choose', 'keep', 'book'] as const;
-const APP_VERSION = '0.7.5';
+const APP_VERSION = '0.7.6';
 
 export function App() {
   const { t } = useTranslation();

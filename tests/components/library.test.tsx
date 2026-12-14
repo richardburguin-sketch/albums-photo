@@ -183,6 +183,23 @@ describe('Gallery', () => {
   });
 });
 
+describe('Empty library message (A-J35-04)', () => {
+  it('CT-J35-04 with only hidden screen captures, « Toutes » does not claim the photos are in an album', async () => {
+    const captures = makePhotos(3).map((p, i) => ({
+      ...p,
+      name: `Screenshot_${i}.jpg`,
+      screenshot: true,
+    }));
+    await seedLibrary(captures);
+    render(<LibraryView />);
+    expect(screen.getByRole('radio', { name: 'Toutes' })).toHaveAttribute('aria-checked', 'true');
+    expect(
+      screen.queryByText('Toutes vos photos sont déjà dans un album.'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Aucune photo à afficher/)).toBeInTheDocument();
+  });
+});
+
 describe('Interrupted analysis message (A-J35-02)', () => {
   it('CT-J35-01 is one short line with « Reprendre », and « ✕ » hides it for good', async () => {
     const user = userEvent.setup();
