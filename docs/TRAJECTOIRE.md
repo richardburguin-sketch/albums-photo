@@ -29,6 +29,7 @@
 | 0.7 | J3.5 – Smartphone first | « Choisir des photos » avec copie locale (D-21, EV-23), estimation du temps (EV-24), pages à la suite sur téléphone et double page lisible (D-22, A-RM-05 à 08), captures masquées (D-23, EV-22), coups de cœur (D-19, EV-25) | Développée (PR v0.7.0), à recetter (TF-J3.5) |
 | 0.7.1 | Correctif A-J35-02 | Message « analyse interrompue » sur une ligne, replié au défilement, avec ✕ pour le retirer | En ligne après fusion, à recetter |
 | 0.7.2 | Correctif A-J35-02 (suite) | Texte du message raccourci : « Analyse interrompue (16/51) », le dossier n'est nommé que si plusieurs analyses attendent | En ligne après fusion, à recetter |
+| 0.7.3 | Accueil (EV-30) | Accueil réaligné : raison d'être (plateforme de marque), « Démarrer en 3 étapes » (photos, coups de cœur, livre) ; au retour, « Voir ma bibliothèque » et « Mes albums » | En ligne après fusion, à recetter |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
@@ -78,6 +79,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-27 | Smartphone first : exigence, critère de « terminé », E2E et recette d'abord sur téléphone (D-17) | RM-J2 | Dès 0.6.1 | En cours |
 | A-J35-01 | Mineure – sur PC, un double-clic sur une photo du bas de l'écran tombe sur la barre de sélection qui vient d'apparaître (le 1er clic sélectionne) : la vue en grand ne s'ouvre pas. Contournement : Entrée, ou photo plus haut | Développement J3.5 | Correctif 0.7.x | À arbitrer |
 | A-J35-02 | Mineure – le message « analyse interrompue » prend un tiers de l'écran du téléphone, ne se replie pas et ne peut pas être retiré | Richard (téléphone, 14/12) | 0.7.1 | Livrée, à recetter |
+| EV-30 | Accueil réaligné sur la vision à jour (l'ancienne liste « ce qui arrive bientôt » était dépassée) | Richard (14/12) | 0.7.3 | Livrée, à recetter |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
 | EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
 

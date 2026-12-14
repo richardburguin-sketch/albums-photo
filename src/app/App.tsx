@@ -16,8 +16,9 @@ import { LanguageSwitch } from './LanguageSwitch';
 import { startHistory, useNav, type View } from './nav';
 import { Sidebar } from './Sidebar';
 
-const STEPS = ['library', 'albums', 'editor', 'export'] as const;
-const APP_VERSION = '0.7.2';
+/** « Démarrer en 3 étapes »: the path of the app as it is today (J3.5) */
+const STEPS = ['choose', 'keep', 'book'] as const;
+const APP_VERSION = '0.7.3';
 
 export function App() {
   const { t } = useTranslation();
@@ -97,30 +98,58 @@ export function App() {
                 <AmbreaSymbol size={96} />
                 <p className="home__tagline">{t('brand.tagline')}</p>
                 <h1>{t('home.empty.title')}</h1>
-                <p className="home__lead">{t('home.empty.body')}</p>
+                {/* Why Ambrea exists (brand platform § 13.1) */}
+                <p className="home__lead">{t('home.purpose')}</p>
               </div>
               <div className="home__start">
-                <div className="home__buttons">
-                  {/* Phone first (EV-23): a few photos from the gallery, or a whole folder */}
-                  <button type="button" className="button button--large" onClick={choosePhotos}>
-                    {t('home.pickPhotos')}
-                  </button>
-                  <button
-                    type="button"
-                    className="button button--secondary"
-                    onClick={() => void choose()}
-                  >
-                    {t('home.pickFolder')}
-                  </button>
-                </div>
-                <p className="home__hint">{t('home.pickFolderHint')}</p>
+                {hasLibrary ? (
+                  // Coming back: straight to the photos and the albums
+                  <div className="home__buttons">
+                    <button
+                      type="button"
+                      className="button button--large"
+                      onClick={() => go({ name: 'library' })}
+                    >
+                      {t('home.openLibrary')}
+                    </button>
+                    <button
+                      type="button"
+                      className="button button--secondary"
+                      onClick={() => go({ name: 'albums' })}
+                    >
+                      {t('home.openAlbums')}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="home__buttons">
+                      {/* Phone first (EV-23): a few photos from the gallery, or a whole folder */}
+                      <button type="button" className="button button--large" onClick={choosePhotos}>
+                        {t('home.pickPhotos')}
+                      </button>
+                      <button
+                        type="button"
+                        className="button button--secondary"
+                        onClick={() => void choose()}
+                      >
+                        {t('home.pickFolder')}
+                      </button>
+                    </div>
+                    <p className="home__hint">{t('home.pickFolderHint')}</p>
+                  </>
+                )}
               </div>
-              <p>{t('home.intro')}</p>
-              <ol className="home__steps">
-                {STEPS.map((step) => (
-                  <li key={step}>{t(`home.steps.${step}`)}</li>
-                ))}
-              </ol>
+              <section className="home__quickstart" aria-labelledby="home-quickstart">
+                <h2 id="home-quickstart">{t('home.quickstart.title')}</h2>
+                <ol className="home__steps">
+                  {STEPS.map((step) => (
+                    <li key={step}>
+                      <strong>{t(`home.quickstart.${step}.title`)}</strong>
+                      <span>{t(`home.quickstart.${step}.text`)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
               <p className="home__privacy">{t('home.privacy')}</p>
             </main>
           )}

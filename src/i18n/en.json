@@ -13,22 +13,32 @@
     "enFull": "English"
   },
   "home": {
-    "intro": "And here is what's coming soon:",
-    "steps": {
-      "library": "Browse your photos, from your phone or a folder on your computer",
-      "albums": "Create several albums and add your favourite photos",
-      "editor": "Lay out pages with 1, 2 or 4-photo templates and captions",
-      "export": "Export a print-ready PDF"
-    },
     "privacy": "Your photos stay with you: nothing is sent over the Internet.",
     "pickFolder": "Add a folder",
     "pickFolderHint": "Ambrea never changes your photos. Those you choose one by one are kept in this browser, so they are still there after you close it.",
     "empty": {
       "title": "Your first album is waiting.",
-      "body": "Pick a few photos, choose a layout, and we take care of the rest.",
       "cta": "Create an album"
     },
-    "pickPhotos": "Choose photos"
+    "pickPhotos": "Choose photos",
+    "purpose": "Ambrea turns your thousands of scattered photos into timeless memories: real albums to leaf through, print and pass on to the ones you love.",
+    "openLibrary": "Open my library",
+    "openAlbums": "My albums",
+    "quickstart": {
+      "title": "Get started in 3 steps",
+      "choose": {
+        "title": "Choose your photos",
+        "text": "From your phone's gallery or a folder on your computer. Screenshots are set aside."
+      },
+      "keep": {
+        "title": "Keep your favourites",
+        "text": "Touch ♡ on the photos you love, then create an album: Ambrea adds those from the period you choose."
+      },
+      "book": {
+        "title": "Turn it into a book",
+        "text": "Ambrea lays out the photos for you. All that is left is to print or share the album."
+      }
+    }
   },
   "nav": {
     "label": "Main navigation",
