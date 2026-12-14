@@ -53,6 +53,11 @@ interface LibraryState {
   /** Stops the indexing in progress; it can be resumed later ("Reprendre") (EV-13) */
   stopIndexing(): void;
   /**
+   * « ✕ » on the « analyse interrompue » message (A-J35-02): the message goes away for good. The
+   * photos already analysed stay; choosing the folder again finishes the rest.
+   */
+  dismissInterrupted(sourceId: string): Promise<void>;
+  /**
    * Removes a folder from Ambrea (EV-13): its photos leave the index, the files stay on the disk.
    * Favourites and album items are kept (by fingerprint) and come back if the folder is re-added.
    */
@@ -325,6 +330,11 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     ) {
       await get().indexFolder(device);
     }
+  },
+
+  async dismissInterrupted(sourceId) {
+    set((s) => ({ interrupted: s.interrupted.filter((i) => i.sourceId !== sourceId) }));
+    await (await getDb()).delete('indexingState', sourceId);
   },
 
   stopIndexing() {

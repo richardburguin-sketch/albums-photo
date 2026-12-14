@@ -124,7 +124,6 @@
     "done_other": "Terminé : {{count}} nouvelles photos ajoutées.",
     "upToDate": "Tout est à jour : aucune nouvelle photo.",
     "ok": "OK",
-    "interrupted": "L'analyse du dossier « {{folder}} » s'est arrêtée avant la fin ({{done}} photos sur {{total}}).",
     "resume": "Reprendre",
     "error": "L'analyse n'a pas pu se terminer. Vérifiez que le dossier est toujours accessible, puis réessayez.",
     "skippedFolders_one": "{{count}} dossier n'a pas pu être lu et a été ignoré (dossier système ou protégé).",
@@ -136,7 +135,10 @@
     "estimate_one": "{{count}} photo · environ {{duration}}",
     "estimate_other": "{{count}} photos · environ {{duration}}",
     "remaining": "Encore environ {{duration}}",
-    "copyError": "Vos photos n'ont pas pu être gardées dans Ambrea : l'espace de ce téléphone est peut-être plein. Libérez de la place, puis choisissez-les à nouveau."
+    "copyError": "Vos photos n'ont pas pu être gardées dans Ambrea : l'espace de ce téléphone est peut-être plein. Libérez de la place, puis choisissez-les à nouveau.",
+    "interruptedShort": "Analyse de « {{folder}} » interrompue ({{done}} sur {{total}}).",
+    "dismiss": "Ne plus afficher ce message",
+    "dismissed": "Message retiré. Pour finir l'analyse plus tard, ajoutez à nouveau ce dossier : les photos déjà analysées ne sont pas refaites."
   },
   "viewer": {
     "label": "Photo en grand",

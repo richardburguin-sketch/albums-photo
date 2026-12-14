@@ -7,6 +7,7 @@ import { pickFolder } from './folderPicker';
 import { LocalFolderSource } from '../sources/LocalFolderSource';
 import { folderName } from './FolderDialogs';
 import { useLibrary } from './store';
+import { useToast } from '../ui/toast';
 
 /** Progress of the indexing, its result, and the "resume" banner after an interruption. */
 export function IndexingPanel() {
@@ -19,6 +20,8 @@ export function IndexingPanel() {
   const dismissSummary = useLibrary((s) => s.dismissSummary);
   const indexFolder = useLibrary((s) => s.indexFolder);
   const stopIndexing = useLibrary((s) => s.stopIndexing);
+  const dismissInterrupted = useLibrary((s) => s.dismissInterrupted);
+  const show = useToast((s) => s.show);
   const busy = indexing.status === 'scanning' || indexing.status === 'indexing';
   const duration = (seconds: number) => formatDuration(durationParts(seconds), language);
   // EV-24: how long it will take, before it starts, then how long is left
@@ -129,9 +132,14 @@ export function IndexingPanel() {
 
       {!busy &&
         interrupted.map((state) => (
-          <div key={state.sourceId} className="indexing__card indexing__card--warning">
+          // One short line that folds away with the top of the page when scrolling (A-J35-02)
+          <div
+            key={state.sourceId}
+            className="indexing__card indexing__card--warning indexing__card--compact"
+            data-testid="interrupted-banner"
+          >
             <p>
-              {t('indexing.interrupted', {
+              {t('indexing.interruptedShort', {
                 folder: (() => {
                   const record = sources.find((s) => s.id === state.sourceId);
                   return record ? folderName(record, t) : '';
@@ -140,9 +148,27 @@ export function IndexingPanel() {
                 total: formatNumber(state.total, language),
               })}
             </p>
-            <button type="button" className="button" onClick={() => void resume(state.sourceId)}>
-              {t('indexing.resume')}
-            </button>
+            <div className="indexing__compact-actions">
+              <button
+                type="button"
+                className="button button--small"
+                onClick={() => void resume(state.sourceId)}
+              >
+                {t('indexing.resume')}
+              </button>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={t('indexing.dismiss')}
+                title={t('indexing.dismiss')}
+                onClick={() => {
+                  void dismissInterrupted(state.sourceId);
+                  show('indexing.dismissed');
+                }}
+              >
+                <span aria-hidden="true">✕</span>
+              </button>
+            </div>
           </div>
         ))}
 
