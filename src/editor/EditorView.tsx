@@ -9,7 +9,7 @@ import {
   type DragEndEvent,
   type ScreenReaderInstructions,
 } from '@dnd-kit/core';
-import { SortableContext, horizontalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -18,6 +18,8 @@ import { useAlbums } from '../albums/store';
 import { ExportDialog } from '../export/ExportDialog';
 import { FORMAT_MM } from '../albums/types';
 import { useNav } from '../app/nav';
+import { useIsPhone } from '../app/useMedia';
+import { MoreMenu } from '../ui/MoreMenu';
 import { usePhotoLabel } from '../library/PhotoTile';
 import { photosByFingerprint, useLibrary } from '../library/store';
 import type { PhotoRecord } from '../library/types';
@@ -311,6 +313,8 @@ export function EditorView({ id }: { id: string }) {
   const [dialog, setDialog] = useState<'template' | 'delete' | 'refill' | 'export' | null>(null);
   const [templatePage, setTemplatePage] = useState(0);
   const pagesRef = useRef<HTMLDivElement>(null);
+  // D-22: on a phone the pages follow one another and scroll down; a double page elsewhere
+  const phone = useIsPhone();
 
   const byFingerprint = useMemo(() => photosByFingerprint(photos), [photos]);
   // Trim size of the pages: the album format chosen at creation (EV-05)
@@ -343,9 +347,19 @@ export function EditorView({ id }: { id: string }) {
   };
 
   const goSpread = (s: number) => {
-    setSpread(Math.max(0, Math.min(count - 1, s)));
+    const target = Math.max(0, Math.min(count - 1, s));
+    setSpread(target);
     setSelected(null);
     setMode('idle');
+    // On a phone every page is on screen: bring the first page of that spread into view
+    if (phone && layout) {
+      const page = target === 0 ? 0 : (spreadPages(layout, target)[0] ?? 0);
+      requestAnimationFrame(() =>
+        pagesRef.current
+          ?.querySelector(`[data-page-index="${page}"]`)
+          ?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+      );
+    }
   };
 
   // The welcome screen goes away with its buttons: keep the keyboard focus on the page (C-3)
@@ -505,6 +519,19 @@ export function EditorView({ id }: { id: string }) {
     }
   };
 
+  /** « Ajouter des pages » on a phone: two new pages at the end of the book, shown at once */
+  const addPagesAtEnd = () => {
+    if (!layout) return;
+    const last = spreadCount(layout) - 1;
+    editor.apply(addSpread(layout, last));
+    const added = layout.pages.length;
+    requestAnimationFrame(() =>
+      pagesRef.current
+        ?.querySelector(`[data-page-index="${added}"]`)
+        ?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+    );
+  };
+
   if (!album) return null;
 
   const placed = layout ? placedFingerprints(layout) : new Set<string>();
@@ -621,33 +648,50 @@ export function EditorView({ id }: { id: string }) {
               <span aria-hidden="true">↷</span>
               <span className="toolbar__label">{t('editor.toolbar.redo')}</span>
             </button>
-            <button
-              type="button"
-              className="button button--secondary"
-              onClick={() => {
-                editor.apply(addSpread(layout, current));
-                goSpread(current + 1);
-              }}
-            >
-              {t('editor.toolbar.addPage')}
-            </button>
-            <button
-              type="button"
-              className="button button--secondary"
-              onClick={() => setDialog('refill')}
-            >
-              {t('editor.toolbar.autofill')}
-            </button>
-            <button type="button" className="button" onClick={() => setDialog('export')}>
-              {t('editor.toolbar.export')}
-            </button>
+            {phone ? (
+              <>
+                <button type="button" className="button" onClick={() => setDialog('export')}>
+                  {t('editor.toolbar.export')}
+                </button>
+                {/* Less frequent actions in « … »: one line on a phone (A-RM-05) */}
+                <MoreMenu
+                  label={t('editor.toolbar.more')}
+                  items={[
+                    { label: t('editor.toolbar.addPages'), onSelect: addPagesAtEnd },
+                    { label: t('editor.toolbar.autofill'), onSelect: () => setDialog('refill') },
+                  ]}
+                />
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={() => {
+                    editor.apply(addSpread(layout, current));
+                    goSpread(current + 1);
+                  }}
+                >
+                  {t('editor.toolbar.addPage')}
+                </button>
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={() => setDialog('refill')}
+                >
+                  {t('editor.toolbar.autofill')}
+                </button>
+                <button type="button" className="button" onClick={() => setDialog('export')}>
+                  {t('editor.toolbar.export')}
+                </button>
+              </>
+            )}
           </div>
         </div>
-        <p className="editor__narrow">{t('editor.narrow')}</p>
 
         <div className="editor__body">
           <section className="editor__stage" aria-label={spreadLabel(current)}>
-            <div className="editor__nav">
+            <div className="editor__nav" hidden={phone}>
               <button
                 type="button"
                 className="button button--quiet"
@@ -673,13 +717,19 @@ export function EditorView({ id }: { id: string }) {
 
             <div
               ref={pagesRef}
-              className={`spread${current === 0 ? ' spread--cover' : ''}`}
+              className={
+                phone ? 'spread spread--list' : `spread${current === 0 ? ' spread--cover' : ''}`
+              }
               data-testid="spread"
             >
-              {indexes.map((index) => {
+              {(phone ? layout.pages.map((_, i) => i) : indexes).map((index) => {
                 const page = layout.pages[index]!;
                 return (
-                  <div key={page.id} className="spread__page">
+                  <div
+                    key={page.id}
+                    className={`spread__page${index > 0 && !phone ? (index % 2 === 1 ? ' spread__page--left' : ' spread__page--right') : ''}`}
+                    data-page-index={index}
+                  >
                     <PageView
                       page={page}
                       pageIndex={index}
@@ -751,7 +801,7 @@ export function EditorView({ id }: { id: string }) {
                     )}
 
                     <div className="spread__page-actions">
-                      <span className="spread__page-number">
+                      <span className="spread__page-number" data-testid="page-number">
                         {index === 0
                           ? t('editor.page.coverLabel')
                           : t('editor.page.label', { number: index + 1 })}
@@ -810,7 +860,7 @@ export function EditorView({ id }: { id: string }) {
               </div>
             )}
 
-            {current > 0 && (
+            {current > 0 && !phone && (
               <div className="editor__spread-actions">
                 <button
                   type="button"
@@ -892,42 +942,44 @@ export function EditorView({ id }: { id: string }) {
           </aside>
         </div>
 
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={onStripEnd}
-          accessibility={{
-            announcements: stripAnnouncements,
-            screenReaderInstructions: stripInstructions,
-          }}
-        >
-          {/* The cover is not sortable: it always stays first */}
-          <SortableContext
-            items={Array.from({ length: count - 1 }, (_, i) => spreadSortId(layout, i + 1))}
-            strategy={horizontalListSortingStrategy}
+        {!phone && (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={onStripEnd}
+            accessibility={{
+              announcements: stripAnnouncements,
+              screenReaderInstructions: stripInstructions,
+            }}
           >
-            <nav className="strip" aria-label={t('editor.spread.stripLabel')}>
-              <ol className="strip__list">
-                {Array.from({ length: count }, (_, s) => (
-                  <StripItem
-                    key={s === 0 ? 'cover' : spreadSortId(layout, s)}
-                    spread={s}
-                    sortId={s === 0 ? null : spreadSortId(layout, s)}
-                    pages={spreadPages(layout, s).map((i) => layout.pages[i]!)}
-                    firstIndex={spreadPages(layout, s)[0]!}
-                    albumTitle={album.title}
-                    byFingerprint={byFingerprint}
-                    size={size}
-                    current={s === current}
-                    label={spreadLabel(s)}
-                    onGo={onGo}
-                  />
-                ))}
-              </ol>
-              <p className="strip__hint">{t('editor.spread.dragHint')}</p>
-            </nav>
-          </SortableContext>
-        </DndContext>
+            {/* The cover is not sortable: it always stays first */}
+            <SortableContext
+              items={Array.from({ length: count - 1 }, (_, i) => spreadSortId(layout, i + 1))}
+              strategy={rectSortingStrategy}
+            >
+              <nav className="strip" aria-label={t('editor.spread.stripLabel')}>
+                <ol className="strip__list">
+                  {Array.from({ length: count }, (_, s) => (
+                    <StripItem
+                      key={s === 0 ? 'cover' : spreadSortId(layout, s)}
+                      spread={s}
+                      sortId={s === 0 ? null : spreadSortId(layout, s)}
+                      pages={spreadPages(layout, s).map((i) => layout.pages[i]!)}
+                      firstIndex={spreadPages(layout, s)[0]!}
+                      albumTitle={album.title}
+                      byFingerprint={byFingerprint}
+                      size={size}
+                      current={s === current}
+                      label={spreadLabel(s)}
+                      onGo={onGo}
+                    />
+                  ))}
+                </ol>
+                <p className="strip__hint">{t('editor.spread.dragHint')}</p>
+              </nav>
+            </SortableContext>
+          </DndContext>
+        )}
 
         {dialog === 'template' && layout.pages[templatePage] && (
           <TemplateDialog

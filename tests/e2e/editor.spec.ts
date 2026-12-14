@@ -36,7 +36,7 @@ test.describe('Page editor (J3)', () => {
     expect((layout.pages.length - 1) % 2).toBe(0);
 
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 2-3 sur \d+$/);
+    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 2–3 sur \d+$/);
     await expect(page.getByTestId('page')).toHaveCount(2);
     // Pages are square
     const box = (await page.getByTestId('page').first().boundingBox())!;
@@ -45,7 +45,7 @@ test.describe('Page editor (J3)', () => {
 
     // A new spread, then drag a photo from the panel onto its empty box
     await page.getByRole('button', { name: 'Ajouter une double page' }).click();
-    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 4-5 sur \d+$/);
+    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 4–5 sur \d+$/);
     const target = page.getByTestId('slot').first();
     await expect(target).toHaveAccessibleName(/vide/);
     const source = page.getByTestId('panel-photo').first();
@@ -128,12 +128,12 @@ test.describe('Page editor (J3)', () => {
     await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
 
     // A-J3-02: after a click on a thumbnail of the strip, the arrows still change spread
-    await page.getByRole('button', { name: /^Pages 2-3 sur/ }).click();
-    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 2-3 sur/);
+    await page.getByRole('button', { name: /^Pages 2–3 sur/ }).click();
+    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 2–3 sur/);
     await page.keyboard.press('ArrowLeft');
     await expect(page.getByTestId('spread-position')).toHaveText('Couverture');
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 2-3 sur/);
+    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 2–3 sur/);
     // The focus follows the spread shown
     await expect(page.locator('.strip__button[aria-current="true"]')).toBeFocused();
 

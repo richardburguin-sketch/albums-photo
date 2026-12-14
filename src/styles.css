@@ -1224,13 +1224,6 @@ button:focus-visible {
     padding-inline: var(--amb-space-3);
   }
 }
-.editor__narrow {
-  display: none;
-  margin: var(--amb-space-3) 0 0;
-  padding: var(--amb-space-3);
-  background: var(--amb-mist);
-  border-radius: var(--amb-radius-md);
-}
 .editor__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
@@ -1246,6 +1239,9 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   gap: var(--amb-space-3);
+}
+.editor__nav[hidden] {
+  display: none;
 }
 .editor__position {
   margin: 0;
@@ -1594,16 +1590,113 @@ textarea.page__text:focus {
     grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   }
 }
+/* D-22: on a phone, the cover then the pages one under the other, one per line */
+.spread--list {
+  grid-template-columns: 1fr;
+  gap: var(--amb-space-4);
+  max-width: 100%;
+}
+.spread--list .spread__page {
+  /* Pages far down the book are drawn when they come near (long albums) */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+.spread--list .spread__page-actions {
+  justify-content: center;
+  gap: var(--amb-space-4);
+}
+/* Double page (tablet, PC): a fold in the middle, like an open book (A-RM-07) */
+.spread__page--left .page {
+  box-shadow:
+    var(--amb-shadow-sm),
+    inset -18px 0 18px -14px color-mix(in srgb, var(--amb-ink) 35%, transparent);
+}
+.spread__page--right .page {
+  box-shadow:
+    var(--amb-shadow-sm),
+    inset 18px 0 18px -14px color-mix(in srgb, var(--amb-ink) 35%, transparent);
+}
+.spread__page-number {
+  font-weight: var(--amb-weight-medium);
+}
+/* Contact sheet of every page (tablet, PC): the whole book at a glance */
+.strip__list {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+/* Cover title: a field that says it can be changed (A-RM-08) */
+.page__text--editable {
+  outline: 2px dashed color-mix(in srgb, var(--amb-resin) 45%, transparent);
+  outline-offset: -2px;
+  cursor: text;
+}
+.page__edit {
+  position: absolute;
+  transform: translate(-130%, 20%);
+  padding: 2px 8px;
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-white);
+  color: var(--amb-resin);
+  font-size: var(--amb-text-md);
+  pointer-events: none;
+  z-index: 3;
+}
+/* « … » menu of the editor on a phone (A-RM-05) */
+.more-menu {
+  position: relative;
+}
+.more-menu__button {
+  min-width: var(--amb-touch-target);
+  font-size: var(--amb-text-lg);
+  line-height: 1;
+}
+.more-menu__list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--amb-space-1));
+  z-index: 30;
+  list-style: none;
+  margin: 0;
+  padding: var(--amb-space-1);
+  min-width: 240px;
+  background: var(--amb-white);
+  border: 1px solid var(--amb-border);
+  border-radius: var(--amb-radius-md);
+  box-shadow: var(--amb-shadow-md);
+}
+.more-menu__item {
+  display: block;
+  width: 100%;
+  min-height: var(--amb-touch-target);
+  padding: var(--amb-space-2) var(--amb-space-3);
+  border: 0;
+  border-radius: var(--amb-radius-sm);
+  background: transparent;
+  color: var(--amb-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.more-menu__item:hover,
+.more-menu__item:focus-visible {
+  background: var(--amb-surface);
+}
 @media (max-width: 600px) {
-  .editor__narrow {
-    display: block;
+  .editor__toolbar {
+    flex-wrap: nowrap;
   }
-  .spread {
-    grid-template-columns: 1fr;
-    gap: var(--amb-space-3);
-  }
-  .spread--cover {
-    max-width: 100%;
+  /* Choosing a photo for a box: the album's photos rise from the bottom of the screen */
+  .panel--choosing {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    max-height: 55dvh;
+    overflow-y: auto;
+    border-radius: var(--amb-radius-md) var(--amb-radius-md) 0 0;
+    box-shadow: var(--amb-shadow-md);
   }
 }
 /* Rings drawn above the picture (an outline would be hidden by it) */

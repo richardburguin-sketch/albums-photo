@@ -1,32 +1,11 @@
-import { readdirSync } from 'node:fs';
-import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
-import { FIXTURES_DIR } from './helpers';
+import { albumWithPhotos } from './editor-helpers';
+import { choosePhotos, fixturePhotos } from './helpers';
 
 // Campaign TF-J3.5 (docs/tests/campagne-TF-J3.5.md): the `[auto]` cases, phone first (D-17).
 // Runs on the phone format (412 × 915) and on the PC.
-
-/** `count` synthetic photos of one year, as the phone's gallery picker would give them. */
-export function fixturePhotos(count: number, year = '2024'): string[] {
-  const dir = path.join(FIXTURES_DIR, year);
-  return readdirSync(dir)
-    .filter((name) => name.endsWith('.jpg'))
-    .sort()
-    .slice(0, count)
-    .map((name) => path.join(dir, name));
-}
-
-/** « Choisir des photos »: the gallery picker is the hidden photo input */
-export async function choosePhotos(page: Page, files: string[]): Promise<void> {
-  await page.getByTestId('photos-input').setInputFiles(files);
-  await page
-    .getByRole('status')
-    .filter({ hasText: /Terminé|Done|Tout est à jour/ })
-    .waitFor({ timeout: 60_000 });
-  await page.getByRole('button', { name: 'OK' }).click();
-}
 
 async function copiesInOpfs(page: Page): Promise<number> {
   return page.evaluate(async () => {
@@ -146,5 +125,114 @@ test.describe('Photos du téléphone (D-21, EV-23, EV-24)', () => {
         (url) => !url.startsWith(origin) && !url.startsWith('blob:') && !url.startsWith('data:'),
       ),
     ).toEqual([]);
+  });
+});
+
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) <= 600;
+
+/** An album of `count` photos chosen on the phone, laid out automatically */
+async function laidOutAlbum(page: Page, title: string, count: number) {
+  await page.goto('./');
+  await choosePhotos(page, fixturePhotos(count));
+  await albumWithPhotos(page, title, count);
+  await page.getByRole('button', { name: 'Mettre en page' }).click();
+  await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
+}
+
+test.describe('Éditeur sur téléphone (D-22, A-RM-05 à 08)', () => {
+  test('E2E-J35-03 phone: the cover then the pages one under the other, numbered (TF-J35-14)', async ({
+    page,
+  }) => {
+    test.skip(!isPhone(page), 'Phone format only');
+    await laidOutAlbum(page, 'Liste', 8);
+    const pages = page.getByTestId('page');
+    const total = await pages.count();
+    expect(total).toBeGreaterThan(4);
+    const boxes = await pages.evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y + window.scrollY, w: r.width };
+      }),
+    );
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y);
+      expect(Math.abs(boxes[i]!.x - boxes[0]!.x)).toBeLessThan(2);
+    }
+    await expect(page.getByTestId('page-number')).toHaveCount(total);
+    await expect(page.getByTestId('page-number').nth(1)).toHaveText('Page 2');
+    await expect(page.getByRole('button', { name: 'Double page suivante' })).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Doubles pages du livre' })).toHaveCount(0);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test('E2E-J35-04 tablet and PC: a double page with its fold, and every page at a glance (TF-J35-15)', async ({
+    page,
+  }) => {
+    test.skip(isPhone(page), 'Tablet and PC formats');
+    await laidOutAlbum(page, 'Livre', 8);
+    await page.getByRole('button', { name: 'Double page suivante' }).click();
+    await page.getByRole('button', { name: 'Double page suivante' }).click();
+    await expect(page.getByTestId('spread-position')).toHaveText(/^Pages 4–5 sur \d+$/);
+    await expect(page.locator('.spread__page--left')).toHaveCount(1);
+    await expect(page.locator('.spread__page--right')).toHaveCount(1);
+    await expect(page.getByTestId('page-number')).toHaveText(['Page 4', 'Page 5']);
+    // The contact sheet shows every spread without scrolling sideways
+    const strip = page.locator('.strip__list');
+    expect(await strip.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    const right = await strip.evaluate((el) => el.getBoundingClientRect().right);
+    const edges = await page
+      .locator('.strip__item')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
+    for (const edge of edges) expect(edge).toBeLessThanOrEqual(right + 1);
+  });
+
+  test('E2E-J35-05 touching the cover title opens it, with a pencil (TF-J35-16)', async ({
+    page,
+  }) => {
+    await laidOutAlbum(page, 'Été', 4);
+    if (!isPhone(page)) await expect(page.getByTestId('spread-position')).toHaveText('Couverture');
+    await expect(page.getByTestId('title-pencil').first()).toBeVisible();
+    const title = page.getByRole('textbox', { name: "Titre de l'album" });
+    await title.click();
+    await expect(title).toBeFocused();
+    await title.fill('Notre été');
+    await page.keyboard.press('Tab');
+    await expect(title).toHaveValue('Notre été');
+  });
+
+  test('E2E-J35-06 phone toolbar on one line, « … » menu, back closes it first (TF-J35-17, 18)', async ({
+    page,
+  }) => {
+    test.skip(!isPhone(page), 'Phone format only');
+    await laidOutAlbum(page, 'Menu', 4);
+    const toolbar = page.getByRole('group', { name: 'Actions de mise en page' });
+    const tops = await toolbar
+      .locator(':scope > .button, :scope > .more-menu > .button')
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(tops.length).toBe(4);
+    expect(new Set(tops).size).toBe(1);
+    await expect(toolbar.getByRole('button', { name: 'Imprimer ou partager' })).toBeVisible();
+
+    const before = await page.getByTestId('page').count();
+    await page.getByRole('button', { name: "Plus d'actions" }).click();
+    const menu = page.getByRole('menu', { name: "Plus d'actions" });
+    await expect(menu.getByRole('menuitem')).toHaveText([
+      'Ajouter des pages',
+      'Replacer automatiquement',
+    ]);
+    await menu.getByRole('menuitem', { name: 'Ajouter des pages' }).click();
+    await expect(page.getByTestId('page')).toHaveCount(before + 2);
+
+    // Back: closes the menu, then leaves the editor for the album (A-RM-01 not regressed)
+    await page.getByRole('button', { name: "Plus d'actions" }).click();
+    await expect(menu).toBeVisible();
+    await page.goBack();
+    await expect(menu).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: /Mise en page/ })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByTestId('album-summary')).toBeVisible();
   });
 });

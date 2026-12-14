@@ -47,12 +47,15 @@ test('RESP-02 the page editor fits tablets and phones', async ({ page }, testInf
   await albumWithPhotos(page, 'Mobile', 5);
   await page.getByRole('button', { name: 'Mettre en page' }).click();
   await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
-  await page.getByRole('button', { name: 'Double page suivante' }).click();
-  await expect(page.getByTestId('page')).toHaveCount(2);
+  if ((page.viewportSize()?.width ?? 1000) <= 600) {
+    // D-22: on a phone the cover and every page follow one another
+    await expect(page.getByTestId('page').first()).toBeVisible();
+    expect(await page.getByTestId('page').count()).toBeGreaterThan(2);
+  } else {
+    await page.getByRole('button', { name: 'Double page suivante' }).click();
+    await expect(page.getByTestId('page')).toHaveCount(2);
+  }
   await noHorizontalScroll(page);
-  const narrow = page.getByText('Pour mettre en page confortablement');
-  if ((page.viewportSize()?.width ?? 1000) <= 600) await expect(narrow).toBeVisible();
-  else await expect(narrow).toBeHidden();
   await testInfo.attach('editeur', { body: await page.screenshot(), contentType: 'image/png' });
 });
 

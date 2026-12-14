@@ -80,7 +80,7 @@ describe('Page editor (J3)', () => {
     expect(screen.getByTestId('spread-position')).toHaveTextContent('Couverture');
     expect(screen.getAllByTestId('page')).toHaveLength(1);
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByTestId('spread-position')).toHaveTextContent(/Pages 2-3 sur \d+/);
+    expect(screen.getByTestId('spread-position')).toHaveTextContent(/Pages 2–3 sur \d+/);
     expect(screen.getAllByTestId('page')).toHaveLength(2);
     expect(screen.getByTestId('unplaced-count')).toHaveTextContent(
       'Toutes les photos sont placées.',

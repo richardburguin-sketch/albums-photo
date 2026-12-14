@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { Fragment, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePhotoLabel } from '../library/PhotoTile';
 import type { PhotoRecord } from '../library/types';
@@ -263,10 +263,10 @@ export function PageView({
             </div>
           );
         }
-        return (
+        const field = (
           <textarea
             key={i}
-            className={className}
+            className={box.role === 'title' ? `${className} page__text--editable` : className}
             style={boxStyle(box)}
             value={value}
             rows={1}
@@ -276,6 +276,21 @@ export function PageView({
             onChange={(event) => onTextChange?.(i, event.target.value.replace(/\n/g, ' '))}
             onBlur={onTextBlur}
           />
+        );
+        if (box.role !== 'title') return field;
+        // The cover title says it can be changed: a pencil, and a touch opens the field (A-RM-08)
+        return (
+          <Fragment key={i}>
+            {field}
+            <span
+              className="page__edit"
+              aria-hidden="true"
+              data-testid="title-pencil"
+              style={{ left: `${box.x + box.w}%`, top: `${box.y}%` }}
+            >
+              ✎
+            </span>
+          </Fragment>
         );
       })}
     </div>

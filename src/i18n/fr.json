@@ -311,7 +311,9 @@
       "autofill": "Replacer automatiquement",
       "undoLabel": "Annuler la dernière action",
       "redoLabel": "Rétablir l'action annulée",
-      "export": "Imprimer ou partager"
+      "export": "Imprimer ou partager",
+      "more": "Plus d'actions",
+      "addPages": "Ajouter des pages"
     },
     "refill": {
       "title": "Remplir à nouveau automatiquement ?",
@@ -321,7 +323,7 @@
     },
     "spread": {
       "cover": "Couverture",
-      "pages": "Pages {{first}}-{{last}} sur {{total}}",
+      "pages": "Pages {{first}}–{{last}} sur {{total}}",
       "page": "Page {{first}} sur {{total}}",
       "stripLabel": "Doubles pages du livre",
       "previous": "Double page précédente",
@@ -391,7 +393,6 @@
       "placedLabel": "{{photo}}, déjà placée",
       "selectFirst": "Pour placer une photo, choisissez d'abord une case de la page."
     },
-    "narrow": "Pour mettre en page confortablement, préférez un ordinateur ou une tablette.",
     "toast": {
       "filled": "Enregistré, pour toujours."
     },

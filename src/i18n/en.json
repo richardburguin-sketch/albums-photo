@@ -311,7 +311,9 @@
       "autofill": "Re-place automatically",
       "undoLabel": "Undo the last action",
       "redoLabel": "Redo the undone action",
-      "export": "Print or share"
+      "export": "Print or share",
+      "more": "More actions",
+      "addPages": "Add pages"
     },
     "refill": {
       "title": "Auto-fill again?",
@@ -321,7 +323,7 @@
     },
     "spread": {
       "cover": "Cover",
-      "pages": "Pages {{first}}-{{last}} of {{total}}",
+      "pages": "Pages {{first}}–{{last}} of {{total}}",
       "page": "Page {{first}} of {{total}}",
       "stripLabel": "Spreads of the book",
       "previous": "Previous spread",
@@ -391,7 +393,6 @@
       "placedLabel": "{{photo}}, already placed",
       "selectFirst": "To place a photo, first choose a slot on the page."
     },
-    "narrow": "For a comfortable layout, prefer a computer or a tablet.",
     "toast": {
       "filled": "Saved, forever."
     },
