@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
 
+/** Focus that came from the keyboard (not from a touch or a click), as the browser shows it */
+const keyboardFocus = (element: Element): boolean => {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    return true; // Old browser: behave as before
+  }
+};
+
 /** Screens where the top of the page folds away while browsing (A-J3-01): tablets and phones */
 export const AUTO_HIDE_QUERY = '(max-width: 900px)';
 const HIDE_AFTER = 120; // px scrolled from the top before the bars may fold away
@@ -51,16 +60,19 @@ export function useAutoHideChrome(resetKey: string): boolean {
       // Horizontal strips (navigation, page strip) do not change scrollTop: ignored
       if (before === undefined || before === top) return;
       if (performance.now() < quietUntil) return;
-      const chromeHasFocus = document.activeElement?.closest('.appbar, .sidebar') !== null;
+      // Only a keyboard user in the bars keeps them; a touched tab keeps the focus too, but must
+      // not stop the bars from folding away (A-J35-03)
+      const active = document.activeElement;
+      const chromeHasFocus = !!active?.closest('.appbar, .sidebar') && keyboardFocus(active);
       if (top < SHOW_NEAR_TOP || chromeHasFocus) set(false);
       else if (top - before > MIN_DELTA && top > HIDE_AFTER) set(true);
       else if (before - top > MIN_DELTA) set(false);
     };
     const onFocus = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
       if (
-        (event.target as HTMLElement | null)?.closest?.(
-          '.appbar, .sidebar, .library__header, .library__toolbar',
-        )
+        target?.closest?.('.appbar, .sidebar, .library__header, .library__toolbar') &&
+        keyboardFocus(target)
       )
         set(false);
     };

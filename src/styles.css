@@ -800,8 +800,9 @@ button:focus-visible {
 }
 .library__source-buttons {
   display: flex;
-  /* One line, always (A-RM-03) */
-  flex-wrap: nowrap;
+  /* One line whenever it fits (A-RM-03); with large text (phone setting) it wraps rather than
+     making the whole page wider than the screen (A-J35-03) */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--amb-space-2) var(--amb-space-4);

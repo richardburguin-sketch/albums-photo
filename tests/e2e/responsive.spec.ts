@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { albumWithPhotos } from './editor-helpers';
-import { loadFolder } from './helpers';
+import { choosePhotos, fixturePhotos, loadFolder } from './helpers';
 
 // EV-10: the main screens work on tablet (landscape, portrait) and phone formats
 async function noHorizontalScroll(page: Page) {
@@ -173,4 +173,46 @@ test('RESP-05 the folder buttons hold on one line, in French and in English (A-R
   await page.getByRole('radio', { name: /English|Anglais/ }).click();
   await expect(page.getByRole('button', { name: 'Add a folder' })).toBeVisible();
   await oneLine();
+});
+
+test('RESP-06 after touching a tab of the navigation, scrolling still folds the top away (A-J35-03)', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const viewport = page.viewportSize()!;
+  test.skip(viewport.width > 900, 'Nothing folds away on large screens');
+  await page.goto('./');
+  await loadFolder(page, undefined, 100_000);
+  await page.getByRole('button', { name: 'OK' }).click();
+  // The way Richard came: a touch on « Mes albums », then on « Ma bibliothèque »
+  const nav = page.getByRole('navigation', { name: 'Navigation principale' });
+  await nav.getByRole('button', { name: 'Mes albums' }).tap();
+  await nav.getByRole('button', { name: 'Ma bibliothèque' }).tap();
+  const gallery = page.locator('.gallery');
+  for (let i = 0; i < 4; i++) {
+    await gallery.evaluate((el) => el.scrollBy(0, 150));
+    await page.waitForTimeout(120);
+  }
+  await expect
+    .poll(async () => (await page.locator('.appbar').boundingBox())?.height ?? 0)
+    .toBeLessThan(2);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test('RESP-07 with the phone set to large text, the library is never wider than the screen (A-J35-03)', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('./');
+  await choosePhotos(page, fixturePhotos(6));
+  for (const size of ['130%', '150%']) {
+    await page.evaluate((s) => (document.documentElement.style.fontSize = s), size);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, size).toBeLessThanOrEqual(1);
+  }
 });

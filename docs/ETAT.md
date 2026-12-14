@@ -5,7 +5,7 @@
 | Champ | Valeur |
 |---|---|
 | Mise à jour | 14/12/2026, 11 h |
-| Version en ligne | **0.7.0** puis 0.7.1 et 0.7.2 (A-J35-02 : message « analyse interrompue » sur une ligne, replié, ✕) et 0.7.3, 0.7.4 (EV-30 : accueil réaligné, une phrase de confiance) – https://richardburguin-sketch.github.io/ambrea/ (PR #14 fusionnée le 14/12, déploiement réussi ; contrôle de mise en ligne TF-J35-00 à faire) |
+| Version en ligne | **0.7.0** puis 0.7.1 et 0.7.2 (A-J35-02 : message « analyse interrompue » sur une ligne, replié, ✕) 0.7.3, 0.7.4 (EV-30 : accueil réaligné, une phrase de confiance) et 0.7.5 (A-J35-03 : repli du haut, grand texte) – https://richardburguin-sketch.github.io/ambrea/ (PR #14 fusionnée le 14/12, déploiement réussi ; contrôle de mise en ligne TF-J35-00 à faire) |
 | Jalon en cours | **J3.5 – Smartphone first (v0.7.0)** : développé sur `feat/j3.5-smartphone-first` (4 lots, une seule PR) ; cas `[auto]` de TF-J3.5 automatisés (E2E-J35-01 à 08, PC et téléphone) ; relu hors contexte (0 bloquant), **fusionné** ; reste la recette humaine (TF-J35-00, 01, 03, 07, 10, 19) |
 | En attente aussi | **Nouvelle passe RM-J2 et RM-02 le 14 ou le 15/12 sur le téléphone de la testeuse** ; re-recette v0.4.2 (TF-J2-30 à 32) ; RM-04 et RM-05 |
 | J3 | Recetté le 13/12 (24 OK, 1 bloqué, 0 KO) ; correctif 0.5.1 (A-J3-02 à 05) ; clôture après RM-02 |
