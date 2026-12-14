@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
 import { albumWithPhotos } from './editor-helpers';
-import { choosePhotos, fixturePhotos } from './helpers';
+import path from 'node:path';
+import { choosePhotos, fixturePhotos, FIXTURES_DIR } from './helpers';
 
 // Campaign TF-J3.5 (docs/tests/campagne-TF-J3.5.md): the `[auto]` cases, phone first (D-17).
 // Runs on the phone format (412 × 915) and on the PC.
@@ -234,5 +235,63 @@ test.describe('Éditeur sur téléphone (D-22, A-RM-05 à 08)', () => {
     await expect(page.getByRole('heading', { level: 1, name: /Mise en page/ })).toBeVisible();
     await page.goBack();
     await expect(page.getByTestId('album-summary')).toBeVisible();
+  });
+});
+
+const SCREENSHOTS = [
+  'Screenshot_20240512-101010.png',
+  '20240601_120000.png',
+  'PANO_20240701_100000.jpg',
+].map((name) => path.join(FIXTURES_DIR, '..', 'screenshots', name));
+
+test.describe('Masquer (D-23, EV-22)', () => {
+  test('E2E-J35-07 screen captures are hidden; photos hidden by hand come back; kept after reload and in the backup (TF-J35-08, 09)', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.goto('./');
+    await choosePhotos(page, [...fixturePhotos(6), ...SCREENSHOTS]);
+    const tiles = page.locator('.tile__open');
+    // TF-J35-08: the 2 captures are not in the gallery; the panorama (real photo) is
+    await expect(tiles).toHaveCount(7);
+    const summary = page.getByTestId('library-summary');
+    await expect(summary).toContainText('7 photos');
+    await expect(page.getByTestId('hidden-summary')).toHaveText(/2 captures masquées · Afficher/);
+
+    // TF-J35-09: hide two photos by hand
+    await tiles.nth(0).click();
+    await tiles.nth(1).click();
+    await page.getByRole('button', { name: 'Masquer', exact: true }).click();
+    await expect(page.getByTestId('toast')).toContainText('2 photos masquées');
+    await expect(tiles).toHaveCount(5);
+    await expect(page.getByTestId('hidden-summary')).toContainText(
+      '2 captures masquées · 2 photos masquées',
+    );
+
+    await page.getByRole('radio', { name: 'Photos masquées' }).click();
+    await expect(tiles).toHaveCount(4);
+    await tiles.nth(0).click();
+    await page.getByRole('button', { name: 'Réafficher' }).click();
+    await expect(tiles).toHaveCount(3);
+    await page.getByRole('radio', { name: 'Toutes' }).click();
+    await expect(tiles).toHaveCount(6);
+
+    // Kept after a reload; nothing changed among Ambrea's copies
+    await page.reload();
+    await expect(page.locator('.tile__open')).toHaveCount(6);
+    await page.getByRole('radio', { name: 'Photos masquées' }).click();
+    await expect(page.locator('.tile__open')).toHaveCount(3);
+    expect(await copiesInOpfs(page)).toBe(9);
+
+    // And in the backup
+    await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Exporter une sauvegarde' }).click();
+    const backup = JSON.parse(await readFile((await (await downloading).path())!, 'utf8')) as {
+      visibility: Record<string, boolean>;
+    };
+    const values = Object.values(backup.visibility);
+    expect(values.filter((v) => v)).toHaveLength(1);
+    expect(values.filter((v) => !v)).toHaveLength(1);
   });
 });

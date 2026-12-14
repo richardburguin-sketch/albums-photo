@@ -9,6 +9,10 @@ import {
   DEFAULT_RATE,
 } from '../../src/indexing/estimate';
 import { formatBytes, formatDuration } from '../../src/i18n/format';
+import { isScreenshot, isScreenshotRecord } from '../../src/library/screenshots';
+import { filterPhotos, isHidden } from '../../src/library/store';
+import type { PhotoRecord } from '../../src/library/types';
+import { buildBackup, parseBackup } from '../../src/albums/backup';
 
 /** In memory: jsdom's File does not survive fake-indexeddb's cloning with its content */
 class MemoryCopyStore implements CopyStore {
@@ -104,5 +108,70 @@ describe('J3.5 – time estimate (EV-24)', () => {
     expect(formatDuration({ unit: 'min', value: 3 }, 'en')).toMatch(/^3\s+min$/);
     expect(formatBytes(85_400_000, 'fr')).toMatch(/^85\sMo$/);
     expect(formatBytes(1_200_000_000, 'en')).toBe('1.2 GB');
+  });
+});
+
+describe('J3.5 – hidden photos (D-23, EV-22)', () => {
+  const record = (over: Partial<PhotoRecord>): PhotoRecord => ({
+    id: `s|${over.name}`,
+    sourceId: 's',
+    path: over.name ?? '',
+    name: 'IMG.jpg',
+    size: 1,
+    lastModified: 1,
+    fingerprint: `f-${over.name}`,
+    takenAt: 0,
+    dateEstimated: false,
+    width: 4000,
+    height: 3000,
+    orientation: 1,
+    isPortrait: false,
+    status: 'ok',
+    favorite: false,
+    indexedAt: 0,
+    ...over,
+  });
+
+  it('UT-J35-06 finds screen captures by name, or by screen shape without a camera', () => {
+    expect(isScreenshot({ name: 'Screenshot_20240512-101010.png', width: 1, height: 1 })).toBe(
+      true,
+    );
+    expect(isScreenshot({ name: "Capture d'écran 2024-05-12.png", width: 1, height: 1 })).toBe(
+      true,
+    );
+    expect(
+      isScreenshot({ name: '20240601.png', width: 1080, height: 2400, hasCamera: false }),
+    ).toBe(true);
+    // A panorama from a camera, a photo without metadata in 4:3, an old record without the flag
+    expect(isScreenshot({ name: 'PANO.jpg', width: 6000, height: 2000, hasCamera: true })).toBe(
+      false,
+    );
+    expect(
+      isScreenshot({ name: 'IMG-WA0001.jpg', width: 1600, height: 1200, hasCamera: false }),
+    ).toBe(false);
+    expect(isScreenshotRecord(record({ name: 'Screenshot_1.png' }))).toBe(true);
+    expect(isScreenshotRecord(record({ name: 'old.png', width: 1080, height: 2400 }))).toBe(false);
+  });
+
+  it('UT-J35-07 a choice made by hand wins over the automatic one', () => {
+    const capture = record({ name: 'Screenshot_1.png', screenshot: true });
+    const photo = record({ name: 'IMG_1.jpg', screenshot: false });
+    const photos = [capture, photo];
+    expect(filterPhotos(photos, 'all').map((p) => p.name)).toEqual(['IMG_1.jpg']);
+    expect(filterPhotos(photos, 'hidden').map((p) => p.name)).toEqual(['Screenshot_1.png']);
+    const visibility = { 'f-Screenshot_1.png': false, 'f-IMG_1.jpg': true };
+    expect(isHidden(capture, visibility)).toBe(false);
+    expect(filterPhotos(photos, 'all', visibility).map((p) => p.name)).toEqual([
+      'Screenshot_1.png',
+    ]);
+  });
+
+  it('UT-J35-08 the backup keeps the hidden photos, and reads only valid entries', () => {
+    const ok = 'a'.repeat(64);
+    const text = JSON.stringify({
+      ...buildBackup([], [], new Date(0), { [ok]: true }),
+      visibility: { [ok]: true, nope: true, ['b'.repeat(64)]: 'yes' },
+    });
+    expect(parseBackup(text).visibility).toEqual({ [ok]: true });
   });
 });

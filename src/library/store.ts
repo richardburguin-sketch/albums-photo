@@ -12,6 +12,7 @@ import type { IndexingStateRecord, PhotoRecord, SourceKind, SourceRecord } from 
 import { rememberRate } from '../indexing/estimate';
 import { DEVICE_SOURCE_ID, DevicePhotosSource } from '../sources/DevicePhotosSource';
 import { usageCount } from './usage';
+import { isScreenshotRecord } from './screenshots';
 
 export type LibraryFilter = 'all' | 'favorites' | 'unused' | 'hidden';
 
@@ -53,6 +54,14 @@ interface LibraryState {
    */
   removeSource(sourceId: string): Promise<boolean>;
   toggleFavorite(id: string): Promise<void>;
+  /**
+   * Hides photos, or shows them again (D-23). Followed by content fingerprint; nothing changes
+   * on the disk. A screen capture shown again stays in view.
+   */
+  setHidden(ids: string[], hidden: boolean): Promise<void>;
+  /** Photos hidden or shown again by hand, by fingerprint (backup, D-23) */
+  visibility: Record<string, boolean>;
+  importVisibility(entries: Record<string, boolean>): Promise<void>;
   /** Adds favourites from a backup (fingerprints) */
   importFavorites(fingerprints: string[]): Promise<void>;
   setFilter(filter: LibraryFilter): void;
@@ -72,11 +81,28 @@ export function setIndexerFactory(factory: () => Indexer): void {
   indexerFactory = factory;
 }
 
-/** Photos shown with the current filter, in gallery order. */
-export function filterPhotos(photos: PhotoRecord[], filter: LibraryFilter): PhotoRecord[] {
-  if (filter === 'favorites') return photos.filter((p) => p.favorite);
-  if (filter === 'unused') return photos.filter((p) => usageCount(p) === 0);
-  return photos;
+/**
+ * Is a photo hidden (D-23)? A choice made by hand wins; otherwise screen captures are hidden.
+ */
+export function isHidden(photo: PhotoRecord, visibility: Record<string, boolean>): boolean {
+  const chosen = photo.fingerprint ? visibility[photo.fingerprint] : undefined;
+  return chosen ?? isScreenshotRecord(photo);
+}
+
+/**
+ * Photos shown with the current filter, in gallery order. Hidden photos only appear under
+ * « Photos masquées » (D-23).
+ */
+export function filterPhotos(
+  photos: PhotoRecord[],
+  filter: LibraryFilter,
+  visibility: Record<string, boolean> = {},
+): PhotoRecord[] {
+  if (filter === 'hidden') return photos.filter((p) => isHidden(p, visibility));
+  const shown = photos.filter((p) => !isHidden(p, visibility));
+  if (filter === 'favorites') return shown.filter((p) => p.favorite);
+  if (filter === 'unused') return shown.filter((p) => usageCount(p) === 0);
+  return shown;
 }
 
 /**
@@ -156,14 +182,16 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   indexing: IDLE,
   interrupted: [],
   error: null,
+  visibility: {},
 
   async load() {
     const db = await getDb();
-    const [stored, sources, interrupted, favorites] = await Promise.all([
+    const [stored, sources, interrupted, favorites, visibility] = await Promise.all([
       db.getAll('photos'),
       restoreSources(),
       interruptedIndexings(),
       db.getAll('favorites'),
+      db.getAll('visibility'),
     ]);
     favoriteSet.clear();
     for (const favorite of favorites) favoriteSet.add(favorite.fingerprint);
@@ -180,7 +208,13 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       ...state,
       done: Math.min(state.total, Math.max(state.done, counts.get(state.sourceId) ?? 0)),
     }));
-    set({ ready: true, photos: photos.sort(comparePhotos), sources, interrupted: resumable });
+    set({
+      ready: true,
+      photos: photos.sort(comparePhotos),
+      sources,
+      interrupted: resumable,
+      visibility: Object.fromEntries(visibility.map((v) => [v.fingerprint, v.hidden])),
+    });
   },
 
   async indexFolder(source) {
@@ -327,6 +361,39 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     else await db.delete('favorites', fingerprint);
   },
 
+  async setHidden(ids, hidden) {
+    const wanted = new Set(ids);
+    const fingerprints = new Set(
+      get()
+        .photos.filter((p) => wanted.has(p.id) && p.fingerprint)
+        .map((p) => p.fingerprint!),
+    );
+    if (fingerprints.size === 0) return;
+    set((s) => {
+      const visibility = { ...s.visibility };
+      for (const fingerprint of fingerprints) visibility[fingerprint] = hidden;
+      return { visibility };
+    });
+    const db = await getDb();
+    const tx = db.transaction('visibility', 'readwrite');
+    const now = Date.now();
+    for (const fingerprint of fingerprints)
+      void tx.store.put({ fingerprint, hidden, updatedAt: now });
+    await tx.done;
+  },
+
+  async importVisibility(entries) {
+    const list = Object.entries(entries);
+    if (list.length === 0) return;
+    set((s) => ({ visibility: { ...s.visibility, ...entries } }));
+    const db = await getDb();
+    const tx = db.transaction('visibility', 'readwrite');
+    const now = Date.now();
+    for (const [fingerprint, hidden] of list)
+      void tx.store.put({ fingerprint, hidden, updatedAt: now });
+    await tx.done;
+  },
+
   async importFavorites(fingerprints) {
     const db = await getDb();
     const tx = db.transaction('favorites', 'readwrite');
@@ -368,5 +435,6 @@ export function resetLibraryForTests(): void {
     indexing: IDLE,
     interrupted: [],
     error: null,
+    visibility: {},
   });
 }

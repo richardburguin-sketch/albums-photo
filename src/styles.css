@@ -429,6 +429,23 @@ button:focus-visible {
   color: var(--amb-text-muted);
   font-size: 0.9rem;
 }
+/* Phone: the filters on their own line, sliding sideways when they do not fit (D-23) */
+@media (max-width: 600px) {
+  .library__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--amb-space-2);
+  }
+  .library__toolbar .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .segmented__option {
+    flex: none;
+    white-space: nowrap;
+  }
+}
 .library__empty {
   margin: var(--amb-space-6) 0;
   padding: var(--amb-space-5);

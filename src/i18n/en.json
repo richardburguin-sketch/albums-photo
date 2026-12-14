@@ -55,7 +55,9 @@
       "favorites": "Favourites ★",
       "unused": "Never used",
       "noFavorites": "No favourites yet. Click the ☆ star on a photo to add it.",
-      "noUnused": "All your photos are already in an album."
+      "noUnused": "All your photos are already in an album.",
+      "hidden": "Hidden photos",
+      "noHidden": "No hidden photos."
     },
     "select": "Select",
     "selectHint": "Tap photos to choose them. Long press, double-click or Enter to enlarge.",
@@ -76,7 +78,18 @@
     "pickWhere": "You are in your library",
     "context_one": "My library · {{count}} photo",
     "context_other": "My library · {{count}} photos",
-    "pickPhotos": "Choose photos"
+    "pickPhotos": "Choose photos",
+    "hiddenCaptures_one": "{{count}} screenshot hidden",
+    "hiddenCaptures_other": "{{count}} screenshots hidden",
+    "hiddenPhotos_one": "{{count}} photo hidden",
+    "hiddenPhotos_other": "{{count}} photos hidden",
+    "showHidden": "Show",
+    "hide": "Hide",
+    "unhide": "Show again",
+    "hiddenToast_one": "{{count}} photo hidden. Find it in “Hidden photos”.",
+    "hiddenToast_other": "{{count}} photos hidden. Find them in “Hidden photos”.",
+    "unhiddenToast_one": "{{count}} photo shown again.",
+    "unhiddenToast_other": "{{count}} photos shown again."
   },
   "gallery": {
     "label": "Photos sorted by date",

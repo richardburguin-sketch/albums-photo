@@ -11,9 +11,10 @@ import { ContextBar } from '../ui/ContextBar';
 import { PhotoViewer } from './PhotoViewer';
 import { pickFolder, pickPhotos } from './folderPicker';
 import { FoldersDialog } from './FolderDialogs';
-import { dedupePhotos, filterPhotos, useLibrary, type LibraryFilter } from './store';
+import { dedupePhotos, filterPhotos, isHidden, useLibrary, type LibraryFilter } from './store';
+import { isScreenshotRecord } from './screenshots';
 
-const FILTERS: LibraryFilter[] = ['all', 'favorites', 'unused'];
+const FILTERS: LibraryFilter[] = ['all', 'favorites', 'unused', 'hidden'];
 
 /** "Ma bibliothèque": all indexed photos, by year and month. */
 export function LibraryView() {
@@ -48,25 +49,40 @@ export function LibraryView() {
     setSelected(new Set());
   }, [pickFor]);
 
-  // Photos hidden meanwhile (folder removed, identical copy now shown in its place) leave the selection, so the
-  // count on the button is always what will be added
-  useEffect(() => {
-    setSelected((current) => {
-      if (current.size === 0) return current;
-      const shown = new Set(photos.map((p) => p.id));
-      const kept = [...current].filter((id) => shown.has(id));
-      return kept.length === current.size ? current : new Set(kept);
-    });
-  }, [photos]);
+  const visibility = useLibrary((s) => s.visibility);
+  const setHidden = useLibrary((s) => s.setHidden);
 
   // `usage` is a dependency: "Jamais utilisées" changes when albums change
   const visible = useMemo(
-    () => filterPhotos(photos, filter),
+    () => filterPhotos(photos, filter, visibility),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [photos, filter, usage],
+    [photos, filter, usage, visibility],
   );
+  // Hidden photos (D-23): screen captures found automatically, and photos hidden by hand
+  const hidden = useMemo(() => {
+    let captures = 0;
+    let others = 0;
+    for (const p of photos) {
+      if (!isHidden(p, visibility)) continue;
+      if (isScreenshotRecord(p)) captures++;
+      else others++;
+    }
+    return { captures, others };
+  }, [photos, visibility]);
+
+  // Photos no longer on screen (folder removed, identical copy shown in their place, hidden, other
+  // filter) leave the selection, so the count on the buttons is always what will be changed
+  useEffect(() => {
+    setSelected((current) => {
+      if (current.size === 0) return current;
+      const shown = new Set(visible.map((p) => p.id));
+      const kept = [...current].filter((id) => shown.has(id));
+      return kept.length === current.size ? current : new Set(kept);
+    });
+  }, [visible]);
   const viewerIndex = viewerId ? visible.findIndex((p) => p.id === viewerId) : -1;
-  const supported = photos.filter((p) => p.status === 'ok').length;
+  const supported =
+    photos.filter((p) => p.status === 'ok').length - hidden.captures - hidden.others;
   const unsupported = photos.length - supported;
 
   const onOpen = useCallback(
@@ -108,6 +124,14 @@ export function LibraryView() {
     return result;
   };
 
+  /** « Masquer » / « Réafficher » (D-23): reversible, nothing is touched on the disk */
+  const hideSelected = async (hide: boolean) => {
+    const ids = [...selected];
+    await setHidden(ids, hide);
+    endSelection();
+    show(hide ? 'library.hiddenToast' : 'library.unhiddenToast', { count: ids.length });
+  };
+
   const finishPicking = async () => {
     if (!pickAlbum) return;
     await addTo(pickAlbum.id);
@@ -138,6 +162,29 @@ export function LibraryView() {
             {t('library.count', { count: supported })}
             {unsupported > 0 && ` · ${t('library.unsupportedCount', { count: unsupported })}`}
             {hiddenCopies > 0 && ` · ${t('library.hiddenCopies', { count: hiddenCopies })}`}
+            {(hidden.captures > 0 || hidden.others > 0) && (
+              <span data-testid="hidden-summary">
+                {' · '}
+                {[
+                  hidden.captures > 0 && t('library.hiddenCaptures', { count: hidden.captures }),
+                  hidden.others > 0 && t('library.hiddenPhotos', { count: hidden.others }),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                {filter !== 'hidden' && (
+                  <>
+                    {' · '}
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => setFilter('hidden')}
+                    >
+                      {t('library.showHidden')}
+                    </button>
+                  </>
+                )}
+              </span>
+            )}
             {sources.length > 0 && (
               <>
                 {' · '}
@@ -217,17 +264,32 @@ export function LibraryView() {
               </strong>
             </p>
             <div className="selection-bar__actions">
-              <button type="button" className="button button--secondary" onClick={endSelection}>
+              <button type="button" className="button button--quiet" onClick={endSelection}>
                 {t('library.clearSelection')}
               </button>
-              <button
-                type="button"
-                className="button"
-                disabled={selected.size === 0}
-                onClick={() => setChoosingAlbum(true)}
-              >
-                {t('library.addToAlbum')}
-              </button>
+              {filter === 'hidden' ? (
+                <button type="button" className="button" onClick={() => void hideSelected(false)}>
+                  {t('library.unhide')}
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="button button--secondary"
+                    onClick={() => void hideSelected(true)}
+                  >
+                    {t('library.hide')}
+                  </button>
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={selected.size === 0}
+                    onClick={() => setChoosingAlbum(true)}
+                  >
+                    {t('library.addToAlbum')}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -262,7 +324,11 @@ export function LibraryView() {
           {visible.length === 0 ? (
             <p className="library__empty">
               {t(
-                filter === 'favorites' ? 'library.filters.noFavorites' : 'library.filters.noUnused',
+                filter === 'favorites'
+                  ? 'library.filters.noFavorites'
+                  : filter === 'hidden'
+                    ? 'library.filters.noHidden'
+                    : 'library.filters.noUnused',
               )}
             </p>
           ) : (

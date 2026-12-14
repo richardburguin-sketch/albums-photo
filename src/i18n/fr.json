@@ -55,7 +55,9 @@
       "favorites": "Favoris ★",
       "unused": "Jamais utilisées",
       "noFavorites": "Aucun favori pour l'instant. Cliquez sur l'étoile ☆ d'une photo pour l'ajouter.",
-      "noUnused": "Toutes vos photos sont déjà dans un album."
+      "noUnused": "Toutes vos photos sont déjà dans un album.",
+      "hidden": "Photos masquées",
+      "noHidden": "Aucune photo masquée."
     },
     "select": "Sélectionner",
     "selectHint": "Touchez les photos pour les choisir. Appui long, double-clic ou Entrée pour agrandir.",
@@ -76,7 +78,18 @@
     "pickWhere": "Vous êtes dans votre bibliothèque",
     "context_one": "Ma bibliothèque · {{count}} photo",
     "context_other": "Ma bibliothèque · {{count}} photos",
-    "pickPhotos": "Choisir des photos"
+    "pickPhotos": "Choisir des photos",
+    "hiddenCaptures_one": "{{count}} capture masquée",
+    "hiddenCaptures_other": "{{count}} captures masquées",
+    "hiddenPhotos_one": "{{count}} photo masquée",
+    "hiddenPhotos_other": "{{count}} photos masquées",
+    "showHidden": "Afficher",
+    "hide": "Masquer",
+    "unhide": "Réafficher",
+    "hiddenToast_one": "{{count}} photo masquée. Retrouvez-la dans « Photos masquées ».",
+    "hiddenToast_other": "{{count}} photos masquées. Retrouvez-les dans « Photos masquées ».",
+    "unhiddenToast_one": "{{count}} photo réaffichée.",
+    "unhiddenToast_other": "{{count}} photos réaffichées."
   },
   "gallery": {
     "label": "Photos classées par date",

@@ -2,6 +2,7 @@ import { photoId, type PhotoRecord } from '../library/types';
 import { fingerprint } from './fingerprint';
 import { classifyFileName } from './formats';
 import { fallbackDate, readMetadata } from './metadata';
+import { isScreenshot } from '../library/screenshots';
 
 export interface IndexInput {
   sourceId: string;
@@ -61,6 +62,7 @@ export async function indexFile(
       isPortrait: meta.isPortrait,
       status: 'ok',
     };
+    record.screenshot = isScreenshot({ ...record, hasCamera: meta.hasCamera });
     if (!makeThumbnail) return { record, thumbnail: null };
     try {
       return { record, thumbnail: await makeThumbnail(file, record) };

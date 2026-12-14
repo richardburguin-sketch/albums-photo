@@ -15,9 +15,13 @@ export interface PhotoMetadata {
   height: number;
   orientation: number;
   isPortrait: boolean;
+  /** A camera maker or model is written in the metadata (a screen capture has none, D-23) */
+  hasCamera: boolean;
 }
 
 interface ExifTags {
+  Make?: string;
+  Model?: string;
   DateTimeOriginal?: Date;
   CreateDate?: Date;
   ModifyDate?: Date;
@@ -72,6 +76,8 @@ export async function readMetadata(
     try {
       tags = (await exifr.parse(header.buffer, {
         pick: [
+          'Make',
+          'Model',
           'DateTimeOriginal',
           'CreateDate',
           'ModifyDate',
@@ -109,5 +115,6 @@ export async function readMetadata(
     height,
     orientation,
     isPortrait: height > width,
+    hasCamera: Boolean(tags?.Make?.trim() || tags?.Model?.trim()),
   };
 }
