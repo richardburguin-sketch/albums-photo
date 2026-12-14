@@ -150,6 +150,12 @@ async function* walk(
   for (const entry of entries) {
     if (signal?.aborted) return;
     if (entry.name.startsWith('.')) continue;
+    // A folder name the browser could not decode comes back empty and points to the folder
+    // itself: following it never ends (A-J35-05). Skip it and count it as skipped.
+    if (entry.name === '') {
+      if (entry.kind === 'directory') counter.skipped++;
+      continue;
+    }
     const path = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.kind === 'directory') {
       if (isSystemFolder(entry.name)) continue;

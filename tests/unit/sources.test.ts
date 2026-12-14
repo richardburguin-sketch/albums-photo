@@ -172,6 +172,18 @@ describe('LocalFolderSource with unreadable folders', () => {
     expect(source.skippedFolders).toBe(1);
   });
 
+  it('CT-J35-05 skips a folder whose name came back empty instead of looping on it (A-J35-05)', async () => {
+    const children: object[] = [file('a.jpg')];
+    const root = dir('', children);
+    // The undecodable name points back to its parent: an endless loop if followed
+    children.push({ ...root, name: '' });
+    const source = new LocalFolderSource('d', root as unknown as ReadOnlyDirectoryHandle);
+    const paths: string[] = [];
+    for await (const entry of source.listFiles()) paths.push(entry.path);
+    expect(paths).toEqual(['a.jpg']);
+    expect(source.skippedFolders).toBe(1);
+  });
+
   it('fails with a technical error, not a crash, when the chosen folder itself is unreadable', async () => {
     const source = new LocalFolderSource(
       'd',
