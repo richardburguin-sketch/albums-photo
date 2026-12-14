@@ -1,6 +1,6 @@
 # Trajectoire Ambrea
 
-*v1.7 – 14/12/2026 (J3.5 développé, A-J35-01, EV-28, EV-29). Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
+*v1.8 – 14/12/2026 (mode sombre : D-24, EV-32, version 0.9). Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
 
 ## Grandes étapes
 
@@ -33,6 +33,7 @@
 | 0.7.4 | Accueil (EV-30, suite) | Une seule phrase de confiance sous les boutons : « Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais. » | En ligne après fusion, à recetter |
 | 0.7.5 | Correctif A-J35-03 | Le haut de la bibliothèque se replie de nouveau après un toucher sur un onglet ; plus de page plus large que l'écran avec un grand texte | En ligne après fusion, à recetter |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
+| 0.9 | Personnalisation | Mode sombre de l'interface, Auto / Clair / Sombre, pages d'album toujours claires (D-24, EV-32) ; polices des légendes et fonds de page stylisés libres de droits (cadrage du 14/12, lignes à reporter) | Planifiée, après la recette et les clôtures en attente |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
 ## Registre des évolutions
@@ -86,6 +87,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-J35-03 | Majeure (usage) – sur téléphone, après un toucher sur « Ma bibliothèque », le haut ne se repliait plus au défilement (l'onglet gardait le focus, pris pour un usage au clavier) ; avec un grand texte, la page débordait à droite | Richard (téléphone, 14/12) | 0.7.5 | Livrée, à recetter |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
 | EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
+| EV-32 | Mode sombre (D-24) : tokens sombres, choix Auto / Clair / Sombre, pages d'album toujours claires, contraste AA testé dans les deux thèmes | Richard (14/12) | 0.9 | Planifiée |
 
 ## Prochaines étapes
 
