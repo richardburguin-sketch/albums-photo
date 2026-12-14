@@ -18,7 +18,7 @@ import { Sidebar } from './Sidebar';
 
 /** « Démarrer en 3 étapes »: the path of the app as it is today (J3.5) */
 const STEPS = ['choose', 'keep', 'book'] as const;
-const APP_VERSION = '0.7.3';
+const APP_VERSION = '0.7.4';
 
 export function App() {
   const { t } = useTranslation();
@@ -135,9 +135,10 @@ export function App() {
                         {t('home.pickFolder')}
                       </button>
                     </div>
-                    <p className="home__hint">{t('home.pickFolderHint')}</p>
                   </>
                 )}
+                {/* One reassurance line, true for the local POC; to rewrite at the MVP (EV-31) */}
+                <p className="home__hint">{t('home.trust')}</p>
               </div>
               <section className="home__quickstart" aria-labelledby="home-quickstart">
                 <h2 id="home-quickstart">{t('home.quickstart.title')}</h2>
@@ -150,7 +151,6 @@ export function App() {
                   ))}
                 </ol>
               </section>
-              <p className="home__privacy">{t('home.privacy')}</p>
             </main>
           )}
           <footer className="footer">{t('footer.version', { version: APP_VERSION })}</footer>

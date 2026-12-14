@@ -13,9 +13,7 @@
     "enFull": "English"
   },
   "home": {
-    "privacy": "Your photos stay with you: nothing is sent over the Internet.",
     "pickFolder": "Add a folder",
-    "pickFolderHint": "Ambrea never changes your photos. Those you choose one by one are kept in this browser, so they are still there after you close it.",
     "empty": {
       "title": "Your first album is waiting.",
       "cta": "Create an album"
@@ -38,7 +36,8 @@
         "title": "Turn it into a book",
         "text": "Ambrea lays out the photos for you. All that is left is to print or share the album."
       }
-    }
+    },
+    "trust": "Your photos stay on your device, and Ambrea never changes them."
   },
   "nav": {
     "label": "Main navigation",
