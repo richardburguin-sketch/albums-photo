@@ -8,7 +8,7 @@ VUE="${AMBREA_PHOTOS_RO:-$HOME/ambrea-photos-lecture-seule}"
 case "${1:-ouvrir}" in
   ouvrir)
     mkdir -p "$VUE"
-    if ! mountpoint -q "$VUE"; then bindfs -r "$SRC" "$VUE"; fi
+    if ! mountpoint -q "$VUE"; then bindfs -r --no-allow-other "$SRC" "$VUE"; fi
     if touch "$VUE/.ambrea-essai-ecriture" 2> /dev/null; then
       rm -f "$VUE/.ambrea-essai-ecriture"
       echo "ERREUR : la vue accepte l'écriture, recette interdite" >&2
