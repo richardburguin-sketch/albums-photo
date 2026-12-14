@@ -135,7 +135,7 @@ export function PhotoViewer({
             aria-pressed={photo.favorite}
             onClick={() => onToggleFavorite(photo.id)}
           >
-            <span aria-hidden="true">{photo.favorite ? '★' : '☆'}</span>{' '}
+            <span aria-hidden="true">{photo.favorite ? '♥' : '♡'}</span>{' '}
             <span>{t('gallery.favorite')}</span>
           </button>
           <button ref={closeRef} type="button" className="viewer__close" onClick={onClose}>

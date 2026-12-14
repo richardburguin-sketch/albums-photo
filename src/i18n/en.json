@@ -52,9 +52,9 @@
     "filters": {
       "label": "Show",
       "all": "All",
-      "favorites": "Favourites ★",
+      "favorites": "Favourites",
       "unused": "Never used",
-      "noFavorites": "No favourites yet. Click the ☆ star on a photo to add it.",
+      "noFavorites": "No favourites yet. Open a photo large and touch ♡, or choose photos then “Favourite”.",
       "noUnused": "All your photos are already in an album.",
       "hidden": "Hidden photos",
       "noHidden": "No hidden photos."
@@ -89,7 +89,12 @@
     "hiddenToast_one": "{{count}} photo hidden. Find it in “Hidden photos”.",
     "hiddenToast_other": "{{count}} photos hidden. Find them in “Hidden photos”.",
     "unhiddenToast_one": "{{count}} photo shown again.",
-    "unhiddenToast_other": "{{count}} photos shown again."
+    "unhiddenToast_other": "{{count}} photos shown again.",
+    "favorite": "Favourite",
+    "favoriteToast_one": "{{count}} photo added to your favourites.",
+    "favoriteToast_other": "{{count}} photos added to your favourites.",
+    "unfavoriteToast_one": "{{count}} photo removed from your favourites.",
+    "unfavoriteToast_other": "{{count}} photos removed from your favourites."
   },
   "gallery": {
     "label": "Photos sorted by date",
@@ -104,7 +109,7 @@
     "favorite": "Favourite",
     "addFavorite": "Add to favourites (F key)",
     "removeFavorite": "Remove from favourites (F key)",
-    "keyboardHint": "Tip: arrow keys to move, Enter to enlarge, F to mark as favourite.",
+    "keyboardHint": "Tip: arrows to move, Enter to enlarge, F for a favourite.",
     "unknownDate": "Unknown date",
     "usage_one": "in {{count}} album",
     "usage_other": "in {{count}} albums",
@@ -265,12 +270,21 @@
       "square-20": "Square 20 × 20 cm",
       "help": "The format cannot be changed once the album is created.",
       "shown": "Format: {{format}}"
+    },
+    "favorites": {
+      "add": "Add my favourites from this period",
+      "from": "From",
+      "to": "To",
+      "count_one": "{{count}} favourite in this period",
+      "count_other": "{{count}} favourites in this period",
+      "added_one": "Album created with {{count}} favourite.",
+      "added_other": "Album created with {{count}} favourites."
     }
   },
   "backup": {
     "export": "Export a backup",
     "import": "Import a backup",
-    "hint": "The backup holds your albums and favourites, not your photos.",
+    "hint": "The backup holds your albums, your favourites and your hidden photos, not your photos.",
     "imported": "Backup imported: {{albums}} album(s), {{favorites}} favourite(s).",
     "invalid": "This file is not a valid Ambrea backup."
   },

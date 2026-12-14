@@ -1952,3 +1952,30 @@ textarea.page__text:focus {
   width: 100%;
   accent-color: var(--amb-resin);
 }
+
+/* « Ajouter mes coups de cœur de cette période » (D-19) */
+.period-choice {
+  margin: var(--amb-space-4) 0 0;
+  padding: 0;
+  border: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--amb-space-2);
+  min-height: var(--amb-touch-target);
+  cursor: pointer;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--amb-resin);
+}
+.period-choice__months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--amb-space-3);
+}
+.period-choice__months .field {
+  flex: 1 1 140px;
+}

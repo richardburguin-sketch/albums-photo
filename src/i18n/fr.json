@@ -52,9 +52,9 @@
     "filters": {
       "label": "Afficher",
       "all": "Toutes",
-      "favorites": "Favoris ★",
+      "favorites": "Coups de cœur",
       "unused": "Jamais utilisées",
-      "noFavorites": "Aucun favori pour l'instant. Cliquez sur l'étoile ☆ d'une photo pour l'ajouter.",
+      "noFavorites": "Aucun coup de cœur pour l'instant. Ouvrez une photo en grand et touchez ♡, ou choisissez des photos puis « Coup de cœur ».",
       "noUnused": "Toutes vos photos sont déjà dans un album.",
       "hidden": "Photos masquées",
       "noHidden": "Aucune photo masquée."
@@ -89,7 +89,12 @@
     "hiddenToast_one": "{{count}} photo masquée. Retrouvez-la dans « Photos masquées ».",
     "hiddenToast_other": "{{count}} photos masquées. Retrouvez-les dans « Photos masquées ».",
     "unhiddenToast_one": "{{count}} photo réaffichée.",
-    "unhiddenToast_other": "{{count}} photos réaffichées."
+    "unhiddenToast_other": "{{count}} photos réaffichées.",
+    "favorite": "Coup de cœur",
+    "favoriteToast_one": "{{count}} photo ajoutée à vos coups de cœur.",
+    "favoriteToast_other": "{{count}} photos ajoutées à vos coups de cœur.",
+    "unfavoriteToast_one": "{{count}} photo retirée de vos coups de cœur.",
+    "unfavoriteToast_other": "{{count}} photos retirées de vos coups de cœur."
   },
   "gallery": {
     "label": "Photos classées par date",
@@ -101,10 +106,10 @@
     "errorLabel": "{{name}}, photo illisible",
     "unsupported": "Format non pris en charge",
     "error": "Photo illisible",
-    "favorite": "Favori",
-    "addFavorite": "Ajouter aux favoris (touche F)",
-    "removeFavorite": "Retirer des favoris (touche F)",
-    "keyboardHint": "Astuce : flèches pour se déplacer, Entrée pour agrandir, F pour mettre en favori.",
+    "favorite": "Coup de cœur",
+    "addFavorite": "Ajouter aux coups de cœur (touche F)",
+    "removeFavorite": "Retirer des coups de cœur (touche F)",
+    "keyboardHint": "Astuce : flèches pour se déplacer, Entrée pour agrandir, F pour un coup de cœur.",
     "unknownDate": "Date inconnue",
     "usage_one": "dans {{count}} album",
     "usage_other": "dans {{count}} albums",
@@ -265,13 +270,22 @@
       "square-20": "Carré 20 × 20 cm",
       "help": "Le format ne peut plus être changé une fois l'album créé.",
       "shown": "Format : {{format}}"
+    },
+    "favorites": {
+      "add": "Ajouter mes coups de cœur de cette période",
+      "from": "Du mois de",
+      "to": "Au mois de",
+      "count_one": "{{count}} coup de cœur sur cette période",
+      "count_other": "{{count}} coups de cœur sur cette période",
+      "added_one": "Album créé avec {{count}} coup de cœur.",
+      "added_other": "Album créé avec {{count}} coups de cœur."
     }
   },
   "backup": {
     "export": "Exporter une sauvegarde",
     "import": "Importer une sauvegarde",
-    "hint": "La sauvegarde contient vos albums et vos favoris, pas vos photos.",
-    "imported": "Sauvegarde importée : {{albums}} album(s), {{favorites}} favori(s).",
+    "hint": "La sauvegarde contient vos albums, vos coups de cœur et vos photos masquées, pas vos photos.",
+    "imported": "Sauvegarde importée : {{albums}} album(s), {{favorites}} coup(s) de cœur.",
     "invalid": "Ce fichier n'est pas une sauvegarde Ambrea valide."
   },
   "folders": {
@@ -286,7 +300,7 @@
     "busy": "Analyse en cours : arrêtez-la avant de retirer ce dossier.",
     "close": "Fermer",
     "confirmTitle": "Retirer le dossier « {{name}} » d'Ambrea ?",
-    "confirmText": "Les photos restent sur votre disque : elles disparaissent seulement d'Ambrea. Vos albums et vos favoris sont conservés ; si vous rajoutez ce dossier, ses photos y reviendront.",
+    "confirmText": "Les photos restent sur votre disque : elles disparaissent seulement d'Ambrea. Vos albums et vos coups de cœur sont conservés ; si vous rajoutez ce dossier, ses photos y reviendront.",
     "confirm": "Retirer",
     "cancel": "Annuler",
     "removed": "Dossier retiré. Vos photos sont toujours sur votre disque.",

@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
-import { albumWithPhotos } from './editor-helpers';
+import { albumWithPhotos, layoutInDb } from './editor-helpers';
 import path from 'node:path';
-import { choosePhotos, fixturePhotos, FIXTURES_DIR } from './helpers';
+import { choosePhotos, fixturePhotos, FIXTURES_DIR, readManifest } from './helpers';
 
 // Campaign TF-J3.5 (docs/tests/campagne-TF-J3.5.md): the `[auto]` cases, phone first (D-17).
 // Runs on the phone format (412 × 915) and on the PC.
@@ -293,5 +293,111 @@ test.describe('Masquer (D-23, EV-22)', () => {
     const values = Object.values(backup.visibility);
     expect(values.filter((v) => v)).toHaveLength(1);
     expect(values.filter((v) => !v)).toHaveLength(1);
+  });
+});
+
+/** Synthetic photos of 2024, two taken in July – August and six at other times of the year */
+function summerAndOthers(): { files: string[]; summer: string[] } {
+  const all = readManifest().filter((e) => e.file.startsWith('2024/') && e.takenAt);
+  const month = (e: { takenAt?: string | null }) => new Date(e.takenAt!).getUTCMonth();
+  const summer = all.filter((e) => month(e) === 6 || month(e) === 7).slice(0, 2);
+  const others = all.filter((e) => month(e) < 5 || month(e) > 8).slice(0, 6);
+  const file = (e: { file: string }) => path.join(FIXTURES_DIR, e.file);
+  return {
+    files: [...summer, ...others].map(file),
+    summer: summer.map((e) => path.basename(e.file)),
+  };
+}
+
+async function favoriteFingerprints(page: Page): Promise<string[]> {
+  return page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const open = indexedDB.open('albums-photo');
+        open.onsuccess = () => {
+          const request = open.result
+            .transaction('favorites')
+            .objectStore('favorites')
+            .getAllKeys();
+          request.onsuccess = () => {
+            resolve(request.result as string[]);
+            open.result.close();
+          };
+        };
+      }),
+  );
+}
+
+test.describe('Coups de cœur (D-19, EV-25)', () => {
+  test('E2E-J35-08 heart in the large view and the selection; album of the summer favourites; full pages and cover (TF-J35-11 to 13)', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const { files, summer } = summerAndOthers();
+    await page.goto('./');
+    await choosePhotos(page, files);
+    // TF-J35-11: no heart on the thumbnails
+    await expect(page.locator('.tile__fav')).toHaveCount(0);
+    const tile = (name: string) => page.locator(`.tile__open[aria-label^="${name}"]`);
+
+    // In the large view
+    // Entrée enlarges (a double-click low on the screen would land on the selection bar)
+    await tile(summer[0]!).focus();
+    await page.keyboard.press('Enter');
+    const viewer = page.getByRole('dialog', { name: 'Photo en grand' });
+    await viewer.getByRole('button', { name: /Coup de cœur/ }).click();
+    await expect(viewer.getByRole('button', { name: /Coup de cœur/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await viewer.getByRole('button', { name: 'Fermer' }).click();
+
+    // Three more from the selection bar: one of the summer, two from other months
+    await tile(summer[1]!).click();
+    const labels = await page
+      .locator('.tile__open')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? ''));
+    const outside = labels.filter((l) => !summer.some((s) => l.startsWith(s))).slice(0, 2);
+    for (const label of outside)
+      await page.getByRole('button', { name: label, exact: true }).click();
+    await page.getByRole('button', { name: /Coup de cœur/ }).click();
+    await expect(page.getByTestId('toast')).toContainText('3 photos ajoutées à vos coups de cœur');
+    await page.getByRole('radio', { name: 'Coups de cœur' }).click();
+    await expect(page.locator('.tile__open')).toHaveCount(4);
+
+    // TF-J35-12: an album « Été » with the favourites of July – August only
+    await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
+    await page.getByRole('button', { name: 'Créer un album' }).click();
+    await page.getByLabel("Nom de l'album").fill('Été');
+    await page.getByLabel('Ajouter mes coups de cœur de cette période').check();
+    await page.getByLabel('Du mois de').fill('2024-07');
+    await page.getByLabel('Au mois de').fill('2024-08');
+    await expect(page.getByTestId('favorites-count')).toHaveText(
+      '2 coups de cœur sur cette période',
+    );
+    await page.getByRole('button', { name: 'Créer', exact: true }).click();
+    await expect(page.getByTestId('album-photo')).toHaveCount(2);
+    for (const name of summer)
+      await expect(
+        page.getByTestId('album-photo').filter({ has: page.locator(`[aria-label^="${name}"]`) }),
+      ).toHaveCount(1);
+
+    // TF-J35-13: the automatic layout of an album of all 8 photos puts the favourites large
+    await page.getByRole('navigation').getByRole('button', { name: 'Ma bibliothèque' }).click();
+    await page.getByRole('radio', { name: 'Toutes' }).click();
+    await albumWithPhotos(page, 'Tout', 8);
+    await page.getByRole('button', { name: 'Mettre en page' }).click();
+    await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
+    const favorites = new Set(await favoriteFingerprints(page));
+    expect(favorites.size).toBe(4);
+    const layout = (await layoutInDb(page, 'Tout'))!;
+    expect(favorites.has(layout.pages[0]!.slots[0]!.fingerprint)).toBe(true);
+    const fullPages = layout.pages
+      .filter((p) => p.template === 'single-full')
+      .map((p) => p.slots[0]?.fingerprint);
+    for (const fingerprint of favorites) {
+      if (fingerprint === layout.pages[0]!.slots[0]!.fingerprint) continue;
+      expect(fullPages).toContain(fingerprint);
+    }
   });
 });

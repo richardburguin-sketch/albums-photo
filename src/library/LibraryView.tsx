@@ -124,6 +124,16 @@ export function LibraryView() {
     return result;
   };
 
+  // « Coup de cœur » (D-19): on when every chosen photo already is one, so a second touch undoes
+  const allFavorite = selected.size > 0 && photos.every((p) => !selected.has(p.id) || p.favorite);
+  const setFavorites = useLibrary((s) => s.setFavorites);
+  const favoriteSelected = async () => {
+    const ids = [...selected];
+    await setFavorites(ids, !allFavorite);
+    endSelection();
+    show(allFavorite ? 'library.unfavoriteToast' : 'library.favoriteToast', { count: ids.length });
+  };
+
   /** « Masquer » / « Réafficher » (D-23): reversible, nothing is touched on the disk */
   const hideSelected = async (hide: boolean) => {
     const ids = [...selected];
@@ -279,6 +289,15 @@ export function LibraryView() {
                     onClick={() => void hideSelected(true)}
                   >
                     {t('library.hide')}
+                  </button>
+                  <button
+                    type="button"
+                    className="button button--secondary"
+                    aria-pressed={allFavorite}
+                    onClick={() => void favoriteSelected()}
+                  >
+                    <span aria-hidden="true">{allFavorite ? '♥' : '♡'}</span>{' '}
+                    {t('library.favorite')}
                   </button>
                   <button
                     type="button"

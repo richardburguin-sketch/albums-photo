@@ -207,6 +207,8 @@ export function unplaced(layout: Layout, fingerprints: string[]): string[] {
 export interface FillPhoto {
   fingerprint: string;
   takenAt: number;
+  /** « Coup de cœur » (D-19): a full page, and the cover */
+  favorite?: boolean;
 }
 
 /**
@@ -215,12 +217,16 @@ export interface FillPhoto {
  */
 export function fillPhotos(
   fingerprints: string[],
-  lookup: (fingerprint: string) => { takenAt: number } | undefined,
+  lookup: (fingerprint: string) => { takenAt: number; favorite?: boolean } | undefined,
 ): FillPhoto[] {
-  return fingerprints.map((fingerprint) => ({
-    fingerprint,
-    takenAt: lookup(fingerprint)?.takenAt ?? Number.MAX_SAFE_INTEGER,
-  }));
+  return fingerprints.map((fingerprint) => {
+    const photo = lookup(fingerprint);
+    return {
+      fingerprint,
+      takenAt: photo?.takenAt ?? Number.MAX_SAFE_INTEGER,
+      ...(photo?.favorite ? { favorite: true } : {}),
+    };
+  });
 }
 
 /** Order of the inside templates used by the automatic fill, so the book has some rhythm. */
@@ -244,24 +250,35 @@ const SPLIT: Partial<Record<TemplateId, [TemplateId, TemplateId]>> = {
 };
 
 /**
- * Lays every photo out once, in chronological order: the first photo on the cover, then pages
- * that follow a rhythm of templates. The number of inside pages is always even, at least two.
+ * Lays every photo out once, in chronological order: a photo on the cover, then pages that
+ * follow a rhythm of templates. The number of inside pages is always even, at least two.
+ * Favourites (« coups de cœur », D-19) get a full page, and the first one goes on the cover.
  */
 export function autoFill(photos: FillPhoto[]): Layout {
   const ordered = [...photos].sort(
     (a, b) => a.takenAt - b.takenAt || a.fingerprint.localeCompare(b.fingerprint),
   );
   const cover = emptyPage('cover');
-  const first = ordered.shift();
+  const favoriteAt = ordered.findIndex((p) => p.favorite);
+  const [first] = ordered.splice(Math.max(0, favoriteAt), 1);
   if (first) cover.slots[0] = { fingerprint: first.fingerprint, crop: CENTERED };
 
   const inside: Page[] = [];
   let step = 0;
   while (ordered.length > 0) {
+    if (ordered[0]!.favorite) {
+      const page = emptyPage('single-full');
+      page.slots = [{ fingerprint: ordered.shift()!.fingerprint, crop: CENTERED }];
+      inside.push(page);
+      continue;
+    }
+    // Photos before the next favourite: a favourite is never shrunk into a grid
+    const next = ordered.findIndex((p) => p.favorite);
+    const room = next < 0 ? ordered.length : next;
     let template = RHYTHM[step % RHYTHM.length]!;
     step += 1;
-    if (capacity(template) > ordered.length) {
-      template = ordered.length >= 2 ? 'two-side' : 'single-caption';
+    if (capacity(template) > room) {
+      template = room >= 2 ? 'two-side' : 'single-caption';
     }
     const page = emptyPage(template);
     page.slots = page.slots.map(() => {

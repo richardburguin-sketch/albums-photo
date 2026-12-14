@@ -13,6 +13,8 @@ import { isScreenshot, isScreenshotRecord } from '../../src/library/screenshots'
 import { filterPhotos, isHidden } from '../../src/library/store';
 import type { PhotoRecord } from '../../src/library/types';
 import { buildBackup, parseBackup } from '../../src/albums/backup';
+import { favoritesOfPeriod } from '../../src/albums/AlbumDialogs';
+import { autoFill } from '../../src/editor/layout';
 
 /** In memory: jsdom's File does not survive fake-indexeddb's cloning with its content */
 class MemoryCopyStore implements CopyStore {
@@ -173,5 +175,70 @@ describe('J3.5 – hidden photos (D-23, EV-22)', () => {
       visibility: { [ok]: true, nope: true, ['b'.repeat(64)]: 'yes' },
     });
     expect(parseBackup(text).visibility).toEqual({ [ok]: true });
+  });
+});
+
+describe('J3.5 – favourites in the automatic layout (D-19, EV-25)', () => {
+  it('UT-J35-09 a favourite goes on the cover, the others on a full page, never in a grid', () => {
+    const photos = Array.from({ length: 12 }, (_, i) => ({
+      fingerprint: `p${String(i).padStart(2, '0')}`,
+      takenAt: i,
+      favorite: i === 3 || i === 6 || i === 9,
+    }));
+    const { pages } = autoFill(photos);
+    expect(pages[0]!.slots[0]!.fingerprint).toBe('p03');
+    for (const favorite of ['p06', 'p09']) {
+      const page = pages.find((p) => p.slots.some((s) => s?.fingerprint === favorite))!;
+      expect(page.template).toBe('single-full');
+    }
+    // Every photo placed once, an even number of inside pages
+    const placed = pages.flatMap((p) => p.slots.filter(Boolean).map((s) => s!.fingerprint));
+    expect(placed.sort()).toEqual(photos.map((p) => p.fingerprint));
+    expect((pages.length - 1) % 2).toBe(0);
+    // Without favourites, the first photo is on the cover, as before
+    expect(
+      autoFill(photos.map((p) => ({ ...p, favorite: false }))).pages[0]!.slots[0]!.fingerprint,
+    ).toBe('p00');
+  });
+
+  it('UT-J35-10 « Ajouter mes coups de cœur de cette période » takes only the favourites of those months', () => {
+    const day = (iso: string) => Date.parse(`${iso}T12:00:00Z`);
+    const photo = (name: string, iso: string, favorite: boolean): PhotoRecord => ({
+      id: `s|${name}`,
+      sourceId: 's',
+      path: name,
+      name,
+      size: 1,
+      lastModified: 1,
+      fingerprint: name.padEnd(64, '0'),
+      takenAt: day(iso),
+      dateEstimated: false,
+      width: 4000,
+      height: 3000,
+      orientation: 1,
+      isPortrait: false,
+      status: 'ok',
+      favorite,
+      indexedAt: 0,
+    });
+    const photos = [
+      photo('a', '2024-06-30', true),
+      photo('b', '2024-07-01', true),
+      photo('c', '2024-08-31', true),
+      photo('d', '2024-08-15', false),
+      photo('e', '2024-09-01', true),
+    ];
+    const names = (period: { from: string; to: string }) =>
+      favoritesOfPeriod(photos, {}, period).map((p) => p.name);
+    expect(names({ from: '2024-07', to: '2024-08' })).toEqual(['b', 'c']);
+    // Months given the wrong way round still work; a hidden favourite is left out
+    expect(names({ from: '2024-08', to: '2024-07' })).toEqual(['b', 'c']);
+    expect(
+      favoritesOfPeriod(
+        photos,
+        { ['b'.padEnd(64, '0')]: true },
+        { from: '2024-07', to: '2024-08' },
+      ).map((p) => p.name),
+    ).toEqual(['c']);
   });
 });

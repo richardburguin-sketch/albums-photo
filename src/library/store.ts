@@ -54,6 +54,8 @@ interface LibraryState {
    */
   removeSource(sourceId: string): Promise<boolean>;
   toggleFavorite(id: string): Promise<void>;
+  /** « Coup de cœur » on several photos at once, from the selection bar (D-19) */
+  setFavorites(ids: string[], favorite: boolean): Promise<void>;
   /**
    * Hides photos, or shows them again (D-23). Followed by content fingerprint; nothing changes
    * on the disk. A screen capture shown again stays in view.
@@ -359,6 +361,36 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     const db = await getDb();
     if (favorite) await db.put('favorites', { fingerprint, createdAt: Date.now() });
     else await db.delete('favorites', fingerprint);
+  },
+
+  async setFavorites(ids, favorite) {
+    const wanted = new Set(ids);
+    const fingerprints = new Set(
+      get()
+        .photos.filter((p) => wanted.has(p.id) && p.fingerprint)
+        .map((p) => p.fingerprint!),
+    );
+    if (fingerprints.size === 0) return;
+    for (const fingerprint of fingerprints) {
+      if (favorite) favoriteSet.add(fingerprint);
+      else favoriteSet.delete(fingerprint);
+    }
+    // Every copy of the same photo follows
+    set((s) => ({
+      photos: s.photos.map((p) =>
+        p.fingerprint && fingerprints.has(p.fingerprint) && p.favorite !== favorite
+          ? { ...p, favorite }
+          : p,
+      ),
+    }));
+    const db = await getDb();
+    const tx = db.transaction('favorites', 'readwrite');
+    const now = Date.now();
+    for (const fingerprint of fingerprints) {
+      if (favorite) void tx.store.put({ fingerprint, createdAt: now });
+      else void tx.store.delete(fingerprint);
+    }
+    await tx.done;
   },
 
   async setHidden(ids, hidden) {
