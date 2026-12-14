@@ -1,6 +1,6 @@
 # Harnais de pratiques Ambrea
 
-*v1.4 – 13/12/2026 – Richard Burguin et Claude*
+*v1.5 – 14/12/2026 – Richard Burguin et Claude*
 
 Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet. Chaque session commence par `docs/ETAT.md`. Le **mode économe** (§ 10) s'applique partout.
 
@@ -28,6 +28,7 @@ Un jalon n'est **terminé** que lorsque les 8 étapes sont faites. Le jalon suiv
 - Numéro de version de l'application incrémenté et visible dans le pied de page.
 - Relecture hors contexte faite, sans constat bloquant ouvert.
 - **Smartphone first (D-17)** : le parcours principal du jalon passe sur un vrai téléphone, d'une main, sans zoom, avec le bouton « Retour » du téléphone ; les E2E au format smartphone couvrent le retour arrière de chaque nouvel écran et les boutons principaux sur une ligne, en FR et en EN.
+- **Gestes réels et grand texte (v1.5)** : les E2E smartphone passent par des **touchers** (`tap`) sur la navigation, pas seulement des clics, et vérifient l'absence de défilement horizontal avec un texte agrandi à 130 % et 150 % (réglage courant sur les téléphones).
 - **Aucun écart sans trace** : tout écart au prompt, reste à faire ou idée née pendant le jalon figure au registre des évolutions de la Trajectoire, avec une version cible.
 
 ## 3. Les tests : quatre niveaux
@@ -138,6 +139,7 @@ Les valeurs sont reportées dans chaque rapport de jalon et résumées dans la T
 | 13/12/2026 | J2 | Richard a choisi `D:\` au lieu de `D:\Photos` : consigne pas assez précise ; sauvegarde demandée en milieu de campagne | Gestes décrits pas à pas dans la fenêtre Windows ; sauvegarde au début de chaque campagne | v1.2 |
 | 13/12/2026 | Pilotage | Consommation de tokens élevée : documents écrits 2 à 3 fois, contexte du projet lourd, captures en recette, longues conversations | Mode économe (§ 10) ; source unique Git ; PC local avec Claude Code | v1.3 |
 | 13/12/2026 | RM-J2 / RM-02 | Recette faite spontanément sur un smartphone Android : le bouton « Retour » faisait quitter Ambrea (anomalie majeure), non vue par les E2E smartphone | Smartphone first (D-17) dans la définition de « terminé » ; E2E retour arrière et boutons sur une ligne ; contrôle sur vrai téléphone avant chaque fiche | v1.4 |
+| 14/12/2026 | J3.5 (après mise en ligne) | Deux défauts vus par Richard sur son téléphone en 10 minutes, invisibles aux E2E : un onglet touché gardait le focus et bloquait le repli du haut ; le grand texte du téléphone élargissait la page. Développement fait dans le chat (session cloud) : efficace, mais chaque fusion demande un « OK » explicite | E2E avec touchers et grand texte (§ 2) ; le contrôle sur vrai téléphone se fait **juste après chaque mise en ligne**, avant la fiche ; § 10.3 : le développement peut se faire dans le chat, la fusion attend le « OK » de Richard | v1.5 |
 
 ## 10. Mode économe (v1.3)
 
@@ -159,7 +161,8 @@ Objectif : dépenser les tokens sur le produit, pas sur la duplication ni sur le
 ### 10.3 Conversations
 
 - **Une conversation par étape** (cadrage, développement, recette, clôture), qui démarre sur `docs/ETAT.md`. Pas de long fil qui enchaîne tout.
-- **Cadrage et décisions** : chat claude.ai (projet Ambrea). **Code, tests, documents** : Claude Code sur le PC local. **Recette** : Claude in Chrome, piloté depuis Claude Code ou le chat.
+- **Cadrage et décisions** : chat claude.ai (projet Ambrea). **Code, tests, documents** : Claude Code sur le PC local, ou le chat claude.ai avec le dépôt attaché (session cloud, utilisée pour J3.5 et ses correctifs 0.7.1 à 0.7.5). **Recette** : Claude in Chrome, piloté depuis Claude Code ou le chat.
+- **Fusion et mise en ligne** : Claude prépare la PR jusqu'à la CI verte, puis demande « Je fusionne la PR #n ? ». Il ne fusionne qu'après un « OK » explicite de Richard pour **cette** PR (un OK sur le correctif ne vaut pas mise en ligne).
 - Claude répond court : résultat, geste attendu, prochaine étape. Pas de récapitulatif de ce qui vient d'être fait. Richard peut répondre en un mot (« OK J3 », « go correctif A-J3-02 »).
 - Dans Claude Code : `/clear` entre deux tâches, `/compact` si une session s'allonge.
 
