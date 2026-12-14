@@ -202,7 +202,13 @@ describe('Interrupted analysis message (A-J35-02)', () => {
     });
     render(<IndexingPanel />);
     const banner = screen.getByTestId('interrupted-banner');
-    expect(banner).toHaveTextContent('Analyse de « Screenshots » interrompue (16 sur 51).');
+    // Short on screen; the folder stays known to screen readers and on hover
+    expect(banner.querySelector('p')?.firstChild?.textContent).toBe('Analyse interrompue (16/51)');
+    expect(banner).toHaveTextContent('Screenshots');
+    expect(banner.querySelector('p')).toHaveAttribute(
+      'title',
+      'Analyse de « Screenshots » interrompue (16 sur 51).',
+    );
     expect(within(banner).getByRole('button', { name: 'Reprendre' })).toBeInTheDocument();
     await user.click(within(banner).getByRole('button', { name: 'Ne plus afficher ce message' }));
     expect(screen.queryByTestId('interrupted-banner')).toBeNull();

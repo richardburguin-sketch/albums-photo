@@ -138,7 +138,9 @@
     "copyError": "Vos photos n'ont pas pu être gardées dans Ambrea : l'espace de ce téléphone est peut-être plein. Libérez de la place, puis choisissez-les à nouveau.",
     "interruptedShort": "Analyse de « {{folder}} » interrompue ({{done}} sur {{total}}).",
     "dismiss": "Ne plus afficher ce message",
-    "dismissed": "Message retiré. Pour finir l'analyse plus tard, ajoutez à nouveau ce dossier : les photos déjà analysées ne sont pas refaites."
+    "dismissed": "Message retiré. Pour finir l'analyse plus tard, ajoutez à nouveau ce dossier : les photos déjà analysées ne sont pas refaites.",
+    "interruptedBrief": "Analyse interrompue ({{done}}/{{total}})",
+    "interruptedNamed": "« {{folder}} » : analyse interrompue ({{done}}/{{total}})"
   },
   "viewer": {
     "label": "Photo en grand",
