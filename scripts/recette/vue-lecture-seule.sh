@@ -8,6 +8,8 @@ VUE="${AMBREA_PHOTOS_RO:-$HOME/ambrea-photos-lecture-seule}"
 case "${1:-ouvrir}" in
   ouvrir)
     mkdir -p "$VUE"
+    # Vue cassée (disque débranché puis rebranché) : on la referme avant de la rouvrir
+    if mountpoint -q "$VUE" && ! ls "$VUE" > /dev/null 2>&1; then fusermount3 -u "$VUE"; fi
     if ! mountpoint -q "$VUE"; then bindfs -r --no-allow-other "$SRC" "$VUE"; fi
     if touch "$VUE/.ambrea-essai-ecriture" 2> /dev/null; then
       rm -f "$VUE/.ambrea-essai-ecriture"
