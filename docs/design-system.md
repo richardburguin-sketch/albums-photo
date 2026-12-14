@@ -40,6 +40,29 @@
 
 Une couleur ne porte jamais seule une information : un état est toujours aussi écrit en toutes lettres (« Qualité insuffisante pour l'impression »).
 
+### 3.1 Mode sombre (D-24, v0.9 – proposition à valider à la mise en œuvre)
+
+Mêmes noms de tokens, redéfinis sous `[data-theme="dark"]` (et sous `prefers-color-scheme: dark` quand le choix est « Auto »). Aucune couleur écrite en dur ailleurs (UT-DS-01). Contrastes calculés sur le fond `--amb-white` sombre.
+
+| Token | Clair | Sombre | Contraste (sombre) |
+|---|---|---|---|
+| `--amb-white` | `#FDFDFC` | `#171412` | – |
+| `--amb-mist` | `#F4F3F1` | `#221E1B` | – |
+| `--amb-line` | `#E7E4E0` | `#3A3430` | – |
+| `--amb-ink` | `#2B2420` | `#EDE8E3` | 15,1:1 |
+| `--amb-stone` | `#6B6560` | `#A39C95` | 6,8:1 |
+| `--amb-resin` | `#7A4A1E` | `#E9B36A` | 9,7:1 (focus) |
+| `--amb-amber` | `#E8A33D` | `#E8A33D` (inchangé) | – |
+| `--amb-amber-soft` | `#FBEFD9` | `#3A2C18` | – |
+| `--amb-warning` | `#A15C07` | `#E89A4A` | 8,0:1 |
+
+Règles :
+- **Choix** : Auto (par défaut, suit le système) / Clair / Sombre, dans la barre d'application à côté du sélecteur FR | EN ; mémorisé dans le navigateur ; libellés via `t('…')`.
+- **Bouton principal** : fond ambre, texte toujours Ink **clair** `#2B2420` (7,1:1), dans les deux thèmes.
+- **Pages de l'album** : toujours claires (fond de page blanc, légendes en Ink clair), pour rester fidèles à l'impression ; seul le fond autour des pages passe en sombre.
+- **Logos** : vérifier la lisibilité de `AmbreaWordmark` et `AmbreaSymbol` sur fond sombre (variante de couleur du texte si besoin, via tokens).
+- **Tests** : UT-DS étendus au contraste AA des deux thèmes ; E2E avec `colorScheme: 'dark'` au format téléphone ; contrôle axe dans les deux thèmes.
+
 ## 4. Typographie
 
 | Rôle | Police | Taille | Graisse |

@@ -265,6 +265,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-21 | 14/12/2026 | **Cadrage J3.5 – photos choisies sur le téléphone** : le navigateur d'un téléphone ne permet pas de relire les originaux après un rechargement. Ambrea garde donc une **copie locale** des photos choisies avec « Choisir des photos », dans son espace privé du navigateur (stockage d'origine privé, persistant sur demande). Les originaux du téléphone ne sont jamais modifiés ; les copies sont supprimées quand on retire la source ; l'espace occupé est affiché. Les dossiers du PC (`D:`) restent lus sur place. La règle n° 5 du `CLAUDE.md` est précisée en conséquence | v0.7 ; EV-23 |
 | D-22 | 14/12/2026 | **Cadrage J3.5 – éditeur sur téléphone** : pages les unes sous les autres, défilement vertical, une page par ligne ; la double page reste sur tablette et PC, avec une planche de vignettes de toutes les pages | v0.7 ; A-RM-06, A-RM-07 |
 | D-23 | 14/12/2026 | **Cadrage J3.5 – captures d'écran masquées par défaut** : repérées automatiquement (nom du fichier, dimensions d'écran, absence d'appareil photo dans les métadonnées) et masquées, avec « N captures masquées · Afficher » ; toute photo peut être masquée à la main ; tout est réversible (filtre « Photos masquées ») et rien n'est touché sur le disque | v0.7 ; EV-22 |
+| D-24 | 14/12/2026 | **Mode sombre**, en v0.9 « Personnalisation » : par défaut, Ambrea suit le réglage du téléphone ou de l'ordinateur (`prefers-color-scheme`) ; un choix **Auto / Clair / Sombre** dans la barre d'application permet de changer, mémorisé dans le navigateur. **Interface seule** : les pages de l'album restent claires dans l'éditeur, pour un aperçu fidèle au livre imprimé. Un jeu de tokens `--amb-*` sombres complète le design system | Smartphone first (réglage du téléphone respecté) ; aucun texte en dur (libellés FR/EN) ; § 13.3 ; `docs/design-system.md` § 3.1 ; UT-DS étendus au contraste AA des deux thèmes ; campagne TF-v0.9 (clair, sombre, auto, formats téléphone) ; EV-32 |
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 
@@ -293,6 +294,8 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | `--amb-stone` | `#6B6560` | Texte secondaire |
 | `--amb-resin` | `#7A4A1E` | Texte d'accent, anneau de focus |
 | `--amb-amber` | `#E8A33D` | Logo, bouton principal, sélection – jamais pour du texte |
+
+**Mode sombre (D-24, v0.9)** : mêmes tokens, valeurs sombres définies dans `docs/design-system.md` § 3.1 ; les pages de l'album restent claires.
 
 Typographie : **Fraunces** (nom, titres, titres d'albums) et **Inter** (interface), hébergées dans l'application.
 
