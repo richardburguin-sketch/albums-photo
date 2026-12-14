@@ -436,3 +436,26 @@ test.describe('Clavier du téléphone (A-J35-06)', () => {
     await expect(page.getByRole('button', { name: /Ouvrir l'album Clavier/ })).toBeVisible();
   });
 });
+
+test.describe('Téléphone étroit, 360 px (A-J35-07)', () => {
+  test('E2E-J35-21 nothing is wider than a 360 px phone, editor toolbar included', async ({
+    page,
+  }) => {
+    test.skip(!isPhone(page), 'Phone format only');
+    await page.setViewportSize({ width: 360, height: 780 });
+    await laidOutAlbum(page, 'Étroit', 4);
+    const toolbar = page.getByRole('group', { name: 'Actions de mise en page' });
+    const tops = await toolbar
+      .locator(':scope > .button, :scope > .more-menu > .button')
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    const more = page.getByRole('button', { name: "Plus d'actions" });
+    const box = await more.boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+    for (const screen of ['editor', 'Mes albums', 'Ma bibliothèque']) {
+      if (screen !== 'editor') await page.getByRole('button', { name: screen }).first().click();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(overflow, screen).toBeLessThanOrEqual(0);
+    }
+  });
+});

@@ -1771,6 +1771,14 @@ textarea.page__text:focus {
   .editor__toolbar {
     flex-wrap: nowrap;
   }
+  /* A-J35-07: on a 360 px phone, « Imprimer ou partager » takes two lines instead of widening
+     the whole page (the « … » button went off screen) */
+  .editor__toolbar > .button:not(.button--secondary) {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.15;
+  }
   /* Choosing a photo for a box: the album's photos rise from the bottom of the screen */
   .panel--choosing {
     position: fixed;
