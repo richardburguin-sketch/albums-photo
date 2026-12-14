@@ -69,16 +69,19 @@ describe('Gallery', () => {
     expect(screen.getAllByTestId('month-heading')[0]).toHaveTextContent('décembre 2024');
   });
 
-  it('CT-04 toggles the favourite with a click and with the F key, persisted and filterable', async () => {
+  it('CT-04 toggles the favourite from the selection and with the F key, persisted and filterable', async () => {
     const user = userEvent.setup();
     await seedLibrary(makePhotos(30));
     render(<LibraryView />);
 
+    // D-19: no heart on the thumbnails any more
     const firstTile = screen.getAllByTestId('photo-tile')[0]!;
-    const star = within(firstTile).getByRole('button', { name: 'Favori' });
-    expect(star).toHaveAttribute('aria-pressed', 'false');
-    await user.click(star);
-    expect(star).toHaveAttribute('aria-pressed', 'true');
+    expect(within(firstTile).queryByRole('button', { name: 'Coup de cœur' })).toBeNull();
+    // Touch = select, then « Coup de cœur » in the selection bar
+    await user.click(within(firstTile).getByRole('button', { name: /IMG_0\.jpg/ }));
+    const heart = screen.getByRole('button', { name: /Coup de cœur/ });
+    expect(heart).toHaveAttribute('aria-pressed', 'false');
+    await user.click(heart);
 
     // F key on the second photo
     const secondTile = screen.getAllByTestId('photo-tile')[1]!;
@@ -86,10 +89,6 @@ describe('Gallery', () => {
       .getByRole('button', { name: /IMG_1\.jpg/ })
       .focus();
     await user.keyboard('f');
-    expect(within(secondTile).getByRole('button', { name: 'Favori' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
 
     // Persisted in IndexedDB, by content fingerprint since J2 (EV-08)
     await waitFor(async () => {
@@ -103,7 +102,7 @@ describe('Gallery', () => {
     });
 
     // "Favourites" filter shows exactly those two
-    await user.click(screen.getByRole('radio', { name: 'Favoris ★' }));
+    await user.click(screen.getByRole('radio', { name: 'Coups de cœur' }));
     expect(screen.getAllByTestId('photo-tile')).toHaveLength(2);
 
     // Un-favourite with F again: disappears from the filter

@@ -1,5 +1,6 @@
 import type { SourceRecord } from '../library/types';
 import { getDb } from '../storage/db';
+import { DEVICE_SOURCE_ID, DevicePhotosSource } from './DevicePhotosSource';
 import { LocalFolderSource, type ReadOnlyDirectoryHandle } from './LocalFolderSource';
 import type { PhotoSource } from './PhotoSource';
 
@@ -49,11 +50,27 @@ export async function localFolderSourceFor(
   return new LocalFolderSource(`folder:${crypto.randomUUID()}`, handle);
 }
 
-/** Restores the sources saved in IndexedDB. Folders whose access is still granted become live. */
+/** The source of the photos chosen one by one (D-21): there is only one, created on first use. */
+export function deviceSource(): DevicePhotosSource {
+  const known = live.get(DEVICE_SOURCE_ID);
+  if (known instanceof DevicePhotosSource) return known;
+  const source = new DevicePhotosSource();
+  registerSource(source);
+  return source;
+}
+
+/**
+ * Restores the sources saved in IndexedDB. Folders whose access is still granted become live;
+ * the photos chosen on the phone always are (Ambrea keeps its own copy, D-21).
+ */
 export async function restoreSources(): Promise<SourceRecord[]> {
   const db = await getDb();
   const records = await db.getAll('sources');
   for (const record of records) {
+    if (record.kind === 'device-copy') {
+      deviceSource();
+      continue;
+    }
     const source = LocalFolderSource.fromRecord(record);
     if (source && !live.has(record.id) && (await source.hasReadAccess().catch(() => false))) {
       registerSource(source);

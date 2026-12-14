@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Album, FavoriteRecord } from '../albums/types';
+import type { VisibilityRecord } from '../library/types';
 import type { IndexingStateRecord, PhotoRecord, SourceRecord } from '../library/types';
 
 /**
@@ -10,8 +11,19 @@ export const DB_NAME = 'albums-photo';
 /**
  * Bump and add a step in `upgrade` for every schema change (migrations from v1 on).
  * v2 (J2): albums, and favourites keyed by photo fingerprint.
+ * v3 (J3.5): copies of the photos chosen on a phone when OPFS is missing (D-21), and photos
+ * hidden or shown again by hand, keyed by fingerprint (D-23).
  */
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
+
+/** A photo chosen with « Choisir des photos », kept in the browser (fallback of OPFS, D-21). */
+export interface CopyRecord {
+  /** `${sourceId}|${path}` */
+  key: string;
+  sourceId: string;
+  path: string;
+  file: File;
+}
 
 export interface ThumbnailRecord {
   id: string;
@@ -25,6 +37,8 @@ export interface AlbumsDB extends DBSchema {
   indexingState: { key: string; value: IndexingStateRecord };
   albums: { key: string; value: Album };
   favorites: { key: string; value: FavoriteRecord };
+  copies: { key: string; value: CopyRecord; indexes: { bySource: string } };
+  visibility: { key: string; value: VisibilityRecord };
 }
 
 export type Database = IDBPDatabase<AlbumsDB>;
@@ -53,6 +67,11 @@ export function getDb(): Promise<Database> {
             }
           }
         }
+      }
+      if (oldVersion < 3) {
+        const copies = db.createObjectStore('copies', { keyPath: 'key' });
+        copies.createIndex('bySource', 'sourceId');
+        db.createObjectStore('visibility', { keyPath: 'fingerprint' });
       }
     },
   });

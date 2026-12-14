@@ -26,6 +26,8 @@ export interface BackupFile {
   exportedAt: string;
   albums: Album[];
   favorites: string[];
+  /** Since 0.7 (D-23): photos hidden (true) or shown again (false) by hand, by fingerprint */
+  visibility?: Record<string, boolean>;
 }
 
 export class BackupError extends Error {}
@@ -43,6 +45,7 @@ export function buildBackup(
   albums: Album[],
   favorites: Iterable<string>,
   now = new Date(),
+  visibility: Record<string, boolean> = {},
 ): BackupFile {
   return {
     app: 'ambrea',
@@ -51,6 +54,7 @@ export function buildBackup(
     exportedAt: now.toISOString(),
     albums,
     favorites: [...favorites].sort(),
+    visibility,
   };
 }
 
@@ -182,6 +186,13 @@ export function parseBackup(text: string): BackupFile {
   const favorites = data.favorites.filter(
     (f): f is string => typeof f === 'string' && FINGERPRINT.test(f),
   );
+  const visibility: Record<string, boolean> = {};
+  if (isRecord(data.visibility)) {
+    for (const [fingerprint, hidden] of Object.entries(data.visibility).slice(0, MAX_ITEMS * 10)) {
+      if (FINGERPRINT.test(fingerprint) && typeof hidden === 'boolean')
+        visibility[fingerprint] = hidden;
+    }
+  }
   return {
     app: 'ambrea',
     kind: 'backup',
@@ -189,6 +200,7 @@ export function parseBackup(text: string): BackupFile {
     exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt.slice(0, 40) : '',
     albums: data.albums.map(parseAlbum),
     favorites,
+    visibility,
   };
 }
 

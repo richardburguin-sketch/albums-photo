@@ -15,19 +15,20 @@
   "home": {
     "intro": "And here is what's coming soon:",
     "steps": {
-      "library": "Browse your photos from a folder on your computer",
+      "library": "Browse your photos, from your phone or a folder on your computer",
       "albums": "Create several albums and add your favourite photos",
       "editor": "Lay out pages with 1, 2 or 4-photo templates and captions",
       "export": "Export a print-ready PDF"
     },
-    "privacy": "Your photos stay on your computer: nothing is sent over the Internet.",
-    "pickFolder": "Choose my photo folder",
-    "pickFolderHint": "Your photos stay where they are: the app reads them without ever changing, moving or deleting them.",
+    "privacy": "Your photos stay with you: nothing is sent over the Internet.",
+    "pickFolder": "Add a folder",
+    "pickFolderHint": "Ambrea never changes your photos. Those you choose one by one are kept in this browser, so they are still there after you close it.",
     "empty": {
       "title": "Your first album is waiting.",
       "body": "Pick a few photos, choose a layout, and we take care of the rest.",
       "cta": "Create an album"
-    }
+    },
+    "pickPhotos": "Choose photos"
   },
   "nav": {
     "label": "Main navigation",
@@ -46,15 +47,17 @@
     "pickFolder": "Add a folder",
     "empty": {
       "title": "Your library is empty",
-      "text": "Choose the folder where your photos are, for example \"Pictures\" or an external drive."
+      "text": "Choose photos from your phone's gallery, or a folder on your computer."
     },
     "filters": {
       "label": "Show",
       "all": "All",
-      "favorites": "Favourites ★",
+      "favorites": "Favourites",
       "unused": "Never used",
-      "noFavorites": "No favourites yet. Click the ☆ star on a photo to add it.",
-      "noUnused": "All your photos are already in an album."
+      "noFavorites": "No favourites yet. Open a photo large and touch ♡, or choose photos then “Favourite”.",
+      "noUnused": "All your photos are already in an album.",
+      "hidden": "Hidden photos",
+      "noHidden": "No hidden photos."
     },
     "select": "Select",
     "selectHint": "Tap photos to choose them. Long press, double-click or Enter to enlarge.",
@@ -74,7 +77,24 @@
     "clearSelection": "Clear selection",
     "pickWhere": "You are in your library",
     "context_one": "My library · {{count}} photo",
-    "context_other": "My library · {{count}} photos"
+    "context_other": "My library · {{count}} photos",
+    "pickPhotos": "Choose photos",
+    "hiddenCaptures_one": "{{count}} screenshot hidden",
+    "hiddenCaptures_other": "{{count}} screenshots hidden",
+    "hiddenPhotos_one": "{{count}} photo hidden",
+    "hiddenPhotos_other": "{{count}} photos hidden",
+    "showHidden": "Show",
+    "hide": "Hide",
+    "unhide": "Show again",
+    "hiddenToast_one": "{{count}} photo hidden. Find it in “Hidden photos”.",
+    "hiddenToast_other": "{{count}} photos hidden. Find them in “Hidden photos”.",
+    "unhiddenToast_one": "{{count}} photo shown again.",
+    "unhiddenToast_other": "{{count}} photos shown again.",
+    "favorite": "Favourite",
+    "favoriteToast_one": "{{count}} photo added to your favourites.",
+    "favoriteToast_other": "{{count}} photos added to your favourites.",
+    "unfavoriteToast_one": "{{count}} photo removed from your favourites.",
+    "unfavoriteToast_other": "{{count}} photos removed from your favourites."
   },
   "gallery": {
     "label": "Photos sorted by date",
@@ -89,7 +109,7 @@
     "favorite": "Favourite",
     "addFavorite": "Add to favourites (F key)",
     "removeFavorite": "Remove from favourites (F key)",
-    "keyboardHint": "Tip: arrow keys to move, Enter to enlarge, F to mark as favourite.",
+    "keyboardHint": "Tip: arrows to move, Enter to enlarge, F for a favourite.",
     "unknownDate": "Unknown date",
     "usage_one": "in {{count}} album",
     "usage_other": "in {{count}} albums",
@@ -111,7 +131,12 @@
     "skippedFolders_other": "{{count}} folders could not be read and were skipped (system or protected folders).",
     "stop": "Stop the analysis",
     "stopping": "Stopping…",
-    "stoppedEarly": "Analysis stopped before the search was over: nothing was added. You can choose this folder later."
+    "stoppedEarly": "Analysis stopped before the search was over: nothing was added. You can choose this folder later.",
+    "copying": "Getting your photos ready…",
+    "estimate_one": "{{count}} photo · about {{duration}}",
+    "estimate_other": "{{count}} photos · about {{duration}}",
+    "remaining": "About {{duration}} left",
+    "copyError": "Your photos could not be kept in Ambrea: this phone's storage may be full. Free some space, then choose them again."
   },
   "viewer": {
     "label": "Large photo view",
@@ -246,19 +271,29 @@
       "square-20": "Square 20 × 20 cm",
       "help": "The format cannot be changed once the album is created.",
       "shown": "Format: {{format}}"
+    },
+    "favorites": {
+      "add": "Add my favourites from this period",
+      "from": "From",
+      "to": "To",
+      "count_one": "{{count}} favourite in this period",
+      "count_other": "{{count}} favourites in this period",
+      "added_one": "Album created with {{count}} favourite.",
+      "added_other": "Album created with {{count}} favourites.",
+      "legend": "Favourites from a period"
     }
   },
   "backup": {
     "export": "Export a backup",
     "import": "Import a backup",
-    "hint": "The backup holds your albums and favourites, not your photos.",
+    "hint": "The backup holds your albums, your favourites and your hidden photos, not your photos.",
     "imported": "Backup imported: {{albums}} album(s), {{favorites}} favourite(s).",
     "invalid": "This file is not a valid Ambrea backup."
   },
   "folders": {
     "manage": "My folders",
     "title": "My photo folders",
-    "intro": "The folders Ambrea reads to show your photos.",
+    "intro": "The folders and photos Ambrea shows you.",
     "count_one": "{{count}} photo",
     "count_other": "{{count}} photos",
     "driveRoot": "Root of a drive",
@@ -279,7 +314,12 @@
       "cancel": "Cancel",
       "dedupe": "Each photo will be shown only once: identical copies are grouped automatically."
     },
-    "removeError": "The folder could not be removed. Please try again."
+    "removeError": "The folder could not be removed. Please try again.",
+    "devicePhotos": "Phone photos",
+    "space": "{{size}} kept in Ambrea",
+    "confirmDeviceTitle": "Remove the phone photos from Ambrea?",
+    "confirmDeviceText": "Ambrea deletes the copies it kept and frees the space. The photos on your phone are not touched. Your albums and favourites are kept; if you choose these photos again, they will come back.",
+    "deviceRemoved": "Copies deleted, space freed. The photos on your phone are untouched."
   },
   "editor": {
     "open": "Lay out",
@@ -300,7 +340,9 @@
       "autofill": "Re-place automatically",
       "undoLabel": "Undo the last action",
       "redoLabel": "Redo the undone action",
-      "export": "Print or share"
+      "export": "Print or share",
+      "more": "More actions",
+      "addPages": "Add pages"
     },
     "refill": {
       "title": "Auto-fill again?",
@@ -310,7 +352,7 @@
     },
     "spread": {
       "cover": "Cover",
-      "pages": "Pages {{first}}-{{last}} of {{total}}",
+      "pages": "Pages {{first}}–{{last}} of {{total}}",
       "page": "Page {{first}} of {{total}}",
       "stripLabel": "Spreads of the book",
       "previous": "Previous spread",
@@ -380,7 +422,6 @@
       "placedLabel": "{{photo}}, already placed",
       "selectFirst": "To place a photo, first choose a slot on the page."
     },
-    "narrow": "For a comfortable layout, prefer a computer or a tablet.",
     "toast": {
       "filled": "Saved, forever."
     },
@@ -396,5 +437,11 @@
       "spreadPicked": "Spread picked up.",
       "spreadMoved": "Spread moved."
     }
+  },
+  "photos": {
+    "unsupportedSkipped_one": "{{count}} photo in a format not supported yet (iPhone, HEIC) was left aside.",
+    "unsupportedSkipped_other": "{{count}} photos in a format not supported yet (iPhone, HEIC) were left aside.",
+    "queued_one": "{{count}} photo will be added as soon as the current analysis ends.",
+    "queued_other": "{{count}} photos will be added as soon as the current analysis ends."
   }
 }

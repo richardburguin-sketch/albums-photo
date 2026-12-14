@@ -28,7 +28,7 @@ interface GalleryProps {
    * it, Entrée selects like Espace.
    */
   onEnlarge?(index: number): void;
-  /** Shows the ★ toggle and the F shortcut (default: when not selecting) */
+  /** F shortcut for « Coup de cœur » (default: when not selecting). No heart on the thumbnails (D-19) */
   allowFavorite?: boolean;
   selectedIds?: ReadonlySet<string>;
 }
@@ -255,25 +255,24 @@ export function Gallery({
                 </h3>
               )}
               {row.kind === 'photos' &&
-                photos
-                  .slice(row.start, row.end)
-                  .map((photo, offset) => (
-                    <PhotoTile
-                      key={photo.id}
-                      photo={photo}
-                      index={row.start + offset}
-                      size={tileSize}
-                      tabbable={row.start + offset === tabbableIndex}
-                      usage={photo.fingerprint ? (usage.get(photo.fingerprint) ?? 0) : 0}
-                      selecting={selecting}
-                      selected={selectedIds.has(photo.id)}
-                      onOpen={onOpen}
-                      onEnlarge={onEnlarge}
-                      allowFavorite={allowFavorite}
-                      onToggleFavorite={onToggleFavorite}
-                      onKeyDown={onTileKeyDown}
-                    />
-                  ))}
+                photos.slice(row.start, row.end).map((photo, offset) => (
+                  <PhotoTile
+                    key={photo.id}
+                    photo={photo}
+                    index={row.start + offset}
+                    size={tileSize}
+                    tabbable={row.start + offset === tabbableIndex}
+                    usage={photo.fingerprint ? (usage.get(photo.fingerprint) ?? 0) : 0}
+                    selecting={selecting}
+                    selected={selectedIds.has(photo.id)}
+                    onOpen={onOpen}
+                    onEnlarge={onEnlarge}
+                    // D-19: the heart is in the large view and the selection bar
+                    allowFavorite={false}
+                    onToggleFavorite={onToggleFavorite}
+                    onKeyDown={onTileKeyDown}
+                  />
+                ))}
             </div>
           );
         })}

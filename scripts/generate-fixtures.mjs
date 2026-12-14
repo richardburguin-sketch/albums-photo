@@ -123,6 +123,35 @@ export async function generateFixtures({ outDir, count = 300, seed = 42 }) {
   return manifest;
 }
 
+/**
+ * Synthetic screen captures and a panorama (D-23), in a folder of their own so the counts of the
+ * main fixtures do not change. Two captures are hidden by default, the panorama is not.
+ */
+export async function generateScreenshots({ outDir }) {
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(outDir, { recursive: true });
+  const png = (width, height, hue, label) =>
+    makeJpeg({ width, height, hue, label }).then((jpeg) => sharp(jpeg).png().toBuffer());
+  // Found by its name
+  await writeFile(
+    path.join(outDir, 'Screenshot_20240512-101010.png'),
+    await png(540, 1200, 30, 'capture'),
+  );
+  // Found by its screen shape, with no camera in its metadata
+  await writeFile(path.join(outDir, '20240601_120000.png'), await png(540, 1170, 90, 'écran'));
+  // A wide panorama taken with a camera: a real photo, never hidden
+  const pano = await makeJpeg({ width: 1800, height: 600, hue: 150, label: 'pano' });
+  await writeFile(
+    path.join(outDir, 'PANO_20240701_100000.jpg'),
+    withExif(pano, {
+      date: new Date(Date.UTC(2024, 6, 1, 10)),
+      orientation: 1,
+      width: 1800,
+      height: 600,
+    }),
+  );
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const arg = (name, fallback) => {
@@ -132,5 +161,6 @@ if (isMain) {
   const outDir = path.resolve(arg('out', 'tests/fixtures/photos'));
   const count = Number(arg('count', '300'));
   const manifest = await generateFixtures({ outDir, count });
-  console.log(`Generated ${manifest.length} fixture files in ${outDir}`);
+  await generateScreenshots({ outDir: path.join(path.dirname(outDir), 'screenshots') });
+  console.log(`Generated ${manifest.length} fixture files in ${outDir}, and screen captures`);
 }

@@ -34,11 +34,20 @@ export interface PhotoRecord {
   orientation: number;
   isPortrait: boolean;
   status: PhotoStatus;
+  /**
+   * Screen capture, found from the file name, the screen-like size and the missing camera in the
+   * metadata (D-23). Hidden by default. Missing on records indexed before 0.7 (name rule only).
+   */
+  screenshot?: boolean;
   favorite: boolean;
   indexedAt: number;
 }
 
-export type SourceKind = 'local-folder' | 'file-input';
+/**
+ * 'device-copy': photos chosen one by one (« Choisir des photos »), copied once in the browser's
+ * private storage because a phone cannot read them again after a reload (D-21).
+ */
+export type SourceKind = 'local-folder' | 'file-input' | 'device-copy';
 
 export interface SourceRecord {
   id: string;
@@ -60,3 +69,13 @@ export interface IndexingStateRecord {
 }
 
 export const photoId = (sourceId: string, path: string): string => `${sourceId}|${path}`;
+
+/**
+ * A photo hidden, or shown again, by hand (D-23). Keyed by content fingerprint like the
+ * favourites, so it survives a re-indexing. Without a record, screenshots are hidden.
+ */
+export interface VisibilityRecord {
+  fingerprint: string;
+  hidden: boolean;
+  updatedAt: number;
+}

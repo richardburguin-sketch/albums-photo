@@ -2,22 +2,37 @@ import { create } from 'zustand';
 import { indexSource, interruptedIndexings, type IndexingSummary } from '../indexing/controller';
 import { WorkerIndexer, type Indexer } from '../indexing/indexer';
 import type { PhotoSource } from '../sources/PhotoSource';
-import { restoreSources, saveSource, unregisterSource } from '../sources/registry';
+import { liveSource, restoreSources, saveSource, unregisterSource } from '../sources/registry';
 import { fallbackDate } from '../indexing/metadata';
 import { getDb } from '../storage/db';
 import { comparePhotos } from './grouping';
 import { useToast } from '../ui/toast';
 import { evictThumbnails } from './thumbnailCache';
-import type { IndexingStateRecord, PhotoRecord, SourceRecord } from './types';
+import type { IndexingStateRecord, PhotoRecord, SourceKind, SourceRecord } from './types';
+import { rememberRate } from '../indexing/estimate';
+import {
+  CopyFailedError,
+  DEVICE_SOURCE_ID,
+  DevicePhotosSource,
+} from '../sources/DevicePhotosSource';
 import { usageCount } from './usage';
+import { isScreenshotRecord } from './screenshots';
 
-export type LibraryFilter = 'all' | 'favorites' | 'unused';
+export type LibraryFilter = 'all' | 'favorites' | 'unused' | 'hidden';
 
 export interface IndexingView {
   status: 'idle' | 'scanning' | 'indexing' | 'done';
   done: number;
   total: number;
   sourceLabel: string;
+  sourceKind?: SourceKind;
+  /** Photos just chosen with « Choisir des photos », shown with an estimate before the copy (EV-24) */
+  chosen?: number;
+  /** Files to analyse in this run, and those analysed so far (EV-24) */
+  todo?: number;
+  processed?: number;
+  /** When the analysis itself started (after the listing), for the time left */
+  startedAt?: number;
   summary: IndexingSummary | null;
   /** "Arrêter l'analyse" clicked: the current batch finishes, then it stops */
   stopping?: boolean;
@@ -43,6 +58,16 @@ interface LibraryState {
    */
   removeSource(sourceId: string): Promise<boolean>;
   toggleFavorite(id: string): Promise<void>;
+  /** « Coup de cœur » on several photos at once, from the selection bar (D-19) */
+  setFavorites(ids: string[], favorite: boolean): Promise<void>;
+  /**
+   * Hides photos, or shows them again (D-23). Followed by content fingerprint; nothing changes
+   * on the disk. A screen capture shown again stays in view.
+   */
+  setHidden(ids: string[], hidden: boolean): Promise<void>;
+  /** Photos hidden or shown again by hand, by fingerprint (backup, D-23) */
+  visibility: Record<string, boolean>;
+  importVisibility(entries: Record<string, boolean>): Promise<void>;
   /** Adds favourites from a backup (fingerprints) */
   importFavorites(fingerprints: string[]): Promise<void>;
   setFilter(filter: LibraryFilter): void;
@@ -62,11 +87,28 @@ export function setIndexerFactory(factory: () => Indexer): void {
   indexerFactory = factory;
 }
 
-/** Photos shown with the current filter, in gallery order. */
-export function filterPhotos(photos: PhotoRecord[], filter: LibraryFilter): PhotoRecord[] {
-  if (filter === 'favorites') return photos.filter((p) => p.favorite);
-  if (filter === 'unused') return photos.filter((p) => usageCount(p) === 0);
-  return photos;
+/**
+ * Is a photo hidden (D-23)? A choice made by hand wins; otherwise screen captures are hidden.
+ */
+export function isHidden(photo: PhotoRecord, visibility: Record<string, boolean>): boolean {
+  const chosen = photo.fingerprint ? visibility[photo.fingerprint] : undefined;
+  return chosen ?? isScreenshotRecord(photo);
+}
+
+/**
+ * Photos shown with the current filter, in gallery order. Hidden photos only appear under
+ * « Photos masquées » (D-23).
+ */
+export function filterPhotos(
+  photos: PhotoRecord[],
+  filter: LibraryFilter,
+  visibility: Record<string, boolean> = {},
+): PhotoRecord[] {
+  if (filter === 'hidden') return photos.filter((p) => isHidden(p, visibility));
+  const shown = photos.filter((p) => !isHidden(p, visibility));
+  if (filter === 'favorites') return shown.filter((p) => p.favorite);
+  if (filter === 'unused') return shown.filter((p) => usageCount(p) === 0);
+  return shown;
 }
 
 /**
@@ -146,14 +188,16 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
   indexing: IDLE,
   interrupted: [],
   error: null,
+  visibility: {},
 
   async load() {
     const db = await getDb();
-    const [stored, sources, interrupted, favorites] = await Promise.all([
+    const [stored, sources, interrupted, favorites, visibility] = await Promise.all([
       db.getAll('photos'),
       restoreSources(),
       interruptedIndexings(),
       db.getAll('favorites'),
+      db.getAll('visibility'),
     ]);
     favoriteSet.clear();
     for (const favorite of favorites) favoriteSet.add(favorite.fingerprint);
@@ -170,7 +214,13 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       ...state,
       done: Math.min(state.total, Math.max(state.done, counts.get(state.sourceId) ?? 0)),
     }));
-    set({ ready: true, photos: photos.sort(comparePhotos), sources, interrupted: resumable });
+    set({
+      ready: true,
+      photos: photos.sort(comparePhotos),
+      sources,
+      interrupted: resumable,
+      visibility: Object.fromEntries(visibility.map((v) => [v.fingerprint, v.hidden])),
+    });
   },
 
   async indexFolder(source) {
@@ -184,7 +234,13 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     set((s) => ({
       sources: [...s.sources.filter((r) => r.id !== record.id), record],
       interrupted: s.interrupted.filter((i) => i.sourceId !== source.id),
-      indexing: { ...IDLE, status: 'scanning', sourceLabel: source.label },
+      indexing: {
+        ...IDLE,
+        status: 'scanning',
+        sourceLabel: source.label,
+        sourceKind: source.kind,
+        chosen: source instanceof DevicePhotosSource ? source.pendingCount : undefined,
+      },
       error: null,
     }));
 
@@ -203,8 +259,19 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       const summary = await indexSource(source, {
         indexer,
         signal: controller.signal,
-        onProgress: ({ phase, done, total }) =>
-          set((s) => ({ indexing: { ...s.indexing, status: phase, done, total } })),
+        onProgress: ({ phase, done, total, todo, processed }) =>
+          set((s) => ({
+            indexing: {
+              ...s.indexing,
+              status: phase,
+              done,
+              total,
+              todo,
+              processed,
+              startedAt:
+                phase === 'indexing' ? (s.indexing.startedAt ?? Date.now()) : s.indexing.startedAt,
+            },
+          })),
         onRecords: (records) => {
           buffer.push(...records);
           // The gallery fills up as photos arrive, without re-sorting on every single photo
@@ -227,6 +294,8 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
         }
         // Otherwise the "Reprendre" banner offers to finish later
       } else {
+        const startedAt = get().indexing.startedAt;
+        if (startedAt) rememberRate(summary.indexed, Date.now() - startedAt);
         set((s) => ({ indexing: { ...s.indexing, status: 'done', summary } }));
       }
     } catch (error) {
@@ -234,10 +303,27 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
       flush();
       // Technical details stay in the console; the user gets a translated message (A-02)
       console.error(error);
-      set({ indexing: IDLE, error: error instanceof Error ? error.message : String(error) });
+      set({
+        indexing: IDLE,
+        error:
+          error instanceof CopyFailedError
+            ? 'copy-failed'
+            : error instanceof Error
+              ? error.message
+              : String(error),
+      });
     } finally {
       indexer.dispose();
       if (currentIndexing?.controller === controller) currentIndexing = null;
+    }
+    // Photos chosen while another analysis was running: their turn now
+    const device = liveSource(DEVICE_SOURCE_ID);
+    if (
+      device instanceof DevicePhotosSource &&
+      device.pendingCount > 0 &&
+      !controller.signal.aborted
+    ) {
+      await get().indexFolder(device);
     }
   },
 
@@ -249,6 +335,10 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
 
   async removeSource(sourceId) {
     if (currentIndexing?.sourceId === sourceId) return false;
+    // Photos chosen on the phone: Ambrea's own copies are deleted first to free the space (D-21);
+    // if that fails, nothing else changes and the user is told (no orphan copies left behind)
+    const live = liveSource(sourceId);
+    if (live instanceof DevicePhotosSource) await live.removeCopies();
     const db = await getDb();
     const ids = await db.getAllKeysFromIndex('photos', 'bySource', sourceId);
     const tx = db.transaction(['photos', 'thumbnails', 'sources', 'indexingState'], 'readwrite');
@@ -284,6 +374,69 @@ export const useLibrary = create<LibraryState>()((set, get) => ({
     const db = await getDb();
     if (favorite) await db.put('favorites', { fingerprint, createdAt: Date.now() });
     else await db.delete('favorites', fingerprint);
+  },
+
+  async setFavorites(ids, favorite) {
+    const wanted = new Set(ids);
+    const fingerprints = new Set(
+      get()
+        .photos.filter((p) => wanted.has(p.id) && p.fingerprint)
+        .map((p) => p.fingerprint!),
+    );
+    if (fingerprints.size === 0) return;
+    for (const fingerprint of fingerprints) {
+      if (favorite) favoriteSet.add(fingerprint);
+      else favoriteSet.delete(fingerprint);
+    }
+    // Every copy of the same photo follows
+    set((s) => ({
+      photos: s.photos.map((p) =>
+        p.fingerprint && fingerprints.has(p.fingerprint) && p.favorite !== favorite
+          ? { ...p, favorite }
+          : p,
+      ),
+    }));
+    const db = await getDb();
+    const tx = db.transaction('favorites', 'readwrite');
+    const now = Date.now();
+    for (const fingerprint of fingerprints) {
+      if (favorite) void tx.store.put({ fingerprint, createdAt: now });
+      else void tx.store.delete(fingerprint);
+    }
+    await tx.done;
+  },
+
+  async setHidden(ids, hidden) {
+    const wanted = new Set(ids);
+    const fingerprints = new Set(
+      get()
+        .photos.filter((p) => wanted.has(p.id) && p.fingerprint)
+        .map((p) => p.fingerprint!),
+    );
+    if (fingerprints.size === 0) return;
+    set((s) => {
+      const visibility = { ...s.visibility };
+      for (const fingerprint of fingerprints) visibility[fingerprint] = hidden;
+      return { visibility };
+    });
+    const db = await getDb();
+    const tx = db.transaction('visibility', 'readwrite');
+    const now = Date.now();
+    for (const fingerprint of fingerprints)
+      void tx.store.put({ fingerprint, hidden, updatedAt: now });
+    await tx.done;
+  },
+
+  async importVisibility(entries) {
+    const list = Object.entries(entries);
+    if (list.length === 0) return;
+    set((s) => ({ visibility: { ...s.visibility, ...entries } }));
+    const db = await getDb();
+    const tx = db.transaction('visibility', 'readwrite');
+    const now = Date.now();
+    for (const [fingerprint, hidden] of list)
+      void tx.store.put({ fingerprint, hidden, updatedAt: now });
+    await tx.done;
   },
 
   async importFavorites(fingerprints) {
@@ -327,5 +480,6 @@ export function resetLibraryForTests(): void {
     indexing: IDLE,
     interrupted: [],
     error: null,
+    visibility: {},
   });
 }

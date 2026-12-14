@@ -15,19 +15,20 @@
   "home": {
     "intro": "Et voici ce qui arrive bientôt :",
     "steps": {
-      "library": "Parcourir vos photos depuis un dossier de votre ordinateur",
+      "library": "Parcourir vos photos, depuis votre téléphone ou un dossier de votre ordinateur",
       "albums": "Créer plusieurs albums et y ajouter vos photos préférées",
       "editor": "Mettre en page avec des modèles de 1, 2 ou 4 photos et des légendes",
       "export": "Exporter un PDF prêt à imprimer"
     },
-    "privacy": "Vos photos restent sur votre ordinateur : rien n'est envoyé sur Internet.",
-    "pickFolder": "Choisir mon dossier de photos",
-    "pickFolderHint": "Vos photos restent où elles sont : l'application les lit sans jamais les modifier, les déplacer ni les supprimer.",
+    "privacy": "Vos photos restent chez vous : rien n'est envoyé sur Internet.",
+    "pickFolder": "Ajouter un dossier",
+    "pickFolderHint": "Ambrea ne modifie jamais vos photos. Celles que vous choisissez une à une sont gardées dans ce navigateur, pour les retrouver même après l'avoir fermé.",
     "empty": {
       "title": "Votre premier album vous attend.",
       "body": "Choisissez quelques photos et une mise en page, on s'occupe du reste.",
       "cta": "Créer un album"
-    }
+    },
+    "pickPhotos": "Choisir des photos"
   },
   "nav": {
     "label": "Navigation principale",
@@ -46,15 +47,17 @@
     "pickFolder": "Ajouter un dossier",
     "empty": {
       "title": "Votre bibliothèque est vide",
-      "text": "Choisissez le dossier où se trouvent vos photos, par exemple « Images » ou un disque externe."
+      "text": "Choisissez des photos dans la galerie de votre téléphone, ou un dossier de votre ordinateur."
     },
     "filters": {
       "label": "Afficher",
       "all": "Toutes",
-      "favorites": "Favoris ★",
+      "favorites": "Coups de cœur",
       "unused": "Jamais utilisées",
-      "noFavorites": "Aucun favori pour l'instant. Cliquez sur l'étoile ☆ d'une photo pour l'ajouter.",
-      "noUnused": "Toutes vos photos sont déjà dans un album."
+      "noFavorites": "Aucun coup de cœur pour l'instant. Ouvrez une photo en grand et touchez ♡, ou choisissez des photos puis « Coup de cœur ».",
+      "noUnused": "Toutes vos photos sont déjà dans un album.",
+      "hidden": "Photos masquées",
+      "noHidden": "Aucune photo masquée."
     },
     "select": "Sélectionner",
     "selectHint": "Touchez les photos pour les choisir. Appui long, double-clic ou Entrée pour agrandir.",
@@ -74,7 +77,24 @@
     "clearSelection": "Tout désélectionner",
     "pickWhere": "Vous êtes dans votre bibliothèque",
     "context_one": "Ma bibliothèque · {{count}} photo",
-    "context_other": "Ma bibliothèque · {{count}} photos"
+    "context_other": "Ma bibliothèque · {{count}} photos",
+    "pickPhotos": "Choisir des photos",
+    "hiddenCaptures_one": "{{count}} capture masquée",
+    "hiddenCaptures_other": "{{count}} captures masquées",
+    "hiddenPhotos_one": "{{count}} photo masquée",
+    "hiddenPhotos_other": "{{count}} photos masquées",
+    "showHidden": "Afficher",
+    "hide": "Masquer",
+    "unhide": "Réafficher",
+    "hiddenToast_one": "{{count}} photo masquée. Retrouvez-la dans « Photos masquées ».",
+    "hiddenToast_other": "{{count}} photos masquées. Retrouvez-les dans « Photos masquées ».",
+    "unhiddenToast_one": "{{count}} photo réaffichée.",
+    "unhiddenToast_other": "{{count}} photos réaffichées.",
+    "favorite": "Coup de cœur",
+    "favoriteToast_one": "{{count}} photo ajoutée à vos coups de cœur.",
+    "favoriteToast_other": "{{count}} photos ajoutées à vos coups de cœur.",
+    "unfavoriteToast_one": "{{count}} photo retirée de vos coups de cœur.",
+    "unfavoriteToast_other": "{{count}} photos retirées de vos coups de cœur."
   },
   "gallery": {
     "label": "Photos classées par date",
@@ -86,10 +106,10 @@
     "errorLabel": "{{name}}, photo illisible",
     "unsupported": "Format non pris en charge",
     "error": "Photo illisible",
-    "favorite": "Favori",
-    "addFavorite": "Ajouter aux favoris (touche F)",
-    "removeFavorite": "Retirer des favoris (touche F)",
-    "keyboardHint": "Astuce : flèches pour se déplacer, Entrée pour agrandir, F pour mettre en favori.",
+    "favorite": "Coup de cœur",
+    "addFavorite": "Ajouter aux coups de cœur (touche F)",
+    "removeFavorite": "Retirer des coups de cœur (touche F)",
+    "keyboardHint": "Astuce : flèches pour se déplacer, Entrée pour agrandir, F pour un coup de cœur.",
     "unknownDate": "Date inconnue",
     "usage_one": "dans {{count}} album",
     "usage_other": "dans {{count}} albums",
@@ -111,7 +131,12 @@
     "skippedFolders_other": "{{count}} dossiers n'ont pas pu être lus et ont été ignorés (dossiers système ou protégés).",
     "stop": "Arrêter l'analyse",
     "stopping": "Arrêt en cours…",
-    "stoppedEarly": "Analyse arrêtée avant la fin de la recherche : rien n'a été ajouté. Vous pourrez choisir ce dossier plus tard."
+    "stoppedEarly": "Analyse arrêtée avant la fin de la recherche : rien n'a été ajouté. Vous pourrez choisir ce dossier plus tard.",
+    "copying": "Préparation de vos photos…",
+    "estimate_one": "{{count}} photo · environ {{duration}}",
+    "estimate_other": "{{count}} photos · environ {{duration}}",
+    "remaining": "Encore environ {{duration}}",
+    "copyError": "Vos photos n'ont pas pu être gardées dans Ambrea : l'espace de ce téléphone est peut-être plein. Libérez de la place, puis choisissez-les à nouveau."
   },
   "viewer": {
     "label": "Photo en grand",
@@ -246,19 +271,29 @@
       "square-20": "Carré 20 × 20 cm",
       "help": "Le format ne peut plus être changé une fois l'album créé.",
       "shown": "Format : {{format}}"
+    },
+    "favorites": {
+      "add": "Ajouter mes coups de cœur de cette période",
+      "from": "Du mois de",
+      "to": "Au mois de",
+      "count_one": "{{count}} coup de cœur sur cette période",
+      "count_other": "{{count}} coups de cœur sur cette période",
+      "added_one": "Album créé avec {{count}} coup de cœur.",
+      "added_other": "Album créé avec {{count}} coups de cœur.",
+      "legend": "Coups de cœur d'une période"
     }
   },
   "backup": {
     "export": "Exporter une sauvegarde",
     "import": "Importer une sauvegarde",
-    "hint": "La sauvegarde contient vos albums et vos favoris, pas vos photos.",
-    "imported": "Sauvegarde importée : {{albums}} album(s), {{favorites}} favori(s).",
+    "hint": "La sauvegarde contient vos albums, vos coups de cœur et vos photos masquées, pas vos photos.",
+    "imported": "Sauvegarde importée : {{albums}} album(s), {{favorites}} coup(s) de cœur.",
     "invalid": "Ce fichier n'est pas une sauvegarde Ambrea valide."
   },
   "folders": {
     "manage": "Mes dossiers",
     "title": "Mes dossiers de photos",
-    "intro": "Les dossiers qu'Ambrea lit pour afficher vos photos.",
+    "intro": "Les dossiers et les photos qu'Ambrea vous montre.",
     "count_one": "{{count}} photo",
     "count_other": "{{count}} photos",
     "driveRoot": "Racine d'un disque",
@@ -267,7 +302,7 @@
     "busy": "Analyse en cours : arrêtez-la avant de retirer ce dossier.",
     "close": "Fermer",
     "confirmTitle": "Retirer le dossier « {{name}} » d'Ambrea ?",
-    "confirmText": "Les photos restent sur votre disque : elles disparaissent seulement d'Ambrea. Vos albums et vos favoris sont conservés ; si vous rajoutez ce dossier, ses photos y reviendront.",
+    "confirmText": "Les photos restent sur votre disque : elles disparaissent seulement d'Ambrea. Vos albums et vos coups de cœur sont conservés ; si vous rajoutez ce dossier, ses photos y reviendront.",
     "confirm": "Retirer",
     "cancel": "Annuler",
     "removed": "Dossier retiré. Vos photos sont toujours sur votre disque.",
@@ -279,7 +314,12 @@
       "cancel": "Annuler",
       "dedupe": "Chaque photo ne s'affichera qu'une fois : les copies identiques sont regroupées automatiquement."
     },
-    "removeError": "Le dossier n'a pas pu être retiré. Réessayez."
+    "removeError": "Le dossier n'a pas pu être retiré. Réessayez.",
+    "devicePhotos": "Photos du téléphone",
+    "space": "{{size}} gardés dans Ambrea",
+    "confirmDeviceTitle": "Retirer les photos du téléphone d'Ambrea ?",
+    "confirmDeviceText": "Ambrea supprime les copies qu'il avait gardées et libère l'espace. Les photos de votre téléphone ne sont pas touchées. Vos albums et vos coups de cœur sont conservés ; si vous choisissez à nouveau ces photos, elles y reviendront.",
+    "deviceRemoved": "Copies supprimées, espace libéré. Les photos de votre téléphone sont intactes."
   },
   "editor": {
     "open": "Mettre en page",
@@ -300,7 +340,9 @@
       "autofill": "Replacer automatiquement",
       "undoLabel": "Annuler la dernière action",
       "redoLabel": "Rétablir l'action annulée",
-      "export": "Imprimer ou partager"
+      "export": "Imprimer ou partager",
+      "more": "Plus d'actions",
+      "addPages": "Ajouter des pages"
     },
     "refill": {
       "title": "Remplir à nouveau automatiquement ?",
@@ -310,7 +352,7 @@
     },
     "spread": {
       "cover": "Couverture",
-      "pages": "Pages {{first}}-{{last}} sur {{total}}",
+      "pages": "Pages {{first}}–{{last}} sur {{total}}",
       "page": "Page {{first}} sur {{total}}",
       "stripLabel": "Doubles pages du livre",
       "previous": "Double page précédente",
@@ -380,7 +422,6 @@
       "placedLabel": "{{photo}}, déjà placée",
       "selectFirst": "Pour placer une photo, choisissez d'abord une case de la page."
     },
-    "narrow": "Pour mettre en page confortablement, préférez un ordinateur ou une tablette.",
     "toast": {
       "filled": "Enregistré, pour toujours."
     },
@@ -396,5 +437,11 @@
       "spreadPicked": "Double page saisie.",
       "spreadMoved": "Double page déplacée."
     }
+  },
+  "photos": {
+    "unsupportedSkipped_one": "{{count}} photo dans un format pas encore pris en charge (iPhone, HEIC) a été laissée de côté.",
+    "unsupportedSkipped_other": "{{count}} photos dans un format pas encore pris en charge (iPhone, HEIC) ont été laissées de côté.",
+    "queued_one": "{{count}} photo sera ajoutée dès la fin de l'analyse en cours.",
+    "queued_other": "{{count}} photos seront ajoutées dès la fin de l'analyse en cours."
   }
 }

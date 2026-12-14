@@ -9,6 +9,10 @@ export interface IndexingProgress {
   phase: 'scanning' | 'indexing';
   done: number;
   total: number;
+  /** Files to analyse in this run (new or changed), known once the listing is over (EV-24) */
+  todo?: number;
+  /** Files analysed so far in this run */
+  processed?: number;
 }
 
 export interface IndexingSummary {
@@ -91,7 +95,7 @@ export async function indexSource(
     updatedAt: Date.now(),
   };
   await saveState(state);
-  onProgress?.({ phase: 'indexing', done, total });
+  onProgress?.({ phase: 'indexing', done, total, todo: todo.length, processed: 0 });
 
   let indexed = 0;
   let added = 0;
@@ -112,7 +116,7 @@ export async function indexSource(
       done++;
       indexed++;
       if (record.status === 'ok') added++;
-      onProgress?.({ phase: 'indexing', done, total });
+      onProgress?.({ phase: 'indexing', done, total, todo: todo.length, processed: indexed });
     });
     onRecords?.(batch);
     await saveState({ ...state, done, updatedAt: Date.now() });

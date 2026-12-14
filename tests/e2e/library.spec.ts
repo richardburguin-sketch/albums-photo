@@ -126,13 +126,13 @@ test.describe('Library', () => {
     await page.keyboard.press('ArrowLeft');
     await expect(position).toHaveText(start);
     await page.keyboard.press('f');
-    await expect(dialog.getByRole('button', { name: /Favori/ })).toHaveAttribute(
+    await expect(dialog.getByRole('button', { name: /Coup de cœur/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await page.getByRole('radio', { name: 'Favoris ★' }).click();
+    await page.getByRole('radio', { name: 'Coups de cœur' }).click();
     await expect(page.getByTestId('photo-tile')).toHaveCount(1);
   });
 

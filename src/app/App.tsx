@@ -6,9 +6,9 @@ import { useAlbums } from '../albums/store';
 import { EditorView } from '../editor/EditorView';
 import { useAutoHideChrome } from './useAutoHideChrome';
 import { NestedFolderDialog } from '../library/FolderDialogs';
-import { FolderInput } from '../library/FolderInput';
+import { FolderInput, PhotosInput } from '../library/FolderInput';
 import { LibraryView } from '../library/LibraryView';
-import { pickFolder } from '../library/folderPicker';
+import { pickFolder, pickPhotos } from '../library/folderPicker';
 import { useLibrary } from '../library/store';
 import { AmbreaSymbol, AmbreaWordmark } from '../ui/brand/Logo';
 import { Toast } from '../ui/Toast';
@@ -17,7 +17,7 @@ import { startHistory, useNav, type View } from './nav';
 import { Sidebar } from './Sidebar';
 
 const STEPS = ['library', 'albums', 'editor', 'export'] as const;
-const APP_VERSION = '0.6.1';
+const APP_VERSION = '0.7.0';
 
 export function App() {
   const { t } = useTranslation();
@@ -62,6 +62,10 @@ export function App() {
   const choose = async () => {
     if (await pickFolder()) go({ name: 'library' });
   };
+  const choosePhotos = () => {
+    pickPhotos();
+    go({ name: 'library' });
+  };
 
   return (
     <div
@@ -96,13 +100,19 @@ export function App() {
                 <p className="home__lead">{t('home.empty.body')}</p>
               </div>
               <div className="home__start">
-                <button
-                  type="button"
-                  className="button button--large"
-                  onClick={() => void choose()}
-                >
-                  {t('home.pickFolder')}
-                </button>
+                <div className="home__buttons">
+                  {/* Phone first (EV-23): a few photos from the gallery, or a whole folder */}
+                  <button type="button" className="button button--large" onClick={choosePhotos}>
+                    {t('home.pickPhotos')}
+                  </button>
+                  <button
+                    type="button"
+                    className="button button--secondary"
+                    onClick={() => void choose()}
+                  >
+                    {t('home.pickFolder')}
+                  </button>
+                </div>
                 <p className="home__hint">{t('home.pickFolderHint')}</p>
               </div>
               <p>{t('home.intro')}</p>
@@ -119,6 +129,7 @@ export function App() {
       </div>
 
       <FolderInput />
+      <PhotosInput />
       <NestedFolderDialog />
       <Toast />
     </div>

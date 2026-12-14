@@ -180,3 +180,22 @@ Les tests E2E utilisent des **photos synthétiques** générées par `npm run fi
 | E2E-J4-01 | E2E | Format choisi à la création ; pages paysage ; Saal indisponible en paysage ; PDF générique 286 × 216 mm |
 | E2E-J4-02 | E2E | PDF Saal (intérieur pair, 306 mm, TrimBox), couverture JPG sans EXIF, archive JPG, PDF de partage ; accessibilité de la fenêtre |
 | E2E-J4-03 | E2E | Réglage « Made with Ambrea » gardé après rechargement |
+
+## J3.5 – Smartphone first (v0.7.0, D-19, D-21 à D-23)
+
+Les E2E tournent en 412 × 915 (projet `phone`) puis sur PC (projet `chromium`) ; un cas propre à un format est ignoré sur l'autre.
+
+| ID | Type | Vérifie |
+|---|---|---|
+| UT-J35-01 à 03 | Unitaire | Copie locale : une seule copie par photo, nom et date d'origine gardés, formats non affichables laissés de côté, homonymes distincts, suppression des copies |
+| UT-J35-04, 05 | Unitaire | Estimation du temps (vitesse mémorisée puis mesurée) ; durées et tailles arrondies (FR, EN) |
+| UT-J35-06 à 08 | Unitaire | Captures repérées (nom, forme d'écran sans appareil photo ; panorama gardé) ; choix manuel prioritaire ; sauvegarde `visibility` filtrée |
+| UT-J35-09, 10 | Unitaire | Mise en page : coup de cœur en couverture et en pleine page ; coups de cœur d'une période |
+| UT-J35-11 à 15 | Unitaire | Relecture : copie interrompue reprise, noms de fichier assainis, mois aux bornes, sauvegarde forgée, migration de la base v2 → v3 |
+| E2E-J35-01 | E2E | TF-J35-02 : « Choisir des photos » puis « Ajouter un dossier » (accueil, bibliothèque) |
+| E2E-J35-02 | E2E | TF-J35-03 à 06, 22 : estimation, copie unique dans l'OPFS, original après rechargement, PDF sans aperçu réduit, retrait = copies supprimées, aucune requête externe |
+| E2E-J35-03 à 06 | E2E | TF-J35-14 à 18 : pages à la suite sur téléphone ; pli, numéros et planche sur PC ; crayon du titre ; barre sur une ligne, menu « … », « Retour » |
+| E2E-J35-07 | E2E | TF-J35-08, 09 : captures masquées, masquer / réafficher, rechargement, sauvegarde |
+| E2E-J35-08 | E2E | TF-J35-11 à 13 : cœur en grand et dans la sélection, album d'une période, mise en page |
+
+Tests modifiés (comportement changé par décision, aucun supprimé) : CT-04 (le cœur quitte les vignettes, D-19), CT-05 et le filtre « Coups de cœur », RESP-02 (plus de message « préférez un ordinateur » sur téléphone, D-22), libellé « Pages 2–3 » (tiret demi-cadratin).

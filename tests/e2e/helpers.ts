@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 
@@ -82,4 +82,24 @@ export async function collectGroupCounts(
     await gallery.page().waitForTimeout(30);
   }
   return { years, months, unknown };
+}
+
+/** `count` synthetic photos of one year, as the phone's gallery picker would give them. */
+export function fixturePhotos(count: number, year = '2024'): string[] {
+  const dir = path.join(FIXTURES_DIR, year);
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.jpg'))
+    .sort()
+    .slice(0, count)
+    .map((name) => path.join(dir, name));
+}
+
+/** « Choisir des photos »: the gallery picker is the hidden photo input */
+export async function choosePhotos(page: Page, files: string[]): Promise<void> {
+  await page.getByTestId('photos-input').setInputFiles(files);
+  await page
+    .getByRole('status')
+    .filter({ hasText: /Terminé|Done|Tout est à jour/ })
+    .waitFor({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'OK' }).click();
 }

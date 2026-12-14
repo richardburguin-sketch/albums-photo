@@ -14,7 +14,10 @@ export function BackupControls() {
 
   const exportBackup = () => {
     const { albums } = useAlbums.getState();
-    downloadBackup(buildBackup(albums, favoriteFingerprints()), i18n.language);
+    downloadBackup(
+      buildBackup(albums, favoriteFingerprints(), new Date(), useLibrary.getState().visibility),
+      i18n.language,
+    );
   };
 
   const importBackup = async (file: File | undefined) => {
@@ -25,6 +28,7 @@ export function BackupControls() {
       const backup = parseBackup(await file.text());
       await useAlbums.getState().importAlbums(backup.albums);
       await useLibrary.getState().importFavorites(backup.favorites);
+      await useLibrary.getState().importVisibility(backup.visibility ?? {});
       show('backup.imported', { albums: backup.albums.length, favorites: backup.favorites.length });
     } catch (error) {
       if (!(error instanceof BackupError)) console.error(error);

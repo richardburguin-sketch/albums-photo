@@ -37,7 +37,8 @@ export default defineConfig({
     ).map(([name, viewport]) => ({
       name,
       testDir: './tests/e2e',
-      testMatch: /responsive\.spec\.ts/,
+      // J3.5 is phone first (D-17): its scenarios run on the phone as well as on the PC
+      testMatch: name === 'phone' ? /(responsive|j35)\.spec\.ts/ : /responsive\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport,
