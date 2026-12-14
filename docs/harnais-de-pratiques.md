@@ -1,6 +1,6 @@
 # Harnais de pratiques Ambrea
 
-*v1.5 – 14/12/2026 – Richard Burguin et Claude*
+*v1.6 – 14/12/2026 – Richard Burguin et Claude*
 
 Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet. Chaque session commence par `docs/ETAT.md`. Le **mode économe** (§ 10) s'applique partout.
 
@@ -12,7 +12,7 @@ Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il
 | 2 | **Écrire la campagne de tests** fonctionnels du jalon (TF-Jx) **avant** de coder | Claude | `docs/tests/tests-fonctionnels.md` mis à jour, cas marqués `[auto]` ou `[humain]` |
 | 3 | **Développer** sur une branche dédiée, chaque fonctionnalité avec ses tests automatiques (identifiants du plan de tests) | Claude (Claude Code) | Branche `feat/…`, `npm run verify` vert en local |
 | 4 | **Intégrer** : PR en français (contenu, écarts au prompt, ce que Richard doit vérifier, captures avant/après si l'interface change), CI verte, **relecture hors contexte** (§ 3 bis), fusion, déploiement GitHub Pages vérifié, **contrôle de mise en ligne de 2 minutes** (§ 3) | Claude | PR fusionnée, nouvelle version en ligne |
-| 5 | **Recetter ensemble** dans le Chrome de Richard, sur sa vraie bibliothèque. Claude déroule les cas TF, y compris le **contrôle « grands-parents »** (zoom 150 %, clavier, lisibilité) et les formats tablette et smartphone simulés ; Richard fait les gestes que Claude ne peut pas faire (sélecteur de dossier, choix sur le disque). Pour un jalon visible, Claude remet aussi une **fiche de test utilisatrice** (§ 3 ter) | Claude et Richard (puis sa femme) | Constats TF OK / KO ; retours de la fiche |
+| 5 | **Recetter** sur le banc Linux (§ 3 quinquies), sur la vraie bibliothèque en lecture seule et sur le vrai téléphone de Richard. Claude déroule seul les cas TF, fenêtres système comprises, y compris le **contrôle « grands-parents »** (zoom 150 %, clavier, lisibilité) ; Richard valide les actions sensibles et juge le ressenti. Pour un jalon visible, Claude remet aussi une **fiche de test utilisatrice** (§ 3 ter) | Claude et Richard (puis sa femme) | Constats TF OK / KO ; retours de la fiche |
 | 6 | **Corriger** : toute anomalie reçoit un identifiant (A-xx), un niveau (majeure / mineure), un correctif **avec un test** qui la reproduit, puis une re-recette des cas KO | Claude | Branche `fix/…`, version corrective (x.y.z) |
 | 7 | **Rendre compte** : rapport de campagne (modèle fourni), court : tableau des cas, anomalies, indicateurs | Claude | `docs/tests/rapports/rapport-AAAA-MM-JJ-….md` |
 | 8 | **Clore** : contrôle visuel ou d'usage par Richard (RM), retours de sa femme pour un jalon visible, **rétrospective de 5 minutes** (§ 9), indicateurs (§ 7), mise à jour de `docs/TRAJECTOIRE.md`, `docs/ETAT.md` et du cahier des charges (§ Avancement) ; **puis seulement** : deck Trajectoire régénéré et copie de lecture du Drive rafraîchie | Richard valide (son « OK » clôt le jalon), Claude met à jour | Jalon marqué « Livré » |
@@ -36,18 +36,18 @@ Un jalon n'est **terminé** que lorsque les 8 étapes sont faites. Le jalon suiv
 | Niveau | Où | Quand |
 |---|---|---|
 | Tests automatiques (UT, CT, E2E, A11Y, PERF) | Dépôt, CI GitHub Actions | À chaque commit et à chaque PR |
-| Tests fonctionnels (TF) | Chrome de Richard, par Claude | À chaque jalon fusionné et à chaque correctif |
+| Tests fonctionnels (TF) | Banc de recette Linux (§ 3 quinquies), par Claude | À chaque jalon fusionné et à chaque correctif |
 | Recette utilisateur (RM) | Richard et sa femme | En fin de jalon visible, et en fin de POC |
 | Rapport de campagne | Dépôt `docs/tests/rapports/` | Après chaque campagne TF |
 
 Bonnes pratiques de recette :
-- On teste sur **la vraie bibliothèque** (`D:\Photos`) en plus des photos synthétiques.
-- **Protection des données de Richard** : avant tout test destructif (vider la base, couper une analyse, supprimer un album), on fait une sauvegarde (bouton « Exporter une sauvegarde » dès J2) ou on utilise un profil Chrome de test séparé. Jamais de suppression de ses données sans son accord explicite. Les favoris et les albums doivent survivre à une réanalyse ou au rajout d'un dossier (testé automatiquement).
+- On teste sur **la vraie bibliothèque** (`/media/richard/Lab/Photos`, l'ancien `D:\Photos`), toujours **par sa vue en lecture seule** (§ 3 quinquies), en plus des photos synthétiques.
+- **Protection des données de Richard** : la recette se fait dans le **profil Chrome de recette**, jamais dans le Chrome de tous les jours ; avant tout test destructif (vider la base, couper une analyse, supprimer un album), Claude sauvegarde ce profil (`profil-chrome.sh sauver`) et le restaure ensuite. Le bouton « Exporter une sauvegarde » reste la règle sur un téléphone. Jamais de suppression de ses données sans son accord explicite. Les favoris et les albums doivent survivre à une réanalyse ou au rajout d'un dossier (testé automatiquement).
 - On ne laisse **aucune trace** dans la bibliothèque de Richard après un test : on nettoie les sources ou données ajoutées pour l'essai, et on le dit dans le rapport.
 - Toute action irréversible ou sensible (suppression, réglage de compte, partage) est **annoncée et confirmée** par Richard avant d'être faite.
-- **Gestes demandés à Richard** : toujours le chemin exact **et** la manière de le faire dans la fenêtre Windows (par exemple « ouvrir `D:`, cliquer une fois sur « Photos », puis « Sélectionner le dossier » »). La sauvegarde est demandée **au début** de chaque campagne.
+- **Gestes demandés à Richard** (sur un PC Windows ou sur le téléphone de la testeuse, hors banc) : toujours le chemin exact **et** la manière de le faire dans la fenêtre (par exemple « ouvrir `D:`, cliquer une fois sur « Photos », puis « Sélectionner le dossier » »). La sauvegarde est faite **au début** de chaque campagne.
 - **Contrôle « grands-parents »** à chaque recette : zoom à 150 %, parcours au clavier, texte lisible, boutons assez grands.
-- **Formats d'écran** : les E2E tournent en smartphone (412 × 915) **d'abord**, puis tablette (1024 × 768 et 768 × 1024) et PC ; en recette, Claude simule ces formats en redimensionnant la fenêtre. **Vrai téléphone** (EV-11, avancé au POC) : avant chaque fiche utilisatrice, Richard fait 5 minutes de contrôle sur son téléphone (ouvrir, naviguer, bouton « Retour »). La fiche utilisatrice indique l'appareil utilisé.
+- **Formats d'écran** : les E2E tournent en smartphone (412 × 915) **d'abord**, puis tablette (1024 × 768 et 768 × 1024) et PC ; en recette, Claude simule ces formats en redimensionnant la fenêtre. **Vrai téléphone** (EV-11, avancé au POC) : après chaque mise en ligne et avant chaque fiche utilisatrice, Claude passe le contrôle sur le téléphone de Richard branché au banc (ouvrir, naviguer, bouton « Retour », grand texte) ; si le banc n'est pas disponible, Richard fait ces 5 minutes lui-même. La fiche utilisatrice indique l'appareil utilisé.
 - **Contrôle de mise en ligne (2 minutes)**, à chaque déploiement même mineur : l'application s'ouvre, le nombre de photos est le bon, la langue et les favoris sont conservés.
 
 ### 3 bis. Relecture hors contexte avant chaque fusion
@@ -77,6 +77,23 @@ Richard indique clairement quand le test a eu lieu et en rapporte les résultats
 ### 3 quater. Rythme et alerte
 
 On avance au fil des disponibilités de Richard. **Claude alerte et propose de ralentir le développement au profit du test** dès que : une recette prend du retard sur les livraisons, des anomalies majeures reviennent, ou le registre des évolutions grossit plus vite qu'il ne se vide.
+
+### 3 quinquies. Banc de recette Linux (v1.6)
+
+Le PC Linux de Richard (Linux Mint) sert de banc de recette. Claude y dispose d'un terminal en plus du navigateur, ce qui supprime la plupart des gestes demandés à Richard. Installation : `docs/SETUP-PC-LOCAL.md` § 6. Scripts : `scripts/recette/`.
+
+| Sujet | Règle |
+|---|---|
+| **Règle n° 1 garantie par la machine** | Ambrea ne reçoit que la **vue en lecture seule** `~/ambrea-photos-lecture-seule` (`vue-lecture-seule.sh ouvrir`, qui vérifie qu'une écriture échoue). `empreinte.sh avant` au début de chaque campagne, `empreinte.sh apres` à la fin : le résultat (OK ou KO) figure dans le rapport. Un KO est une anomalie majeure |
+| **Profil de recette** | `profil-chrome.sh lancer` ouvre un Chrome séparé, pilotable par Playwright (port 9222). Sauvegarde sur `/mnt/sauvegarde/ambrea-recette` avant tout test destructif, restauration après |
+| **Fenêtres système** | Claude fait lui-même le choix de dossier et les autorisations de Chrome (pilotage de l'écran : `Ctrl+L`, chemin de la vue, « Sélectionner »). Richard n'intervient que pour une action sensible annoncée (§ 6) |
+| **Vraie bibliothèque en E2E** | Les E2E `[auto]` tournent aussi sur la vue en lecture seule, contre la version en ligne ; la vitesse d'indexation (§ 7) est mesurée à chaque campagne |
+| **Vrai téléphone** | Le téléphone **de Richard**, en débogage USB (adb, scrcpy) : les cas `[auto]` smartphone tournent sur Chrome Android, avec touchers et grand texte réels. Le téléphone de la testeuse reste réservé à la RM |
+| **Réseau** | Hors ligne et connexion lente simulés par test (Playwright), sans couper le Wi-Fi ; journal réseau contrôlé à chaque campagne (aucune requête vers un tiers) |
+| **Contrôle visuel** | Comparaison de captures en local : Claude ne remonte que les écarts (§ 10.2) |
+| **Jeux de test hostiles** | Bac à sable `~/ambrea-lab/` (hors Git) : JPEG corrompus, noms de fichiers piégés, HEIC, très gros fichiers, 50 000 photos pour la charge |
+| **Navigateurs** | Chrome d'abord ; Firefox et WebKit (proche de Safari sur iPhone) pour les cas qui le justifient |
+| **Limites** | Le banc est sous Linux : une passe sur un PC Windows reste prévue avant la fin du POC (J5). Claude n'a pas les droits d'administrateur (`sudo` bloqué) : toute installation système est faite par Richard |
 
 ## 4. Versions de l'application
 
@@ -140,6 +157,7 @@ Les valeurs sont reportées dans chaque rapport de jalon et résumées dans la T
 | 13/12/2026 | Pilotage | Consommation de tokens élevée : documents écrits 2 à 3 fois, contexte du projet lourd, captures en recette, longues conversations | Mode économe (§ 10) ; source unique Git ; PC local avec Claude Code | v1.3 |
 | 13/12/2026 | RM-J2 / RM-02 | Recette faite spontanément sur un smartphone Android : le bouton « Retour » faisait quitter Ambrea (anomalie majeure), non vue par les E2E smartphone | Smartphone first (D-17) dans la définition de « terminé » ; E2E retour arrière et boutons sur une ligne ; contrôle sur vrai téléphone avant chaque fiche | v1.4 |
 | 14/12/2026 | J3.5 (après mise en ligne) | Deux défauts vus par Richard sur son téléphone en 10 minutes, invisibles aux E2E : un onglet touché gardait le focus et bloquait le repli du haut ; le grand texte du téléphone élargissait la page. Développement fait dans le chat (session cloud) : efficace, mais chaque fusion demande un « OK » explicite | E2E avec touchers et grand texte (§ 2) ; le contrôle sur vrai téléphone se fait **juste après chaque mise en ligne**, avant la fiche ; § 10.3 : le développement peut se faire dans le chat, la fusion attend le « OK » de Richard | v1.5 |
+| 14/12/2026 | Pilotage | Nouveau PC Linux où Claude dispose d'un terminal : la recette dépendait encore de gestes de Richard (fenêtres de choix, sauvegarde, téléphone), et la règle n° 1 n'était plus garantie par la machine (disque photos monté en écriture) | Banc de recette Linux (§ 3 quinquies) : vue en lecture seule et empreinte avant / après, profil Chrome de recette sauvegardé, fenêtres système faites par Claude, téléphone de Richard en USB (décisions validées par Richard le 14/12) | v1.6 |
 
 ## 10. Mode économe (v1.3)
 
@@ -154,14 +172,15 @@ Objectif : dépenser les tokens sur le produit, pas sur la duplication ni sur le
 
 ### 10.2 Recette économe
 
-- **Automatiser d'abord** : tout cas TF vérifiable par Playwright (libellés, parcours clavier, formats d'écran, journal réseau, persistance après rechargement) devient un test E2E. La recette dans Chrome se concentre sur ce qui demande un humain : la vraie bibliothèque, les fenêtres Windows, le ressenti, la fiche utilisatrice.
-- Dans Chrome, Claude **lit la page en texte** et ne fait une capture qu'en cas de KO ou pour un contrôle visuel (design, mise en page).
-- Sur le PC local, les E2E tournent aussi sur `sample-photos/` (sous-ensemble de `D:\Photos`, hors Git).
+- **Automatiser d'abord** : tout cas TF vérifiable par Playwright (libellés, parcours clavier, formats d'écran, journal réseau, persistance après rechargement) devient un test E2E. Sur le banc Linux, cela inclut la vraie bibliothèque, les fenêtres système et le vrai téléphone (§ 3 quinquies). Ce qui reste humain : le ressenti, la fiche utilisatrice, la RM.
+- Dans Chrome, Claude **lit la page en texte** et ne fait une capture qu'en cas de KO ou pour un contrôle visuel (design, mise en page). Les contrôles visuels répétés passent par la comparaison de captures en local : seuls les écarts remontent dans la conversation.
+- Les sorties des scripts et des E2E sont lues **résumées** (nombre de cas OK / KO, puis le détail des seuls KO), jamais en entier.
+- Sur le PC local, les E2E tournent aussi sur `sample-photos/` (sous-ensemble de la bibliothèque, hors Git) et, en campagne, sur la vue en lecture seule.
 
 ### 10.3 Conversations
 
 - **Une conversation par étape** (cadrage, développement, recette, clôture), qui démarre sur `docs/ETAT.md`. Pas de long fil qui enchaîne tout.
-- **Cadrage et décisions** : chat claude.ai (projet Ambrea). **Code, tests, documents** : Claude Code sur le PC local, ou le chat claude.ai avec le dépôt attaché (session cloud, utilisée pour J3.5 et ses correctifs 0.7.1 à 0.7.5). **Recette** : Claude in Chrome, piloté depuis Claude Code ou le chat.
+- **Cadrage et décisions** : chat claude.ai (projet Ambrea). **Code, tests, documents** : Claude Code sur le PC local, ou le chat claude.ai avec le dépôt attaché (session cloud, utilisée pour J3.5 et ses correctifs 0.7.1 à 0.7.5). **Recette** : banc Linux (§ 3 quinquies), piloté depuis le chat ou Claude Code ; Claude in Chrome reste possible hors banc.
 - **Fusion et mise en ligne** : Claude prépare la PR jusqu'à la CI verte, puis demande « Je fusionne la PR #n ? ». Il ne fusionne qu'après un « OK » explicite de Richard pour **cette** PR (un OK sur le correctif ne vaut pas mise en ligne).
 - Claude répond court : résultat, geste attendu, prochaine étape. Pas de récapitulatif de ce qui vient d'être fait. Richard peut répondre en un mot (« OK J3 », « go correctif A-J3-02 »).
 - Dans Claude Code : `/clear` entre deux tâches, `/compact` si une session s'allonge.
@@ -182,4 +201,5 @@ Objectif : dépenser les tokens sur le produit, pas sur la duplication ni sur le
 | `/cloture <Jx>` | Étapes 7 et 8 : rapport, rétrospective, ETAT, Trajectoire |
 | Agent `relecteur` | Relecture hors contexte (§ 3 bis), sur un contexte isolé |
 | Hook avant `git commit` | Lint, types et tests unitaires ; n'affiche que les erreurs |
-| Permissions | Toute modification de `D:\Photos` est refusée par la configuration (règle n° 1 garantie par la machine) |
+| Permissions | Toute modification de `D:\Photos` (Windows) et de `/media/richard/Lab/Photos` (banc Linux) est refusée par la configuration ; sur le banc, Ambrea ne voit en plus que la vue en lecture seule (règle n° 1 garantie par la machine) |
+| `scripts/recette/` | `empreinte.sh` (avant / après), `vue-lecture-seule.sh`, `profil-chrome.sh` (banc Linux, § 3 quinquies) |

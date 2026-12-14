@@ -45,3 +45,44 @@ claude
 Puis écrire : « Lis docs/ETAT.md et fais la prochaine action 2 (migration des documents de tests). »
 
 Rappels : `/clear` entre deux tâches ; `/model` pour passer en Opus pour un cadrage ; `/jalon`, `/correctif`, `/campagne-tf`, `/cloture` pour suivre le harnais.
+
+## 6. PC Linux : banc de recette (harnais v1.6, § 3 quinquies)
+
+*14/12/2026 – Linux Mint 22. Environ 15 minutes, une seule fois.*
+
+### 6.1 Ce que fait Richard (droits d'administrateur)
+
+Dans un terminal :
+
+```bash
+sudo apt update
+sudo apt install -y bindfs adb scrcpy android-sdk-platform-tools-common libimage-exiftool-perl imagemagick
+sudo mkdir -p /mnt/sauvegarde/ambrea-recette
+sudo chown "$USER": /mnt/sauvegarde/ambrea-recette
+gh auth login          # GitHub.com, HTTPS, connexion par le navigateur
+gh auth setup-git
+```
+
+Puis, sur **son** téléphone Android :
+
+1. Paramètres > À propos du téléphone : toucher 7 fois « Numéro de build » (les options pour les développeurs apparaissent).
+2. Paramètres > Système > Options pour les développeurs : activer « Débogage USB ».
+3. Brancher le téléphone au PC en USB, et sur le téléphone, cocher « Toujours autoriser depuis cet ordinateur » puis « Autoriser ».
+
+### 6.2 Ce que fait Claude ensuite
+
+```bash
+cd ~/Documents/ambrea
+npm ci
+npx playwright install chromium firefox webkit   # Richard lance une fois : sudo npx playwright install-deps
+adb devices                                      # le téléphone doit apparaître « device »
+scripts/recette/vue-lecture-seule.sh ouvrir      # vérifie qu'une écriture échoue
+scripts/recette/empreinte.sh avant
+```
+
+### 6.3 Ce qui protège la bibliothèque
+
+- Ambrea ne reçoit que `~/ambrea-photos-lecture-seule`, une vue du dossier `/media/richard/Lab/Photos` où toute écriture est refusée.
+- `.claude/settings.json` refuse toute modification sous `/media/richard/Lab/Photos`.
+- `empreinte.sh avant` puis `apres` prouve, à chaque campagne, qu'aucune photo n'a été modifiée, ajoutée ou supprimée.
+- Claude n'a pas `sudo` : il ne peut ni remonter le disque ni changer ces protections.
