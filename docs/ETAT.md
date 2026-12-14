@@ -12,11 +12,12 @@
 | Décisions récentes | D-17 smartphone first ; D-18 toucher = sélectionner ; D-19 coups de cœur ; D-20 HEIC (v0.8) ; D-21 copie locale des photos du téléphone ; D-22 pages à la suite sur téléphone ; D-23 captures masquées |
 | Bibliothèques de référence | Smartphone de la testeuse (D-17) ; `D:\Photos` (disque externe de Richard), 6 992 photos |
 | Tests automatiques | 188 (128 unitaires et composants, 60 E2E) |
-| Harnais | v1.5 – `docs/harnais-de-pratiques.md` (touchers et grand texte en E2E ; vrai téléphone juste après chaque mise en ligne ; fusion sur « OK » explicite) |
+| Harnais | v1.6 – `docs/harnais-de-pratiques.md` (banc de recette Linux, § 3 quinquies : vue en lecture seule et empreinte avant / après, profil Chrome de recette, téléphone de Richard en USB) |
 | Source de vérité | Ce dépôt (`docs/`). Drive `Ambrea` et projet Claude = copies de lecture, rafraîchies à chaque clôture de jalon |
 
 ## Prochaine action
 
+0. **Richard, une fois** : installer le banc Linux (`docs/SETUP-PC-LOCAL.md` § 6), puis brancher son téléphone en débogage USB ; Claude termine l'installation (Playwright, profil de recette).
 1. **14 ou 15/12, téléphone de la testeuse** : exporter une sauvegarde (TF-J35-01), puis TF-J35-03 (« Choisir des photos », 30 photos), TF-J35-10 (captures masquées, aucune vraie photo masquée à tort) et les fiches RM-J2 et RM-02 (TF-J35-19) ; noter appareil, étapes réussies et temps.
 2. **PC de Richard** : TF-J35-07 (`D:\Photos` : « Tout est à jour », aucune copie).
 3. Rapporter les résultats dans une conversation de recette (skill `ambrea-recette`) : rapport TF-J3.5, anomalies au registre.

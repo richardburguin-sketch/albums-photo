@@ -43,7 +43,10 @@
       "Edit(//D:/Photos/**)",
       "Bash(* D:\\Photos*)",
       "Bash(* D:/Photos*)",
-      "Bash(* /d/Photos*)"
+      "Bash(* /d/Photos*)",
+      "Edit(//media/richard/Lab/Photos/**)",
+      "Write(//media/richard/Lab/Photos/**)",
+      "Edit(//home/richard/ambrea-photos-lecture-seule/**)"
     ]
   },
   "hooks": {
