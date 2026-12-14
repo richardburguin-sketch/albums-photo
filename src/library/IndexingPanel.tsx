@@ -23,6 +23,10 @@ export function IndexingPanel() {
   const dismissInterrupted = useLibrary((s) => s.dismissInterrupted);
   const show = useToast((s) => s.show);
   const busy = indexing.status === 'scanning' || indexing.status === 'indexing';
+  const folderOf = (sourceId: string) => {
+    const record = sources.find((s) => s.id === sourceId);
+    return record ? folderName(record, t) : '';
+  };
   const duration = (seconds: number) => formatDuration(durationParts(seconds), language);
   // EV-24: how long it will take, before it starts, then how long is left
   const estimate =
@@ -138,15 +142,26 @@ export function IndexingPanel() {
             className="indexing__card indexing__card--warning indexing__card--compact"
             data-testid="interrupted-banner"
           >
-            <p>
-              {t('indexing.interruptedShort', {
-                folder: (() => {
-                  const record = sources.find((s) => s.id === state.sourceId);
-                  return record ? folderName(record, t) : '';
-                })(),
+            {/* Short enough for one line on a phone; the folder is named only when several
+                analyses wait, and always for screen readers and on hover (A-J35-02) */}
+            <p
+              title={t('indexing.interruptedShort', {
+                folder: folderOf(state.sourceId),
                 done: formatNumber(state.done, language),
                 total: formatNumber(state.total, language),
               })}
+            >
+              {t(
+                interrupted.length > 1 ? 'indexing.interruptedNamed' : 'indexing.interruptedBrief',
+                {
+                  folder: folderOf(state.sourceId),
+                  done: formatNumber(state.done, language),
+                  total: formatNumber(state.total, language),
+                },
+              )}
+              {interrupted.length === 1 && (
+                <span className="visually-hidden"> {folderOf(state.sourceId)}</span>
+              )}
             </p>
             <div className="indexing__compact-actions">
               <button

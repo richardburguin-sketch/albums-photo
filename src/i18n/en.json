@@ -138,7 +138,9 @@
     "copyError": "Your photos could not be kept in Ambrea: this phone's storage may be full. Free some space, then choose them again.",
     "interruptedShort": "Analysis of “{{folder}}” interrupted ({{done}} of {{total}}).",
     "dismiss": "Hide this message",
-    "dismissed": "Message hidden. To finish later, add this folder again: photos already analysed are not done twice."
+    "dismissed": "Message hidden. To finish later, add this folder again: photos already analysed are not done twice.",
+    "interruptedBrief": "Analysis interrupted ({{done}}/{{total}})",
+    "interruptedNamed": "“{{folder}}”: analysis interrupted ({{done}}/{{total}})"
   },
   "viewer": {
     "label": "Large photo view",
