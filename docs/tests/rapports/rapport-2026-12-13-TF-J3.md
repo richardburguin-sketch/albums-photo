@@ -60,3 +60,31 @@ Verdict : **Validé avec réserves**. Aucune anomalie majeure ; 4 anomalies mine
 ## Suivi
 
 - 13/12/2026 : correctif v0.5.1 (A-J3-02 à 05), PR #11, `npm run verify` vert ; re-recette avec la campagne J4.
+
+## Clôture du jalon (15/12/2026)
+
+**Suite donnée après la recette**
+
+| Élément | Résultat |
+|---|---|
+| Correctif 0.5.1 (A-J3-02 à 05) | Livré (PR #11) ; couvert par E2E-J3-03 et le test i18n en CI à chaque PR depuis ; parcours clavier de l'éditeur non rejoué à la main |
+| Fiche RM-02 (13/12, sur 0.6.0, téléphone de la testeuse) | **Interrompue** : navigation dégradée (A-RM-01) ; RM-03 non rempli. Constats A-RM-04 à A-RM-08 corrigés en 0.6.1 et 0.7 ; rapport `rapport-2026-12-13-RM-J2-RM-02.md`. Nouvelle passe le 15/12 au soir, comptée pour J3.5 |
+
+**Indicateurs (harnais § 7)**
+
+| Indicateur | J3 | Cible |
+|---|---|---|
+| Anomalies trouvées en recette, dont majeures | TF : 4 mineures (A-J3-02 à 05) ; RM-02 : A-RM-01 majeure (même séance que RM-J2) | 0 majeure ❌ |
+| Tests automatiques | Non relevé à la 0.5 ; 158 à la 0.6.1 (110 unitaires et composants, 48 E2E), contre 89 à J2 | En hausse ✅ |
+| Vitesse d'indexation | Sans objet (pas de changement de l'indexation) | ≥ 8 photos/s |
+| Délai entre la demande et la mise en ligne | Cadrage (D-14) et mise en ligne de la 0.5.0 le 13/12 | Suivi |
+| Note moyenne de la fiche utilisatrice | Non notée (RM-02 interrompue) | ≥ 4 / 5 ❌ |
+| Performance | Remplissage de 200 photos en 0,1 s (cible < 2 s) | – |
+
+**Rétrospective (Richard, 15/12)**
+
+- **Bien marché :** campagne écrite avant le code, 24 OK sur 25 ; remplissage de 200 photos en 0,1 s.
+- **Coincé :** 4 défauts clavier trouvés en recette et non par les E2E ; les versions « à recetter » se sont empilées (0.4.2, 0.5.1, 0.6.1, 0.7.1 à 0.7.5).
+- **Action :** tout correctif est re-recetté sur le banc **juste après sa mise en ligne** ; le statut « à recetter » ne dure pas au-delà de la session (harnais **v1.7**).
+
+**Verdict** : J3 **clos avec réserves** le 15/12/2026 (« OK » de Richard) : fiche utilisatrice non aboutie, reprise avec J3.5.

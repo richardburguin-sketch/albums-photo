@@ -86,3 +86,24 @@ Règle n° 1 : empreinte avant / après de `/media/richard/Lab/Photos` (7 001 fi
 ## Fichiers
 
 Les fichiers exportés sont sur le PC, dans `~/ambrea-lab/exports/` (pages Saal Digital et couverture, Blurb, générique, JPG, PDF à partager, et `grand/` pour les 200 photos). La couverture et les pages JPG ont été réexportées en 0.7.7 (300 dpi).
+
+## Clôture du jalon (15/12/2026)
+
+**Indicateurs (harnais § 7)**
+
+| Indicateur | J4 | Cible |
+|---|---|---|
+| Anomalies trouvées en recette, dont majeures | 2, dont 1 majeure (A-J4-01, corrigée en 0.7.7 le jour même) ; RM-04 : Blurb non conforme (D-25) | 0 majeure ❌ |
+| Tests automatiques | 197 (134 unitaires et composants, 63 E2E) à la 0.7.8, contre 158 à la 0.6.1 | En hausse ✅ |
+| Vitesse d'indexation | Sans objet (pas de changement de l'indexation) | ≥ 8 photos/s |
+| Délai entre la demande et la mise en ligne | Cadrage (D-16) et mise en ligne de la 0.6.0 le 13/12 (18 h 33) ; correctifs 0.7.7 et 0.7.8 le jour de la recette | Suivi |
+| Note moyenne de la fiche utilisatrice | Sans objet (RM-04 et RM-05 sont des contrôles de Richard) : RM-05 OK, RM-04 sur pièces | ≥ 4 / 5 |
+| Grand album | 200 photos, 88 pages, 197,1 Mo en 160 s (limite Saal : 200 Mo, EV-19) | – |
+
+**Rétrospective (Richard, 15/12)**
+
+- **Bien marché :** campagne entière jouée par Claude seul sur le banc en 2 h ; anomalie majeure A-J4-01 trouvée, corrigée, relue et remise en ligne le jour même.
+- **Coincé :** la non-conformité de Blurb n'est apparue qu'à la recette RM-04 (D-25, Blurb retiré du POC) ; A-J4-01 (rechargement de l'éditeur) n'était pas vue par les E2E.
+- **Action :** quand un jalon dépend d'un tiers (imprimeur, format de fichier, plateforme), ses exigences publiées sont vérifiées **au cadrage** et écrites dans la campagne TF avant le code (harnais **v1.7**).
+
+**Verdict** : J4 **clos** le 15/12/2026 (« OK » de Richard). Reportés au registre : EV-18, EV-19, EV-34 à EV-39.

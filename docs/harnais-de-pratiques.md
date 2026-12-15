@@ -1,6 +1,6 @@
 # Harnais de pratiques Ambrea
 
-*v1.6 – 14/12/2026 – Richard Burguin et Claude*
+*v1.7 – 15/12/2026 – Richard Burguin et Claude*
 
 Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet. Chaque session commence par `docs/ETAT.md`. Le **mode économe** (§ 10) s'applique partout.
 
@@ -8,7 +8,7 @@ Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il
 
 | # | Étape | Qui | Livrable |
 |---|---|---|---|
-| 1 | **Cadrer** : relire `docs/ETAT.md`, puis la Trajectoire et le cahier des charges si besoin ; poser à Richard les 2 ou 3 décisions qui conditionnent le jalon, avec une recommandation | Claude, puis Richard décide | Décisions notées dans le journal (D-xx) |
+| 1 | **Cadrer** : relire `docs/ETAT.md`, puis la Trajectoire et le cahier des charges si besoin ; poser à Richard les 2 ou 3 décisions qui conditionnent le jalon, avec une recommandation. Si le jalon dépend d'un tiers (imprimeur, format de fichier, plateforme), vérifier ses exigences publiées et les reporter dans la campagne TF (v1.7) | Claude, puis Richard décide | Décisions notées dans le journal (D-xx) |
 | 2 | **Écrire la campagne de tests** fonctionnels du jalon (TF-Jx) **avant** de coder | Claude | `docs/tests/tests-fonctionnels.md` mis à jour, cas marqués `[auto]` ou `[humain]` |
 | 3 | **Développer** sur une branche dédiée, chaque fonctionnalité avec ses tests automatiques (identifiants du plan de tests) | Claude (Claude Code) | Branche `feat/…`, `npm run verify` vert en local |
 | 4 | **Intégrer** : PR en français (contenu, écarts au prompt, ce que Richard doit vérifier, captures avant/après si l'interface change), CI verte, **relecture hors contexte** (§ 3 bis), fusion, déploiement GitHub Pages vérifié, **contrôle de mise en ligne de 2 minutes** (§ 3) | Claude | PR fusionnée, nouvelle version en ligne |
@@ -158,6 +158,8 @@ Les valeurs sont reportées dans chaque rapport de jalon et résumées dans la T
 | 13/12/2026 | RM-J2 / RM-02 | Recette faite spontanément sur un smartphone Android : le bouton « Retour » faisait quitter Ambrea (anomalie majeure), non vue par les E2E smartphone | Smartphone first (D-17) dans la définition de « terminé » ; E2E retour arrière et boutons sur une ligne ; contrôle sur vrai téléphone avant chaque fiche | v1.4 |
 | 14/12/2026 | J3.5 (après mise en ligne) | Deux défauts vus par Richard sur son téléphone en 10 minutes, invisibles aux E2E : un onglet touché gardait le focus et bloquait le repli du haut ; le grand texte du téléphone élargissait la page. Développement fait dans le chat (session cloud) : efficace, mais chaque fusion demande un « OK » explicite | E2E avec touchers et grand texte (§ 2) ; le contrôle sur vrai téléphone se fait **juste après chaque mise en ligne**, avant la fiche ; § 10.3 : le développement peut se faire dans le chat, la fusion attend le « OK » de Richard | v1.5 |
 | 14/12/2026 | Pilotage | Nouveau PC Linux où Claude dispose d'un terminal : la recette dépendait encore de gestes de Richard (fenêtres de choix, sauvegarde, téléphone), et la règle n° 1 n'était plus garantie par la machine (disque photos monté en écriture) | Banc de recette Linux (§ 3 quinquies) : vue en lecture seule et empreinte avant / après, profil Chrome de recette sauvegardé, fenêtres système faites par Claude, téléphone de Richard en USB (décisions validées par Richard le 14/12) | v1.6 |
+| 15/12/2026 | J3 (clôture) | Les versions « à recetter » se sont empilées (0.4.2, 0.5.1, 0.6.1, 0.7.1 à 0.7.5) ; 4 défauts clavier vus en recette, pas par les E2E | Tout correctif est re-recetté sur le banc juste après sa mise en ligne (§ 10.1) | v1.7 |
+| 15/12/2026 | J4 (clôture) | Blurb non conforme découvert à la recette RM-04 (D-25), après le développement | Au cadrage, les exigences publiées d'un tiers sont vérifiées et écrites dans la campagne TF avant le code (§ 1, étape 1) | v1.7 |
 
 ## 10. Mode économe (v1.3)
 
@@ -168,7 +170,7 @@ Objectif : dépenser les tokens sur le produit, pas sur la duplication ni sur le
 | Voie | Pour | Étapes |
 |---|---|---|
 | **Complète** | Un jalon (0.y.0) | Les 8 étapes du § 1 |
-| **Rapide** | Un correctif (0.y.z), une modification de documentation ou de configuration | Test qui reproduit l'anomalie → correctif → `npm run verify` → PR, CI verte → fusion → contrôle de mise en ligne de 2 min → **une ligne** dans le rapport du jalon en cours et dans `ETAT.md`. Pas de rapport dédié, pas de rétrospective, pas de régénération du deck. La relecture hors contexte ne s'impose que si le correctif touche à la lecture des photos, à la persistance, à la CSP ou aux permissions |
+| **Rapide** | Un correctif (0.y.z), une modification de documentation ou de configuration | Test qui reproduit l'anomalie → correctif → `npm run verify` → PR, CI verte → fusion → contrôle de mise en ligne de 2 min → **re-recette sur le banc dans la foulée** (cas concernés, sur le PC et le téléphone si l'écran est concerné ; v1.7) → **une ligne** dans le rapport du jalon en cours et dans `ETAT.md`. Pas de statut « à recetter » qui survive à la session. Pas de rapport dédié, pas de rétrospective, pas de régénération du deck. La relecture hors contexte ne s'impose que si le correctif touche à la lecture des photos, à la persistance, à la CSP ou aux permissions |
 
 ### 10.2 Recette économe
 

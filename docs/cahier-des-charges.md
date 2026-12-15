@@ -309,21 +309,21 @@ Typographie : **Fraunces** (nom, titres, titres d'albums) et **Inter** (interfac
 ### 13.6 Design system
 Livré dans le kit Claude Code (`claude/kit-claude-code/design-system/`) : `tokens.css`, `tokens.ts`, `Logo.tsx`, `favicon.svg`, guide `design-system.md` et tests `design-tokens.test.ts` (UT-DS-01 à 03). Une page de référence « Ambrea Design System » est consultable en ligne.
 
-## 14. Avancement du POC (au 13/12/2026)
+## 14. Avancement du POC (au 15/12/2026)
 
 | Jalon | Version | Contenu | État |
 |---|---|---|---|
 | J0 | 0.1 | Socle : Vite + React + TypeScript, FR/EN, tests, CI, déploiement GitHub Pages | Livré |
 | J1 | 0.2 – 0.2.1 | Bibliothèque : dossier local en lecture seule, indexation, galerie, favoris, vue grand format ; dates lues dans le nom de fichier | Livré, recetté |
 | J1.5 | 0.3 | Design system Ambrea, nom, adresse `/ambrea/` | Livré, recetté (RM-DS-01 validé) |
-| J2 | 0.4 – 0.4.2 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP ; arrêter l'analyse, gérer ses dossiers, dédoublonnage natif | Livré, recetté (21/21) ; re-recette v0.4.2 et fiche utilisatrice RM-J2 à faire |
-| J3 | 0.5 – 0.5.1 | Éditeur de pages : 6 modèles, légendes, recadrage, remplissage automatique, vue en double page (D-14) ; correctifs clavier (A-J3-02 à 05) | Livré, recetté (TF-J3 : 24 OK, 1 bloqué) ; fiche utilisatrice RM-02 à faire |
-| J4 | 0.6 – 0.6.1 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, mention « Made with Ambrea », formats d'album (EV-05) – D-16 ; correctif 0.6.1 issu de RM-J2 / RM-02 (retour arrière, repères, gestes D-18) | En ligne ; recette TF-J4 à faire |
-| J3.5 | 0.7 | **Smartphone first** (D-17) : éditeur pensé pour le téléphone, masquer photos et captures, « Choisir des photos », estimation du temps, coups de cœur (D-19) | Planifié |
+| J2 | 0.4 – 0.4.2 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP ; arrêter l'analyse, gérer ses dossiers, dédoublonnage natif | **Clos le 15/12** avec réserves : TF 21/21 ; fiche RM-J2 3,3/5 (reprise avec J3.5) ; TF-J2-30 à 32 (0.4.2) à la recette J4.5 |
+| J3 | 0.5 – 0.5.1 | Éditeur de pages : 6 modèles, légendes, recadrage, remplissage automatique, vue en double page (D-14) ; correctifs clavier (A-J3-02 à 05) | **Clos le 15/12** avec réserves : TF-J3 24 OK, 1 bloqué ; fiche RM-02 interrompue (reprise avec J3.5) |
+| J4 | 0.6 – 0.6.1 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, mention « Made with Ambrea », formats d'album (EV-05) – D-16 ; correctif 0.6.1 issu de RM-J2 / RM-02 (retour arrière, repères, gestes D-18) | **Clos le 15/12** : TF-J4 20/20 avec la 0.7.7 ; RM-05 OK ; RM-04 sur pièces ; Blurb reporté au MVP (D-25, 0.7.8) |
+| J3.5 | 0.7 | **Smartphone first** (D-17) : éditeur pensé pour le téléphone, masquer photos et captures, « Choisir des photos », estimation du temps, coups de cœur (D-19) | Livré (0.7 à 0.7.8), recetté sur le banc (TF-J3.5 : 19 OK) ; fiches de la testeuse le 15/12 au soir, puis clôture |
 | J4.5 | 0.8 | **iPhone** : photos HEIC (D-20) | Planifié |
 | J5 | 1.0 | Recette et rapport | À venir |
 
-Application en ligne : https://richardburguin-sketch.github.io/ambrea/ · Rapports de recette : `04 Tests/Rapports/`.
+Application en ligne : https://richardburguin-sketch.github.io/ambrea/ · Rapports de recette : `docs/tests/rapports/`.
 
 ## Sources
 
