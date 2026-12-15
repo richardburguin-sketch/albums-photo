@@ -4,25 +4,24 @@
 
 | Champ | Valeur |
 |---|---|
-| Mise à jour | 14/12/2026, 11 h 30 |
-| Version en ligne | **0.7.5** – https://richardburguin-sketch.github.io/ambrea/ (14/12 : 0.7.0 J3.5, puis correctifs A-J35-02, A-J35-03 et accueil EV-30) ; contrôlée sur le téléphone de Richard |
-| Jalon en cours | **J3.5 – Smartphone first** : développé, relu hors contexte (0 bloquant), en ligne ; **reste la recette humaine** (TF-J35-01, 03, 07, 10, 19) puis la clôture |
+| Mise à jour | 15/12/2026, 7 h 05 |
+| Version en ligne | **0.7.6** – https://richardburguin-sketch.github.io/ambrea/ (15/12 : correctifs de recette A-J35-04 à 07, PR #25) ; contrôlée le 15/12 sur le S20 |
+| Jalon en cours | **J3.5 – Smartphone first** : recette TF faite le 14/12 sur le banc Linux (19 OK après la re-recette 0.7.6 du 15/12, 1 bloqué, 3 pour la testeuse) – `docs/tests/rapports/rapport-2026-12-14-TF-J3.5.md` ; restent les cas de la testeuse, puis la clôture |
 | En attente aussi | **Nouvelle passe RM-J2 et RM-02 le 14 ou le 15/12 sur le téléphone de la testeuse** ; re-recette v0.4.2 (TF-J2-30 à 32) ; RM-04 et RM-05 |
 | J3 | Recetté le 13/12 (24 OK, 1 bloqué, 0 KO) ; correctif 0.5.1 (A-J3-02 à 05) ; clôture après RM-02 |
 | Décisions récentes | D-17 smartphone first ; D-18 toucher = sélectionner ; D-19 coups de cœur ; D-20 HEIC (v0.8) ; D-21 copie locale des photos du téléphone ; D-22 pages à la suite sur téléphone ; D-23 captures masquées |
-| Bibliothèques de référence | Smartphone de la testeuse (D-17) ; `D:\Photos` (disque externe de Richard), 6 992 photos |
-| Tests automatiques | 188 (128 unitaires et composants, 60 E2E) |
+| Bibliothèques de référence | Smartphone de la testeuse (D-17) ; `/media/richard/Lab/Photos` (disque externe « Lab », l'ancien `D:\Photos`), 6 994 photos ; téléphone de Richard (Galaxy S20 FE, 360 px) sur le banc |
+| Tests automatiques | 193 (131 unitaires et composants, 62 E2E) |
 | Harnais | v1.6 – `docs/harnais-de-pratiques.md` (banc de recette Linux, § 3 quinquies : vue en lecture seule et empreinte avant / après, profil Chrome de recette, téléphone de Richard en USB) |
 | Source de vérité | Ce dépôt (`docs/`). Drive `Ambrea` et projet Claude = copies de lecture, rafraîchies à chaque clôture de jalon |
 
 ## Prochaine action
 
-0. **Richard, une fois** : installer le banc Linux (`docs/SETUP-PC-LOCAL.md` § 6), puis brancher son téléphone en débogage USB ; Claude termine l'installation (Playwright, profil de recette).
-1. **14 ou 15/12, téléphone de la testeuse** : exporter une sauvegarde (TF-J35-01), puis TF-J35-03 (« Choisir des photos », 30 photos), TF-J35-10 (captures masquées, aucune vraie photo masquée à tort) et les fiches RM-J2 et RM-02 (TF-J35-19) ; noter appareil, étapes réussies et temps.
-2. **PC de Richard** : TF-J35-07 (`D:\Photos` : « Tout est à jour », aucune copie).
-3. Rapporter les résultats dans une conversation de recette (skill `ambrea-recette`) : rapport TF-J3.5, anomalies au registre.
-4. Recette TF-J4 ; clôtures J2, J3, J4, J3.5 (skill `/cloture`), puis rafraîchir les copies Drive et projet Claude.
-5. À arbitrer : A-J35-01 (double-clic bas d'écran sur PC), EV-28 (pages sur téléphone).
+0. **Banc Linux** : refaire la mesure d'indexation au calme (7,7 photos/s mesurées avec des E2E en parallèle, cible ≥ 8). Richard : retirer l'onglet Ambrea du groupe créé par erreur sur son S20.
+1. **14 ou 15/12, téléphone de la testeuse** : exporter une sauvegarde (TF-J35-01), puis TF-J35-03 (« Choisir des photos », 30 photos), TF-J35-10 (captures masquées, aucune vraie photo masquée à tort) et les fiches RM-J2 et RM-02 (TF-J35-19) ; noter appareil, étapes réussies et temps. Prévenir la testeuse : sur Android, Chrome affiche **trois** fenêtres d'autorisation à la suite pour un dossier (la troisième se rate facilement).
+2. Rapporter ses résultats dans une conversation de recette (skill `ambrea-recette`), à ajouter au rapport TF-J3.5.
+3. Recette TF-J4 ; clôtures J2, J3, J4, J3.5 (skill `/cloture`), puis rafraîchir les copies Drive et projet Claude.
+4. À arbitrer : A-J35-01 (double-clic bas d'écran sur PC), EV-28 (pages sur téléphone).
 
 ## Où trouver quoi
 
