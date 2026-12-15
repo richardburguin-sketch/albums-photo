@@ -32,6 +32,7 @@
 | 0.7.3 | Accueil (EV-30) | Accueil réaligné : raison d'être (plateforme de marque), « Démarrer en 3 étapes » (photos, coups de cœur, livre) ; au retour, « Voir ma bibliothèque » et « Mes albums » | En ligne après fusion, à recetter |
 | 0.7.4 | Accueil (EV-30, suite) | Une seule phrase de confiance sous les boutons : « Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais. » | En ligne après fusion, à recetter |
 | 0.7.5 | Correctif A-J35-03 | Le haut de la bibliothèque se replie de nouveau après un toucher sur un onglet ; plus de page plus large que l'écran avec un grand texte | En ligne après fusion, à recetter |
+| 0.7.6 | Correctifs de recette TF-J3.5 (A-J35-04 à 07) | Message de la bibliothèque quand seules des captures sont masquées ; analyse protégée contre un nom de dossier illisible et les boucles (32 niveaux) ; boutons des fenêtres au-dessus du clavier du téléphone ; barre de l'éditeur dans un téléphone de 360 px | En ligne (15/12), contrôle de mise en ligne à faire |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
@@ -84,6 +85,8 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-30 | Accueil réaligné sur la vision à jour (l'ancienne liste « ce qui arrive bientôt » était dépassée) | Richard (14/12) | 0.7.3 | Livrée, à recetter |
 | EV-31 | Réécrire la phrase de confiance de l'accueil quand les photos pourront être sauvegardées en ligne (compte Google, Supabase) | Richard (14/12) | MVP 2.0 | Planifiée |
 | A-J35-03 | Majeure (usage) – sur téléphone, après un toucher sur « Ma bibliothèque », le haut ne se repliait plus au défilement (l'onglet gardait le focus, pris pour un usage au clavier) ; avec un grand texte, la page débordait à droite | Richard (téléphone, 14/12) | 0.7.5 | Livrée, à recetter |
+| EV-32 | Format téléphone de 360 px de large (Android courant) dans les projets Playwright, en plus de 412 px : tout débordement vu sur le S20 (A-J35-07) | Recette TF-J3.5 (banc) | 0.8 | Planifiée |
+| EV-33 | Relecture de la PR #25 : table filtre → message de bibliothèque vide (au lieu d'un repli implicite) ; tests du cas « photos masquées seules » et d'un fichier au nom illisible | Relecture hors contexte | 0.8 | Planifiée |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
 | EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
 
