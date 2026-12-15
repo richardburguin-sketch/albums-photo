@@ -7,7 +7,7 @@
 | Mise à jour | 15/12/2026, 9 h 30 |
 | Version en ligne | **0.7.8** – https://richardburguin-sketch.github.io/ambrea/ (15/12 : 0.7.6 correctifs TF-J3.5, 0.7.7 A-J4-01 et A-J4-02, 0.7.8 Blurb retiré – D-25) ; contrôlée sur le banc |
 | Jalon en cours | **Recettes rattrapées le 14 et le 15/12** sur le banc Linux : J3.5 (19 OK, 1 bloqué, 3 pour la testeuse) et J4 (20/20 avec la 0.7.7, RM-05 OK, RM-04 sur pièces). **Prochain : clôtures, puis cadrage J4.5 – iPhone (0.8)** |
-| En attente aussi | **Nouvelle passe RM-J2 et RM-02 le 14 ou le 15/12 sur le téléphone de la testeuse** ; re-recette v0.4.2 (TF-J2-30 à 32) ; RM-04 et RM-05 |
+| En attente aussi | Cas de la testeuse (TF-J35-03, 10, 19) le 15/12 au soir ; versions marquées « à recetter » (0.4.2, 0.5.1, 0.7.1 à 0.7.5) : couvertes en bonne partie par les campagnes du 14 et du 15/12, à cocher lors des clôtures |
 | J3 | Recetté le 13/12 (24 OK, 1 bloqué, 0 KO) ; correctif 0.5.1 (A-J3-02 à 05) ; clôture après RM-02 |
 | Décisions récentes | D-17 smartphone first ; D-18 toucher = sélectionner ; D-19 coups de cœur ; D-20 HEIC (v0.8) ; D-21 copie locale des photos du téléphone ; D-22 pages à la suite sur téléphone ; D-23 captures masquées ; D-25 Blurb reporté au MVP |
 | Bibliothèques de référence | Smartphone de la testeuse (D-17) ; `/media/richard/Lab/Photos` (disque externe « Lab », l'ancien `D:\Photos`), 6 994 photos ; téléphone de Richard (Galaxy S20 FE, 360 px) sur le banc |
