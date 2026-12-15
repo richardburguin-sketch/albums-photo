@@ -1,12 +1,12 @@
 # Trajectoire Ambrea
 
-*v1.8 – 15/12/2026 (recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-39). Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
+*v1.8 – 15/12/2026 (recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-42 ; 0.9 « Personnalisation » reportée depuis le cadrage du 14/12). Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
 
 ## Grandes étapes
 
 | Étape | Versions | Objectif | Contenu | État |
 |---|---|---|---|---|
-| POC | 0.1 → 1.0 | Prouver l'usage, 100 % local, **smartphone first** (D-17) | Bibliothèque, albums, mise en page, export PDF, photos iPhone (HEIC), sans serveur | En cours |
+| POC | 0.1 → 1.0 | Prouver l'usage, 100 % local, **smartphone first** (D-17) | Bibliothèque, albums, mise en page, export PDF, photos iPhone (HEIC), personnalisation (polices, fonds, mode sombre), sans serveur | En cours |
 | MVP | 2.0 | Richard et sa femme au quotidien | Compte Google, sauvegarde en ligne (Supabase), Google Drive, plusieurs postes, menus « Mes albums » / « Partagés avec moi » | À venir |
 | V1 | 3.0 | Ouverture à la famille | Partage album par album (lecteur / co-auteur), invitations, liseuse et diaporama, Google Photos, regroupement par événement, doublons et rafales, livre de l'année, corbeille. Idées IDEA-03, 06, 11 | À venir |
 | V2 | 4.0 | L'assistant des souvenirs | Visages en local sur activation (D-02), meilleurs moments, flou, carte des voyages, suggestions de légendes, « Il y a un an… », lien ou QR en lecture seule, tablette, prix imprimeur. Idées IDEA-01, 04, 05, 07 à 10, 12 à 15 | À venir |
@@ -36,6 +36,7 @@
 | 0.7.7 | Correctifs de recette TF-J4 (A-J4-01, A-J4-02) | L'éditeur retrouve la mise en page après un rechargement ; JPG exportés à 300 dpi dans leur en-tête | En ligne (15/12), recetté sur le banc |
 | 0.7.8 | Blurb retiré du POC (D-25) | L'export propose Saal Digital et « Autre imprimeur (générique) » ; Blurb reporté au MVP (EV-38) | En ligne (15/12), contrôlée sur le banc |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
+| 0.9 | J4.8 – Personnalisation | Police des légendes (EV-40), fonds de page stylisés libres de droits (EV-41), mode sombre de l'interface (EV-42, D-24 en attente : PR #23) ; petites améliorations de recette (EV-34 à EV-37, EV-39) | Planifiée (à cadrer), avant J5 |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
 ## Registre des évolutions
@@ -95,6 +96,9 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-37 | Avec plusieurs avertissements avant l'export, un bouton « Voir la page concernée » par avertissement | Recette TF-J4 | 0.9 | Planifiée |
 | EV-38 | Profil Blurb mis en conformité (PDF/X-3, CMJN, 20 pages au moins, couverture en PDF séparé) et proposé de nouveau | Recette RM-04 (15/12), décision D-25 | MVP | Planifiée (Blurb retiré du POC en 0.7.8) |
 | EV-39 | Placement automatique : une photo verticale dans une case horizontale est centrée et peut couper un visage (cadrage plus haut par défaut, ou case adaptée à l'orientation) | Recette RM-05 (15/12) | 0.9 | Planifiée |
+| EV-40 | Choix de la police des légendes (par album, petite sélection lisible) ; polices sous licence libre uniquement (SIL OFL ou équivalent), hébergées dans l'app (CSP, EV-09) et dessinées dans les pages exportées | Richard (14/12) | 0.9 | Planifiée |
+| EV-41 | Fonds de page stylisés pour les albums (couleurs, textures, motifs) ; libres de droits d'auteur uniquement (domaine public / CC0 ou créés pour Ambrea), source et licence tracées, qualité impression 300 dpi (vectoriel de préférence) | Richard (14/12) | 0.9 | Planifiée |
+| EV-42 | Mode sombre (D-24, PR #23 à refaire sur l'état actuel) : tokens sombres, choix Auto / Clair / Sombre, interface seule (pages d'album toujours claires), contraste AA testé dans les deux thèmes | Richard (14/12) | 0.9 | Planifiée |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
 | EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
 
@@ -103,4 +107,4 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 1. **15/12 au soir** : cas de la testeuse sur son téléphone (TF-J35-03, 10, 19 : fiches RM-J2 et RM-02).
 2. Clôtures J2, J3, J4 puis J3.5 (rétrospective, indicateurs, deck Trajectoire, copies Drive et projet Claude).
 3. Cadrage puis développement de J4.5 (v0.8, iPhone : HEIC, EV-04, EV-29 ; format 360 px dans les E2E, EV-32).
-4. Personnalisation (v0.9), puis J5 (v1.0).
+4. Personnalisation (v0.9 : EV-40 à EV-42, à cadrer ; D-24 mode sombre à reprendre de la PR #23), puis J5 (v1.0).
