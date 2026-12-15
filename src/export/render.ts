@@ -127,7 +127,6 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
   }
 }
 
-/** JPEG bytes of a canvas */
 /**
  * Writes the resolution in the JPEG header (JFIF density, in dots per inch). The browser writes
  * none, which tools read as 72 dpi: a 30 cm page at 300 dpi then looked 1.25 m wide (A-J4-02).
@@ -154,6 +153,7 @@ export function withJpegDpi(jpeg: Uint8Array, dpi: number): Uint8Array {
   return out;
 }
 
+/** JPEG bytes of a canvas, with the resolution written in the header when given */
 export function canvasJpeg(
   canvas: HTMLCanvasElement,
   quality: number,
