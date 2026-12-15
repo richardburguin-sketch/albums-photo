@@ -322,13 +322,17 @@ export function EditorView({ id }: { id: string }) {
   const items = album?.items;
   const fingerprints = useMemo(() => items?.map((i) => i.fingerprint) ?? [], [items]);
 
-  // Opens the album in the editor once; later album saves come from the editor itself
+  // Opens the album in the editor once it is loaded; later album saves come from the editor
+  // itself. After a reload on #/editor/…, the albums are read from the database after the first
+  // render: opening then would show the welcome screen over a saved layout (A-J4-01).
+  const loaded = album !== undefined;
   useEffect(() => {
+    if (!loaded) return;
     if (useEditor.getState().albumId !== id) {
       const current = useAlbums.getState().albums.find((a) => a.id === id);
       useEditor.getState().open(id, current?.layout ?? null);
     }
-  }, [id]);
+  }, [id, loaded]);
   useEffect(() => () => useEditor.getState().close(), []);
 
   const count = layout ? spreadCount(layout) : 0;

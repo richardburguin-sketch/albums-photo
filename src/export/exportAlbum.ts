@@ -190,7 +190,7 @@ async function renderPlanned(
   } finally {
     for (const picture of pictures.values()) picture.close();
   }
-  return canvasJpeg(canvas, QUALITY[request.kind].jpeg);
+  return canvasJpeg(canvas, QUALITY[request.kind].jpeg, QUALITY[request.kind].dpi);
 }
 
 const throwIfAborted = (signal?: AbortSignal) => {

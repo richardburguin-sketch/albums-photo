@@ -127,13 +127,47 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
   }
 }
 
-/** JPEG bytes of a canvas */
-export function canvasJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
+/**
+ * Writes the resolution in the JPEG header (JFIF density, in dots per inch). The browser writes
+ * none, which tools read as 72 dpi: a 30 cm page at 300 dpi then looked 1.25 m wide (A-J4-02).
+ */
+export function withJpegDpi(jpeg: Uint8Array, dpi: number): Uint8Array {
+  if (jpeg[0] !== 0xff || jpeg[1] !== 0xd8) return jpeg;
+  const hi = (dpi >> 8) & 0xff;
+  const lo = dpi & 0xff;
+  const isJfif =
+    jpeg[2] === 0xff &&
+    jpeg[3] === 0xe0 &&
+    String.fromCharCode(...jpeg.subarray(6, 11)) === 'JFIF\0';
+  if (isJfif) {
+    const out = jpeg.slice();
+    out.set([1, hi, lo, hi, lo], 13);
+    return out;
+  }
+  // No JFIF segment: add one right after the start of image
+  const app0 = [0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 1, hi, lo, hi, lo, 0, 0];
+  const out = new Uint8Array(jpeg.length + app0.length);
+  out.set(jpeg.subarray(0, 2), 0);
+  out.set(app0, 2);
+  out.set(jpeg.subarray(2), 2 + app0.length);
+  return out;
+}
+
+/** JPEG bytes of a canvas, with the resolution written in the header when given */
+export function canvasJpeg(
+  canvas: HTMLCanvasElement,
+  quality: number,
+  dpi?: number,
+): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
         if (!blob) reject(new Error('jpeg'));
-        else void blob.arrayBuffer().then((buffer) => resolve(new Uint8Array(buffer)));
+        else
+          void blob.arrayBuffer().then((buffer) => {
+            const bytes = new Uint8Array(buffer);
+            resolve(dpi ? withJpegDpi(bytes, dpi) : bytes);
+          });
       },
       'image/jpeg',
       quality,
