@@ -64,6 +64,7 @@
       "favorites": "Coups de cœur",
       "unused": "Jamais utilisées",
       "noFavorites": "Aucun coup de cœur pour l'instant. Ouvrez une photo en grand et touchez ♡, ou choisissez des photos puis « Coup de cœur ».",
+      "noVisible": "Aucune photo à afficher : vos captures d’écran et vos photos masquées restent accessibles plus haut.",
       "noUnused": "Toutes vos photos sont déjà dans un album.",
       "hidden": "Photos masquées",
       "noHidden": "Aucune photo masquée."

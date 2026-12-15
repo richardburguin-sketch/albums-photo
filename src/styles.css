@@ -1062,6 +1062,12 @@ button:focus-visible {
   flex-wrap: wrap;
   gap: var(--amb-space-2);
   margin-top: var(--amb-space-4);
+  /* A-J35-06: the buttons stay in view when the phone keyboard shrinks the dialog */
+  position: sticky;
+  bottom: calc(-1 * var(--amb-space-5));
+  padding-block: var(--amb-space-3) var(--amb-space-5);
+  margin-bottom: calc(-1 * var(--amb-space-5));
+  background: var(--amb-bg);
 }
 .field {
   display: flex;
@@ -1764,6 +1770,14 @@ textarea.page__text:focus {
 @media (max-width: 600px) {
   .editor__toolbar {
     flex-wrap: nowrap;
+  }
+  /* A-J35-07: on a 360 px phone, « Imprimer ou partager » takes two lines instead of widening
+     the whole page (the « … » button went off screen) */
+  .editor__toolbar > .button:not(.button--secondary) {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.15;
   }
   /* Choosing a photo for a box: the album's photos rise from the bottom of the screen */
   .panel--choosing {

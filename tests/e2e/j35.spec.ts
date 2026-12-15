@@ -417,3 +417,45 @@ test('E2E-J35-09 the home page says why Ambrea exists and how to start; once pho
   await page.getByRole('button', { name: 'Voir ma bibliothèque' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Ma bibliothèque' })).toBeVisible();
 });
+
+test.describe('Clavier du téléphone (A-J35-06)', () => {
+  test('E2E-J35-20 « Créer » stays in view when the keyboard leaves 360 px of screen', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    const viewport = await page.locator('meta[name=viewport]').getAttribute('content');
+    expect(viewport).toContain('interactive-widget=resizes-content');
+    await page.getByRole('button', { name: 'Mes albums' }).first().click();
+    await page.getByRole('button', { name: 'Créer un album' }).click();
+    // The keyboard resizes the page (interactive-widget=resizes-content): a short screen
+    await page.setViewportSize({ width: page.viewportSize()?.width ?? 412, height: 360 });
+    const dialog = page.getByRole('dialog', { name: 'Nouvel album' });
+    await dialog.getByRole('textbox', { name: "Nom de l'album" }).fill('Clavier');
+    await expect(dialog.getByRole('button', { name: 'Créer', exact: true })).toBeInViewport();
+    await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
+    await expect(page.getByRole('button', { name: /Ouvrir l'album Clavier/ })).toBeVisible();
+  });
+});
+
+test.describe('Téléphone étroit, 360 px (A-J35-07)', () => {
+  test('E2E-J35-21 nothing is wider than a 360 px phone, editor toolbar included', async ({
+    page,
+  }) => {
+    test.skip(!isPhone(page), 'Phone format only');
+    await page.setViewportSize({ width: 360, height: 780 });
+    await laidOutAlbum(page, 'Étroit', 4);
+    const toolbar = page.getByRole('group', { name: 'Actions de mise en page' });
+    const tops = await toolbar
+      .locator(':scope > .button, :scope > .more-menu > .button')
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    const more = page.getByRole('button', { name: "Plus d'actions" });
+    const box = await more.boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+    for (const screen of ['editor', 'Mes albums', 'Ma bibliothèque']) {
+      if (screen !== 'editor') await page.getByRole('button', { name: screen }).first().click();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(overflow, screen).toBeLessThanOrEqual(0);
+    }
+  });
+});

@@ -17,7 +17,7 @@ ferme() {
 case "${1:?lancer, sauver, restaurer ou lister}" in
   lancer)
     mkdir -p "$PROFIL"
-    nohup google-chrome --user-data-dir="$PROFIL" --no-first-run \
+    LANG=fr_FR.UTF-8 LANGUAGE=fr nohup google-chrome --user-data-dir="$PROFIL" --no-first-run --lang=fr \
       --remote-debugging-port=9222 "${2:-$URL_DEFAUT}" > /dev/null 2>&1 &
     echo "Chrome de recette lancé (pilotable par Playwright sur le port 9222)"
     ;;

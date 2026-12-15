@@ -64,6 +64,7 @@
       "favorites": "Favourites",
       "unused": "Never used",
       "noFavorites": "No favourites yet. Open a photo large and touch ♡, or choose photos then “Favourite”.",
+      "noVisible": "No photos to show: your screenshots and hidden photos are still available above.",
       "noUnused": "All your photos are already in an album.",
       "hidden": "Hidden photos",
       "noHidden": "No hidden photos."

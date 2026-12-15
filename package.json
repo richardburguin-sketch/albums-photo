@@ -1,7 +1,7 @@
 {
   "name": "ambrea",
   "private": true,
-  "version": "0.7.5",
+  "version": "0.7.6",
   "description": "Ambrea – application web d'albums photo familiaux (POC)",
   "type": "module",
   "scripts": {

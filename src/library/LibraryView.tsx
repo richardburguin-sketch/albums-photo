@@ -351,7 +351,9 @@ export function LibraryView() {
                   ? 'library.filters.noFavorites'
                   : filter === 'hidden'
                     ? 'library.filters.noHidden'
-                    : 'library.filters.noUnused',
+                    : filter === 'unused'
+                      ? 'library.filters.noUnused'
+                      : 'library.filters.noVisible',
               )}
             </p>
           ) : (
