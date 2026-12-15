@@ -14,7 +14,12 @@ import type { PageSize } from '../editor/types';
  */
 export type PrintProfileId = 'saal' | 'blurb' | 'generic';
 
-export const PRINT_PROFILES: readonly PrintProfileId[] = ['saal', 'blurb', 'generic'];
+/**
+ * Printers offered in « Exporter l'album ». Blurb is left out of the POC (decision D-25, EV-38):
+ * its « PDF to Book » asks for PDF/X-3, CMYK, 20 pages at least and a PDF cover. Its profile
+ * stays here for the MVP.
+ */
+export const PRINT_PROFILES: readonly PrintProfileId[] = ['saal', 'generic'];
 
 /** Bleed in millimetres; `outside` is the edge away from the binding */
 export interface Bleed {

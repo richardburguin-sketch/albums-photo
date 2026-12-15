@@ -7,7 +7,7 @@ import { FORMAT_MM, type Album } from '../../src/albums/types';
 import { autoFill, cropStyle, lowQuality, slotMm } from '../../src/editor/layout';
 import { exportWarnings } from '../../src/export/exportAlbum';
 import { buildPdf } from '../../src/export/pdf';
-import { printSpec, sideBleed } from '../../src/export/profiles';
+import { PRINT_PROFILES, printSpec, sideBleed } from '../../src/export/profiles';
 import { pagePixels, withJpegDpi } from '../../src/export/render';
 import { buildZip, crc32 } from '../../src/export/zip';
 import type { PhotoRecord } from '../../src/library/types';
@@ -232,5 +232,12 @@ describe('JPEG resolution (A-J4-02)', () => {
     expect(String.fromCharCode(...out.subarray(6, 10))).toBe('JFIF');
     expect(density(out)).toEqual([1, 300, 300]);
     expect(Array.from(out.subarray(20))).toEqual(Array.from(jpeg.subarray(2)));
+  });
+});
+
+describe('Printers offered (D-25)', () => {
+  it('UT-J4-11 offers Saal Digital and the generic profile, not Blurb (kept for the MVP)', () => {
+    expect(PRINT_PROFILES).toEqual(['saal', 'generic']);
+    expect(printSpec('blurb', 'square-30')).not.toBeNull();
   });
 });

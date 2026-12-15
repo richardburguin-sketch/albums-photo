@@ -34,6 +34,7 @@
 | 0.7.5 | Correctif A-J35-03 | Le haut de la bibliothèque se replie de nouveau après un toucher sur un onglet ; plus de page plus large que l'écran avec un grand texte | En ligne après fusion, à recetter |
 | 0.7.6 | Correctifs de recette TF-J3.5 (A-J35-04 à 07) | Message de la bibliothèque quand seules des captures sont masquées ; analyse protégée contre un nom de dossier illisible et les boucles (32 niveaux) ; boutons des fenêtres au-dessus du clavier du téléphone ; barre de l'éditeur dans un téléphone de 360 px | En ligne (15/12), contrôle de mise en ligne à faire |
 | 0.7.7 | Correctifs de recette TF-J4 (A-J4-01, A-J4-02) | L'éditeur retrouve la mise en page après un rechargement ; JPG exportés à 300 dpi dans leur en-tête | En ligne (15/12), recetté sur le banc |
+| 0.7.8 | Blurb retiré du POC (D-25) | L'export propose Saal Digital et « Autre imprimeur (générique) » ; Blurb reporté au MVP (EV-38) | En ligne après fusion |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
@@ -92,7 +93,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-35 | « Arrêter l'export » : afficher « Arrêt en cours… » dès le clic (retour au choix en 7 s environ) | Recette TF-J4 | 0.9 | Planifiée |
 | EV-36 | Lien vers un album supprimé : message clair dans l'éditeur au lieu d'un écran vide (relecture PR #27) | Relecture hors contexte | 0.9 | Planifiée |
 | EV-37 | Avec plusieurs avertissements avant l'export, un bouton « Voir la page concernée » par avertissement | Recette TF-J4 | 0.9 | Planifiée |
-| EV-38 | Profil Blurb non conforme aux exigences publiées (PDF/X-3, CMJN, 20 pages au moins, couverture en PDF séparé) : mettre en conformité ou retirer Blurb du POC | Recette RM-04 (15/12) | À arbitrer | À arbitrer |
+| EV-38 | Profil Blurb mis en conformité (PDF/X-3, CMJN, 20 pages au moins, couverture en PDF séparé) et proposé de nouveau | Recette RM-04 (15/12), décision D-25 | MVP | Planifiée (Blurb retiré du POC en 0.7.8) |
 | EV-39 | Placement automatique : une photo verticale dans une case horizontale est centrée et peut couper un visage (cadrage plus haut par défaut, ou case adaptée à l'orientation) | Recette RM-05 (15/12) | 0.9 | Planifiée |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
 | EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
