@@ -1,6 +1,6 @@
 # Trajectoire Ambrea
 
-*v1.8 – 15/12/2026 (recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-42 ; 0.9 « Personnalisation » reportée depuis le cadrage du 14/12). Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
+*v1.9 – 15/12/2026 (clôtures J2, J3 et J4 ; EV-20 livrée ; harnais v1.7). v1.8 : recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-42. Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
 
 ## Grandes étapes
 
@@ -19,12 +19,12 @@
 | 0.2 | J1 | Bibliothèque : dossier local en lecture seule, indexation, galerie, favoris, grand format | Livré |
 | 0.2.1 | Correctifs | Dates lues dans le nom de fichier, « Date inconnue », racine d'un disque, mise en page | Livré |
 | 0.3 | J1.5 | Design system Ambrea ; adresse `/ambrea/` | Livré |
-| 0.4 | J2 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP | Livré |
+| 0.4 | J2 | Albums multiples, barre latérale, sauvegarde, favoris stables, CSP | Livré, recetté (TF-J2 21/21), **clos le 15/12** avec réserves (RM-J2 3,3/5) |
 | 0.4.1 | Correctifs | Arrêter l'analyse, gérer ses dossiers, dédoublonnage en option | Livré |
-| 0.4.2 | Correctifs | Dédoublonnage natif (D-13), diagnostic du dossier imbriqué | Livré, à recetter |
-| 0.5 | J3 | Éditeur : 6 modèles, remplissage auto, double page, légendes, recadrage, annuler / rétablir ; affichage mobile (A-J3-01) | Livré, recetté (TF-J3 24/25) |
-| 0.5.1 | Correctifs | Clavier de l'éditeur (A-J3-02 à 04), vocabulaire anglais (A-J3-05) | Livré (PR #11), à recetter |
-| 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | Recetté le 15/12 (TF-J4 20/20 avec la 0.7.7) ; RM-05 OK ; RM-04 sur pièces (Saal conforme, Blurb retiré : D-25) |
+| 0.4.2 | Correctifs | Dédoublonnage natif (D-13), diagnostic du dossier imbriqué | Livré ; dédoublonnage confirmé (TF-J35-07) ; TF-J2-30 à 32 à la recette J4.5 (A-v041-03) |
+| 0.5 | J3 | Éditeur : 6 modèles, remplissage auto, double page, légendes, recadrage, annuler / rétablir ; affichage mobile (A-J3-01) | Livré, recetté (TF-J3 24/25), **clos le 15/12** avec réserves (RM-02 interrompue) |
+| 0.5.1 | Correctifs | Clavier de l'éditeur (A-J3-02 à 04), vocabulaire anglais (A-J3-05) | Livré (PR #11), couvert par E2E-J3-03 en CI ; clos avec J3 |
+| 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | Recetté le 15/12 (TF-J4 20/20 avec la 0.7.7) ; RM-05 OK ; RM-04 sur pièces (Saal conforme, Blurb retiré : D-25) ; **clos le 15/12** |
 | 0.6.1 | Correctifs RM-J2 / RM-02 | Bouton « Retour » géré partout (A-RM-01), repère « où suis-je » (A-RM-02), boutons de dossier sur une ligne (A-RM-03), libellés de l'éditeur (A-RM-04), Annuler / Rétablir compacts sur téléphone (A-RM-05, partiel), toucher = sélectionner (D-18) | En ligne (PR #13), à recetter (nouvelle passe RM-J2 et RM-02 les 14-15/12) |
 | 0.7 | J3.5 – Smartphone first | « Choisir des photos » avec copie locale (D-21, EV-23), estimation du temps (EV-24), pages à la suite sur téléphone et double page lisible (D-22, A-RM-05 à 08), captures masquées (D-23, EV-22), coups de cœur (D-19, EV-25) | Recettée le 14/12 sur le banc (19 OK, 1 bloqué) ; cas de la testeuse le 15/12 au soir |
 | 0.7.1 | Correctif A-J35-02 | Message « analyse interrompue » sur une ligne, replié au défilement, avec ✕ pour le retirer | En ligne après fusion, à recetter |
@@ -49,7 +49,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-02 | Barre latérale de navigation | Écart J1.5 | 0.4 | Livrée |
 | EV-03 | Restaurer dossier « Images » et favoris de test | Recette J1 | Au choix de Richard | À arbitrer |
 | EV-04 | Photos HEIC (iPhone) | Hors POC (règle 6), avancé par D-20 (early testers iPhone) | 0.8 | Planifiée |
-| EV-05 | Choix du format d'album à la création (fixé ensuite) | Décision J2, D-16 | 0.6 | En cours |
+| EV-05 | Choix du format d'album à la création (fixé ensuite) | Décision J2, D-16 | 0.6 | Livrée (TF-J4-02, 03) |
 | EV-06 | Corbeille des albums supprimés | Décision J2 | V1 3.0 | Planifiée |
 | EV-07 | Communauté de testeurs : modalités | Richard | Avant V1 | Planifiée |
 | EV-08 | Favoris et albums conservés (identité stable) + sauvegarde | Rétro J1 | 0.4 | Livrée |
@@ -61,14 +61,14 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-14 | Dédoublonnage natif (D-10 puis D-13) et alerte dossier imbriqué | Recette J2 | 0.4.2 | Livrée |
 | A-J3-01 | Smartphone : en-tête trop grand ; barres repliables au défilement | Richard (téléphone) | 0.5.0 | Livrée |
 | EV-15 | Plusieurs onglets ouverts : synchroniser les albums entre onglets | Relecture PR #9 | MVP 2.0 | Planifiée |
-| A-v041-03 | Alerte dossier imbriqué non affichée sur `D:\` (diagnostic ajouté) | Re-recette 0.4.1 | 0.4.2 | À recetter |
+| A-v041-03 | Alerte dossier imbriqué non affichée sur `D:\` (diagnostic ajouté en 0.4.2) ; TF-J2-30 à 32 jamais joués | Re-recette 0.4.1, clôture J2 | Recette J4.5 (banc) | Planifiée |
 | EV-16 | Jeu de test local tiré de `D:\Photos` (`sample-photos/`, hors Git) pour les E2E sur PC local | Harnais v1.3 | Avant recette J3 | Planifiée |
 | EV-17 | Automatiser en E2E les cas TF automatisables ; la recette Chrome garde les gestes humains et le ressenti | Harnais v1.3 | Dès J3 | En cours (E2E-J3-03, E2E-J4-01 à 03) |
 | A-J3-02 à 05 | Clavier de l'éditeur (flèches depuis le bandeau, focus après « Vider la case », ordre de tabulation) ; EN « Slot » | Recette J3 | 0.5.1 | Livrée |
 | EV-18 | Ordre recto / verso : l'éditeur montre la page 2 à gauche, alors qu'à l'impression la 1re page intérieure est à droite (fond perdu Blurb calculé côté imprimé) ; aligner l'affichage sur le livre imprimé | Développement J4 | MVP, avec EV-38 (Blurb) | Planifiée |
 | EV-19 | Taille des PDF imprimeur sur un très grand album (pages en image à 300 dpi) ; découpage ou compression si RM-04 bute sur la limite de 200 Mo. Mesure du 15/12 : 200 photos, 88 pages, 197,1 Mo (juste sous la limite Saal) | Développement J4 | 0.9 | Planifiée |
 | EV-21 | Fenêtre d'export plus simple pour une non-technicienne : choisir par intention (« Imprimer un livre », « Envoyer à la famille ») et replier le choix de l'imprimeur | Relecture PR #12 | Après RM-02 / RM-04 | À arbitrer |
-| EV-20 | Migrer dans `docs/tests/` le reste des fichiers de tests (tests fonctionnels J0 à J3, recette utilisateur, README) | ETAT (mode économe) | Avant clôture J4 | Planifiée |
+| EV-20 | Migrer dans `docs/tests/` le reste des fichiers de tests (tests fonctionnels J0 à J3, recette utilisateur, README) | ETAT (mode économe) | Avant clôture J4 | Livrée (15/12 : tests fonctionnels J0 à J3, recette utilisateur, README, modèle de rapport, rapport TF-J2) |
 | A-RM-01 | **Majeure** – le bouton « Retour » du téléphone fait quitter Ambrea | RM-J2 / RM-02 (Android) | 0.6.1 | Livrée, à recetter |
 | A-RM-02 | On ne voit pas si l'on est dans l'album ou dans la bibliothèque | RM-J2 | 0.6.1 | Livrée, à recetter |
 | A-RM-03 | Boutons d'ajout de photos sur 2 lignes en français | RM-J2 | 0.6.1 | Livrée, à recetter |
@@ -105,6 +105,6 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 ## Prochaines étapes
 
 1. **15/12 au soir** : cas de la testeuse sur son téléphone (TF-J35-03, 10, 19 : fiches RM-J2 et RM-02).
-2. Clôtures J2, J3, J4 puis J3.5 (rétrospective, indicateurs, deck Trajectoire, copies Drive et projet Claude).
+2. Clôture J3.5 après les fiches de la testeuse (J2, J3 et J4 clos le 15/12) ; deck Trajectoire, copies Drive et projet Claude à rafraîchir.
 3. Cadrage puis développement de J4.5 (v0.8, iPhone : HEIC, EV-04, EV-29 ; format 360 px dans les E2E, EV-32).
 4. Personnalisation (v0.9 : EV-40 à EV-42, à cadrer ; D-24 mode sombre à reprendre de la PR #23), puis J5 (v1.0).
