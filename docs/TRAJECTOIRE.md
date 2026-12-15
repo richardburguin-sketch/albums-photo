@@ -35,6 +35,8 @@
 | 0.7.6 | Correctifs de recette TF-J3.5 (A-J35-04 à 07) | Message de la bibliothèque quand seules des captures sont masquées ; analyse protégée contre un nom de dossier illisible et les boucles (32 niveaux) ; boutons des fenêtres au-dessus du clavier du téléphone ; barre de l'éditeur dans un téléphone de 360 px | En ligne (15/12), recettée sur le S20 |
 | 0.7.7 | Correctifs de recette TF-J4 (A-J4-01, A-J4-02) | L'éditeur retrouve la mise en page après un rechargement ; JPG exportés à 300 dpi dans leur en-tête | En ligne (15/12), recetté sur le banc |
 | 0.7.8 | Blurb retiré du POC (D-25) | L'export propose Saal Digital et « Autre imprimeur (générique) » ; Blurb reporté au MVP (EV-38) | En ligne (15/12), contrôlée sur le banc |
+| 0.7.9 | Correctif J3.5-soir (A-J3.5-RM-01 à 04 et 08 ; D-33 à D-35) | Recadrage validable et annulable par « Retour » ; pages ajoutées et supprimées par 2 ; légende sur tous les modèles ; textes longs | Codé le 15/12, **non testé, non publié** |
+| 0.7.10 | Mineures de la fiche J3.5-soir (A-J3.5-RM-05 à 07) | Durée de l'export, message « Enregistré », liseré du PDF | Planifiée |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 0.9 | J4.8 – Personnalisation | Police des légendes (EV-40), fonds de page stylisés libres de droits (EV-41), mode sombre de l'interface (EV-42, D-24 en attente : PR #23) ; petites améliorations de recette (EV-34 à EV-37, EV-39) | Planifiée (à cadrer), avant J5 |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
@@ -99,12 +101,33 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-40 | Choix de la police des légendes (par album, petite sélection lisible) ; polices sous licence libre uniquement (SIL OFL ou équivalent), hébergées dans l'app (CSP, EV-09) et dessinées dans les pages exportées | Richard (14/12) | 0.9 | Planifiée |
 | EV-41 | Fonds de page stylisés pour les albums (couleurs, textures, motifs) ; libres de droits d'auteur uniquement (domaine public / CC0 ou créés pour Ambrea), source et licence tracées, qualité impression 300 dpi (vectoriel de préférence) | Richard (14/12) | 0.9 | Planifiée |
 | EV-42 | Mode sombre (D-24, PR #23 à refaire sur l'état actuel) : tokens sombres, choix Auto / Clair / Sombre, interface seule (pages d'album toujours claires), contraste AA testé dans les deux thèmes | Richard (14/12) | 0.9 | Planifiée |
+| EV-43 | E2E « conditions réelles » sur le S20 à chaque mise en ligne : Retour, rechargement de chaque écran, rotation, clavier ouvert, grand texte 130/150 %, 360 px | Bilan 15/12 | Avant J4.5 (0.8) | Planifiée |
+| EV-44 | Jeux de recette : albums « Test Jx » importés d'une sauvegarde JSON versionnée, chargés par script au début de chaque campagne | Bilan 15/12 | Avant J4.5 (0.8) | Planifiée |
+| EV-45 | Indicateurs téléphone (harnais § 7) : vitesse d'analyse sur le S20 (1,5 photo/s mesurée), temps jusqu'au premier album | Bilan 15/12 | Harnais v2 | Planifiée |
+| EV-46 | Harnais v2 compact : une page de liste de contrôle par étape ; une rétrospective fusionne ou remplace une règle sans allonger le document | Bilan 15/12 | Avant J4.5 | Planifiée |
+| EV-47 | Commander un vrai livre Saal Digital (petit format) | Bilan 15/12, D-29 | MVP 2.0 | Planifiée |
+| EV-48 | Rechercher un testeur iPhone (D-27, facultatif) | Bilan 15/12 | Avant cadrage J4.5 | Planifiée |
+| EV-49 | Recette utilisatrice outillée : fiche cliquable, retours par mail sur `ambrea.recette@gmail.com` (D-37, au lieu de `richard.burguin+ambrea@`), relève chaque matin qui propose l'intégration (`claude/tests/retours/`), tableau de bord de pilotage (notes par version, couverture version × élément) | Arbitrage 15/12 | Fiche, relève et boîte dédiée : 15/12 ; tableau de bord : après la clôture J3.5 | En cours |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
 | EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
+| A-J3.5-RM-01 | **Majeure** – impossible de valider un recadrage sur téléphone | Fiche J3.5-soir (S25 FE) | 0.7.9 | En cours (codé, à tester) |
+| A-J3.5-RM-02 | **Majeure** – « Retour » pendant un recadrage quitte l'éditeur | Fiche J3.5-soir | 0.7.9 | En cours (codé, à tester) |
+| A-J3.5-RM-03 | **Majeure** – ni ajout ni suppression de page ; photos hors du livre (D-34) | Fiche J3.5-soir | 0.7.9 | En cours (codé, à tester) |
+| A-J3.5-RM-04 | Mineure – textes sans limite ni adaptation de taille (D-35) | Fiche J3.5-soir | 0.7.9 | En cours (codé, à tester) |
+| A-J3.5-RM-05 | Mineure – aucune durée estimée pendant l'export | Fiche J3.5-soir | 0.7.10 | Planifiée |
+| A-J3.5-RM-06 | Mineure – « Enregistré, pour toujours » inquiète ; « Enregistré » suffit (touche la notification de marque) | Fiche J3.5-soir | 0.7.10 | Planifiée |
+| A-J3.5-RM-07 | Mineure – liseré gris autour de certaines photos dans le PDF de partage | Fiche J3.5-soir | 0.7.10 | Planifiée |
+| A-J3.5-RM-08 | Mineure – légende vide : grand blanc sous la photo (D-33) | Fiche J3.5-soir | 0.7.9 | En cours (codé, à tester) |
+| EV-50 | Format du livre en réglage de l'album, 30 × 30 par défaut, remise en page automatique | D-30 | À fixer au cadrage | Planifiée |
+| EV-51 | Coups de cœur par date dans « Ajouter des photos » ; création d'album réduite au nom | D-31 | À fixer au cadrage | Planifiée |
+| EV-52 | « Made with Ambrea » obligatoire et visible sur le PDF de partage | D-32 | À fixer au cadrage | Planifiée |
+
+*EV-43 à EV-49 sont attribués dans le projet claude.ai et pas encore reportés ici.*
 
 ## Prochaines étapes
 
-1. **15/12 au soir** : cas de la testeuse sur son téléphone (TF-J35-03, 10, 19 : fiches RM-J2 et RM-02).
-2. Clôture J3.5 après les fiches de la testeuse (J2, J3 et J4 clos le 15/12) ; deck Trajectoire, copies Drive et projet Claude à rafraîchir.
-3. Cadrage puis développement de J4.5 (v0.8, iPhone : HEIC, EV-04, EV-29 ; format 360 px dans les E2E, EV-32).
-4. Personnalisation (v0.9 : EV-40 à EV-42, à cadrer ; D-24 mode sombre à reprendre de la PR #23), puis J5 (v1.0).
+1. **0.7.9** (correctif J3.5 : RM-01 à 04 et 08, D-33 à D-35) : fusion, mise en ligne, re-recette sur le S20 du banc.
+2. Mini-fiche M2 par la testeuse (D-26), puis clôture J3.5 ; deck Trajectoire, copies Drive et projet Claude à rafraîchir.
+3. 0.7.10 (RM-05 à 07) ; remise à plat de la recette : harnais v2 (EV-46, EV-45), jeux de recette (EV-44), E2E conditions réelles (EV-43), tableau de bord (EV-49).
+4. Cadrage des EV-50 à 52 (D-30 à D-32), puis J4.5 (v0.8, iPhone : HEIC, EV-04, EV-29 ; 360 px dans les E2E, EV-32 ; testeur iPhone facultatif, EV-48).
+5. 0.9 Simplicité (D-28), puis J5 (v1.0). Personnalisation (EV-40 à 42) après la décision MVP.
