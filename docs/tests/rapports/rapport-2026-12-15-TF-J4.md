@@ -72,6 +72,17 @@ Règle n° 1 : empreinte avant / après de `/media/richard/Lab/Photos` (7 001 fi
 - Avec deux avertissements (photo floue, case vide), un seul bouton « Voir la page concernée ».
 - Chrome sous Linux formule la demande d'accès aux photos « afficher et modifier les fichiers » alors qu'Ambrea ne demande que la lecture (libellé de Chrome).
 
-## Pour Richard (RM-04 et RM-05)
+## Recette utilisateur J4 (15/12, faite par Claude sur le banc, avec l'accord de Richard)
+
+| ID | Statut | Constat |
+|---|---|---|
+| RM-05 | OK | PDF Saal Digital ouvert à 100 % (300 dpi) : la photo recadrée à 150 % est nette ; la photo de 528 × 960 px est visiblement floue, comme l'annonçait l'avertissement. Observation : posée dans une grande case horizontale, cette photo verticale est centrée et coupe la tête du sujet (EV-39) |
+| RM-04 | Bloqué | Le dépôt demande un compte chez l'imprimeur (Blurb : page d'inscription avant l'outil « PDF to Book ») ; je ne crée pas de compte et ne saisis pas de mot de passe. Rien n'a été envoyé. Contrôle fait sur pièces, à partir des exigences publiées par les imprimeurs (ci-dessous) |
+
+**Saal Digital** (zone professionnelle) : PDF accepté dans le webshop, 200 Mo au plus, couleurs sRGB, Adobe RGB ou ProPhoto RGB (CMJN refusé). Nos fichiers sont en sRGB et sous 200 Mo : **conformes sur pièces**. Point d'attention : les images sont en RVB sans profil ICC joint ; Saal les lira comme sRGB, ce qui correspond à nos rendus.
+
+**Blurb** (page « Du PDF au livre », 15/12/2026) : exige un **PDF/X-3:2002**, des couleurs **CMJN**, un nombre de pages pair d'**au moins 20** pour un livre photo et une **couverture dans un PDF séparé d'une seule page**. Nos fichiers : PDF 1.7 en RVB, sans « OutputIntent », couverture en JPG, et aucun avertissement sous 20 pages. **Non conformes sur pièces** : à arbitrer (EV-38).
+
+## Fichiers
 
 Les fichiers exportés sont sur le PC, dans `~/ambrea-lab/exports/` (pages Saal Digital et couverture, Blurb, générique, JPG, PDF à partager, et `grand/` pour les 200 photos). La couverture et les pages JPG ont été réexportées en 0.7.7 (300 dpi).
