@@ -24,7 +24,7 @@
 | 0.4.2 | Correctifs | Dédoublonnage natif (D-13), diagnostic du dossier imbriqué | Livré, à recetter |
 | 0.5 | J3 | Éditeur : 6 modèles, remplissage auto, double page, légendes, recadrage, annuler / rétablir ; affichage mobile (A-J3-01) | Livré, recetté (TF-J3 24/25) |
 | 0.5.1 | Correctifs | Clavier de l'éditeur (A-J3-02 à 04), vocabulaire anglais (A-J3-05) | Livré (PR #11), à recetter |
-| 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | En ligne, à recetter (TF-J4) |
+| 0.6 | J4 | Export : PDF imprimeur (Saal Digital, Blurb, générique), JPG page par page, PDF de partage, « Made with Ambrea », formats d'album (EV-05) – D-16 | Recetté le 15/12 (TF-J4 20/20 avec la 0.7.7) ; RM-04 et RM-05 à faire |
 | 0.6.1 | Correctifs RM-J2 / RM-02 | Bouton « Retour » géré partout (A-RM-01), repère « où suis-je » (A-RM-02), boutons de dossier sur une ligne (A-RM-03), libellés de l'éditeur (A-RM-04), Annuler / Rétablir compacts sur téléphone (A-RM-05, partiel), toucher = sélectionner (D-18) | En ligne (PR #13), à recetter (nouvelle passe RM-J2 et RM-02 les 14-15/12) |
 | 0.7 | J3.5 – Smartphone first | « Choisir des photos » avec copie locale (D-21, EV-23), estimation du temps (EV-24), pages à la suite sur téléphone et double page lisible (D-22, A-RM-05 à 08), captures masquées (D-23, EV-22), coups de cœur (D-19, EV-25) | Développée (PR v0.7.0), à recetter (TF-J3.5) |
 | 0.7.1 | Correctif A-J35-02 | Message « analyse interrompue » sur une ligne, replié au défilement, avec ✕ pour le retirer | En ligne après fusion, à recetter |
@@ -33,6 +33,7 @@
 | 0.7.4 | Accueil (EV-30, suite) | Une seule phrase de confiance sous les boutons : « Vos photos restent sur votre appareil, et Ambrea ne les modifie jamais. » | En ligne après fusion, à recetter |
 | 0.7.5 | Correctif A-J35-03 | Le haut de la bibliothèque se replie de nouveau après un toucher sur un onglet ; plus de page plus large que l'écran avec un grand texte | En ligne après fusion, à recetter |
 | 0.7.6 | Correctifs de recette TF-J3.5 (A-J35-04 à 07) | Message de la bibliothèque quand seules des captures sont masquées ; analyse protégée contre un nom de dossier illisible et les boucles (32 niveaux) ; boutons des fenêtres au-dessus du clavier du téléphone ; barre de l'éditeur dans un téléphone de 360 px | En ligne (15/12), contrôle de mise en ligne à faire |
+| 0.7.7 | Correctifs de recette TF-J4 (A-J4-01, A-J4-02) | L'éditeur retrouve la mise en page après un rechargement ; JPG exportés à 300 dpi dans leur en-tête | En ligne (15/12), recetté sur le banc |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
@@ -87,6 +88,10 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-J35-03 | Majeure (usage) – sur téléphone, après un toucher sur « Ma bibliothèque », le haut ne se repliait plus au défilement (l'onglet gardait le focus, pris pour un usage au clavier) ; avec un grand texte, la page débordait à droite | Richard (téléphone, 14/12) | 0.7.5 | Livrée, à recetter |
 | EV-32 | Format téléphone de 360 px de large (Android courant) dans les projets Playwright, en plus de 412 px : tout débordement vu sur le S20 (A-J35-07) | Recette TF-J3.5 (banc) | 0.8 | Planifiée |
 | EV-33 | Relecture de la PR #25 : table filtre → message de bibliothèque vide (au lieu d'un repli implicite) ; tests du cas « photos masquées seules » et d'un fichier au nom illisible | Relecture hors contexte | 0.8 | Planifiée |
+| EV-34 | Éditeur : le crayon recouvre la fin d'un titre de couverture long | Recette TF-J4 | 0.9 | Planifiée |
+| EV-35 | « Arrêter l'export » : afficher « Arrêt en cours… » dès le clic (retour au choix en 7 s environ) | Recette TF-J4 | 0.9 | Planifiée |
+| EV-36 | Lien vers un album supprimé : message clair dans l'éditeur au lieu d'un écran vide (relecture PR #27) | Relecture hors contexte | 0.9 | Planifiée |
+| EV-37 | Avec plusieurs avertissements avant l'export, un bouton « Voir la page concernée » par avertissement | Recette TF-J4 | 0.9 | Planifiée |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
 | EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
 
