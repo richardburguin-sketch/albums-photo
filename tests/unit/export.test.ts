@@ -8,7 +8,7 @@ import { autoFill, cropStyle, lowQuality, slotMm } from '../../src/editor/layout
 import { exportWarnings } from '../../src/export/exportAlbum';
 import { buildPdf } from '../../src/export/pdf';
 import { printSpec, sideBleed } from '../../src/export/profiles';
-import { pagePixels } from '../../src/export/render';
+import { pagePixels, withJpegDpi } from '../../src/export/render';
 import { buildZip, crc32 } from '../../src/export/zip';
 import type { PhotoRecord } from '../../src/library/types';
 
@@ -210,5 +210,27 @@ describe('Export files', () => {
     const nameLength = view.getUint16(26, true);
     expect(new TextDecoder().decode(zip.slice(30, 30 + nameLength))).toBe('Été - page 01.jpg');
     expect(view.getUint32(14, true)).toBe(crc32(JPEG));
+  });
+});
+
+describe('JPEG resolution (A-J4-02)', () => {
+  const density = (b: Uint8Array) => [b[13], (b[14]! << 8) | b[15]!, (b[16]! << 8) | b[17]!];
+  it('UT-J4-09 writes 300 dpi in an existing JFIF header', () => {
+    // SOI, APP0 JFIF with no unit and a 1:1 density, then the rest of the image
+    const jpeg = Uint8Array.from([
+      0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff,
+      0xd9,
+    ]);
+    const out = withJpegDpi(jpeg, 300);
+    expect(density(out)).toEqual([1, 300, 300]);
+    expect(out.length).toBe(jpeg.length);
+    expect(Array.from(out.subarray(18))).toEqual(Array.from(jpeg.subarray(18)));
+  });
+  it('UT-J4-10 adds a JFIF header at 300 dpi when the image has none', () => {
+    const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xdb, 0, 2, 0xff, 0xd9]);
+    const out = withJpegDpi(jpeg, 300);
+    expect(String.fromCharCode(...out.subarray(6, 10))).toBe('JFIF');
+    expect(density(out)).toEqual([1, 300, 300]);
+    expect(Array.from(out.subarray(20))).toEqual(Array.from(jpeg.subarray(2)));
   });
 });

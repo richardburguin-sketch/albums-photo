@@ -122,6 +122,22 @@ test.describe('Page editor (J3)', () => {
     await expect(page.getByTestId('unplaced-count')).toHaveText('Toutes les photos sont placées.');
   });
 
+  test('E2E-J4-04 a reload on the editor keeps the saved layout, not the welcome screen (A-J4-01)', async ({
+    page,
+  }) => {
+    await albumWithPhotos(page, 'Recharge', 4);
+    await page.getByRole('button', { name: 'Mettre en page' }).click();
+    await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
+    await page.getByRole('textbox', { name: "Titre de l'album" }).fill('Notre hiver');
+    await page.getByRole('textbox', { name: "Titre de l'album" }).blur();
+    await expect(page).toHaveURL(/#\/editor\//);
+    await page.reload();
+    await expect(page.getByRole('textbox', { name: "Titre de l'album" })).toHaveValue(
+      'Notre hiver',
+    );
+    await expect(page.getByRole('button', { name: 'Placer les photos pour moi' })).toHaveCount(0);
+  });
+
   test('E2E-J3-03 keyboard fixes of v0.5.1 (A-J3-02, A-J3-03, A-J3-04)', async ({ page }) => {
     await albumWithPhotos(page, 'Clavier', 6);
     await page.getByRole('button', { name: 'Mettre en page' }).click();
