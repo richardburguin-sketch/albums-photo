@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { PhotoRecord } from '../library/types';
 import { setUsageProvider } from '../library/usage';
-import { removeFingerprint } from '../editor/layout';
+import { appendPages, fillPhotos, removeFingerprint } from '../editor/layout';
 import type { Layout } from '../editor/types';
 import { getDb } from '../storage/db';
 import {
@@ -145,7 +145,16 @@ export const useAlbums = create<AlbumsState>()((set, get) => {
           items.push({ fingerprint: photo.fingerprint, photoId: photo.id, addedAt: now });
           result = { ...result, added: result.added + 1 };
         }
-        return result.added > 0 ? { ...album, items } : null;
+        if (result.added === 0) return null;
+        if (!album.layout) return { ...album, items };
+        // D-34: the photos added after the layout get their own pages at the end of the book
+        const added = items.slice(album.items.length).map((i) => i.fingerprint);
+        const byFingerprint = new Map(photos.map((p) => [p.fingerprint, p]));
+        const layout = appendPages(
+          album.layout,
+          fillPhotos(added, (f) => byFingerprint.get(f)),
+        );
+        return { ...album, items, layout };
       });
       return result;
     },

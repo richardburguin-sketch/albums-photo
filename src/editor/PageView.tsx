@@ -1,10 +1,26 @@
 import { useDroppable } from '@dnd-kit/core';
-import { Fragment, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import {
+  Fragment,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePhotoLabel } from '../library/PhotoTile';
 import type { PhotoRecord } from '../library/types';
 import { useThumbnailUrl } from '../library/useObjectUrls';
-import { TEMPLATES, cropStyle, lowQuality, slotMm } from './layout';
+import {
+  TEMPLATES,
+  TEXT_FIT,
+  cropStyle,
+  hasCaption,
+  lowQuality,
+  slotBox,
+  slotMm,
+  textSize,
+} from './layout';
 import { SQUARE_30, type Box, type Crop, type Page, type PageSize } from './types';
 
 export interface SlotRef {
@@ -36,7 +52,7 @@ function SlotPicture({
   size: PageSize;
 }) {
   const url = useThumbnailUrl(photo.id);
-  const style = cropStyle(photo, slotMm(page.template, slot, size), crop);
+  const style = cropStyle(photo, slotMm(page.template, slot, size, hasCaption(page)), crop);
   if (!url) return <span className="slot__placeholder" />;
   return (
     <img
@@ -85,7 +101,8 @@ function Slot({
 }: SlotProps) {
   const { t } = useTranslation();
   const content = page.slots[slot] ?? null;
-  const box = TEMPLATES[page.template].slots[slot]!;
+  const captioned = hasCaption(page);
+  const box = slotBox(page.template, slot, captioned)!;
   const total = page.slots.length;
   const photoLabel = usePhotoLabel(photo ?? EMPTY_PHOTO);
   const { setNodeRef, isOver } = useDroppable({
@@ -102,7 +119,8 @@ function Slot({
         photo: photo ? photoLabel : t('editor.slot.missing'),
       })
     : t('editor.slot.empty', { number: slot + 1, total });
-  const warn = content && photo && lowQuality(photo, page.template, slot, content.crop, size);
+  const warn =
+    content && photo && lowQuality(photo, page.template, slot, content.crop, size, captioned);
   // The visible warning is part of the name (WCAG 2.5.3, label in name)
   const name = warn ? `${label}. ${t('editor.slot.lowQuality')}` : label;
 
@@ -116,7 +134,7 @@ function Slot({
     const start = drag.current;
     if (!start || !photo || !onCropPreview) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    const style = cropStyle(photo, slotMm(page.template, slot, size), start.crop);
+    const style = cropStyle(photo, slotMm(page.template, slot, size, captioned), start.crop);
     const overflowX = ((style.width - 100) / 100) * rect.width;
     const overflowY = ((style.height - 100) / 100) * rect.height;
     onCropPreview({
@@ -203,6 +221,8 @@ interface PageViewProps {
   onTextFocus?(): void;
   onTextChange?(box: number, text: string): void;
   onTextBlur?(): void;
+  /** Shows the caption field of a page that has none yet (D-33) */
+  captionOpen?: boolean;
 }
 
 /** One square page, drawn from its template (boxes in % of the page). */
@@ -221,9 +241,11 @@ export function PageView({
   onTextFocus,
   onTextChange,
   onTextBlur,
+  captionOpen = false,
 }: PageViewProps) {
   const { t } = useTranslation();
   const template = TEMPLATES[page.template];
+  const [focused, setFocused] = useState<number | null>(null);
   return (
     <div
       className={`page page--${page.template}`}
@@ -256,9 +278,16 @@ export function PageView({
         const raw = page.texts[i] ?? null;
         const value = box.role === 'title' ? (raw ?? albumTitle) : (raw ?? '');
         const className = `page__text page__text--${box.role}`;
+        const style = {
+          ...boxStyle(box),
+          '--text-size': textSize(box.role, value),
+        } as CSSProperties;
+        // An empty caption is invisible (D-33), unless it is about to be written
+        const empty = box.role === 'caption' && !value.trim();
+        if (empty && !(interactive && (captionOpen || focused === i))) return null;
         if (!interactive) {
           return (
-            <div key={i} className={className} style={boxStyle(box)}>
+            <div key={i} className={className} style={style}>
               {value}
             </div>
           );
@@ -267,21 +296,48 @@ export function PageView({
           <textarea
             key={i}
             className={box.role === 'title' ? `${className} page__text--editable` : className}
-            style={boxStyle(box)}
+            style={style}
+            // D-35: typing stops at the limit; a longer text saved before is never cut
+            maxLength={Math.max(TEXT_FIT[box.role].max, value.length)}
+            autoFocus={box.role === 'caption' && captionOpen}
             value={value}
             rows={1}
             aria-label={box.role === 'title' ? t('editor.text.title') : t('editor.text.caption')}
             placeholder={box.role === 'caption' ? t('editor.text.placeholder') : undefined}
-            onFocus={onTextFocus}
+            onFocus={() => {
+              setFocused(i);
+              onTextFocus?.();
+            }}
             onChange={(event) => onTextChange?.(i, event.target.value.replace(/\n/g, ' '))}
-            onBlur={onTextBlur}
+            onBlur={() => {
+              setFocused(null);
+              onTextBlur?.();
+            }}
           />
         );
-        if (box.role !== 'title') return field;
+        const counter = focused === i && (
+          <span
+            className="page__counter"
+            data-testid="text-counter"
+            // Announced only once the limit is reached, not at every keystroke
+            aria-live={value.length >= TEXT_FIT[box.role].max ? 'polite' : 'off'}
+          >
+            {t('editor.text.counter', { length: value.length, max: TEXT_FIT[box.role].max })}
+          </span>
+        );
+        if (box.role !== 'title') {
+          return (
+            <Fragment key={i}>
+              {field}
+              {counter}
+            </Fragment>
+          );
+        }
         // The cover title says it can be changed: a pencil, and a touch opens the field (A-RM-08)
         return (
           <Fragment key={i}>
             {field}
+            {counter}
             <span
               className="page__edit"
               aria-hidden="true"

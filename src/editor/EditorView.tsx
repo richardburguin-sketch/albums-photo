@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { useAlbums } from '../albums/store';
 import { ExportDialog } from '../export/ExportDialog';
 import { FORMAT_MM } from '../albums/types';
-import { useNav } from '../app/nav';
+import { useBackCloses, useNav } from '../app/nav';
 import { useIsPhone } from '../app/useMedia';
 import { MoreMenu } from '../ui/MoreMenu';
 import { usePhotoLabel } from '../library/PhotoTile';
@@ -36,6 +36,7 @@ import {
   clearSlot,
   emptyPage,
   fillPhotos,
+  hasCaption,
   moveSpread,
   placePhoto,
   placedFingerprints,
@@ -65,6 +66,12 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.isContentEditable);
 
+/** While cropping, « back » gives up the crop instead of leaving the editor (A-J3.5-RM-02) */
+function BackCancelsCrop({ onCancel }: { onCancel(): void }) {
+  useBackCloses(onCancel);
+  return null;
+}
+
 /** Small drawing of a template, for the template chooser */
 function TemplatePreview({ template }: { template: TemplateId }) {
   const t = TEMPLATES[template];
@@ -77,13 +84,16 @@ function TemplatePreview({ template }: { template: TemplateId }) {
           style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.w}%`, height: `${box.h}%` }}
         />
       ))}
-      {t.texts.map((box, i) => (
-        <span
-          key={`t${i}`}
-          className="template-preview__text"
-          style={{ left: `${box.x}%`, top: `${box.y + box.h / 3}%`, width: `${box.w}%` }}
-        />
-      ))}
+      {t.texts
+        // The optional caption is drawn for the template named after it
+        .filter((box) => box.role === 'title' || template === 'single-caption')
+        .map((box, i) => (
+          <span
+            key={`t${i}`}
+            className="template-preview__text"
+            style={{ left: `${box.x}%`, top: `${box.y + box.h / 3}%`, width: `${box.w}%` }}
+          />
+        ))}
     </span>
   );
 }
@@ -301,6 +311,7 @@ export function EditorView({ id }: { id: string }) {
       begin: s.begin,
       preview: s.preview,
       end: s.end,
+      cancel: s.cancel,
       undo: s.undo,
       redo: s.redo,
     })),
@@ -312,6 +323,9 @@ export function EditorView({ id }: { id: string }) {
   const [mode, setMode] = useState<Mode>('idle');
   const [dialog, setDialog] = useState<'template' | 'delete' | 'refill' | 'export' | null>(null);
   const [templatePage, setTemplatePage] = useState(0);
+  const [deleteTarget, setDeleteTarget] = useState(0);
+  // Page whose empty caption is being written (D-33)
+  const [captionPage, setCaptionPage] = useState<string | null>(null);
   const pagesRef = useRef<HTMLDivElement>(null);
   // D-22: on a phone the pages follow one another and scroll down; a double page elsewhere
   const phone = useIsPhone();
@@ -461,6 +475,11 @@ export function EditorView({ id }: { id: string }) {
     setMode('idle');
   };
 
+  const cancelCrop = () => {
+    editor.cancel();
+    setMode('idle');
+  };
+
   // Keyboard: arrows change spread, Ctrl+Z / Ctrl+Y undo and redo (not while typing a text)
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
@@ -523,17 +542,23 @@ export function EditorView({ id }: { id: string }) {
     }
   };
 
-  /** « Ajouter des pages » on a phone: two new pages at the end of the book, shown at once */
-  const addPagesAtEnd = () => {
+  /** Two new pages after a spread, shown at once (phone) */
+  const addPagesAfter = (after: number) => {
     if (!layout) return;
-    const last = spreadCount(layout) - 1;
-    editor.apply(addSpread(layout, last));
-    const added = layout.pages.length;
+    editor.apply(addSpread(layout, after));
+    setSelected(null);
+    setMode('idle');
+    const added = after <= 0 ? 1 : Math.min(layout.pages.length, 2 * after + 1);
     requestAnimationFrame(() =>
       pagesRef.current
         ?.querySelector(`[data-page-index="${added}"]`)
         ?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
     );
+  };
+
+  /** « Ajouter des pages » of the « … » menu: at the end of the book */
+  const addPagesAtEnd = () => {
+    if (layout) addPagesAfter(spreadCount(layout) - 1);
   };
 
   if (!album) return null;
@@ -746,13 +771,21 @@ export function EditorView({ id }: { id: string }) {
                       onSelect={onSelect}
                       onCropPreview={cropPreview}
                       onCropKey={onCropKey}
-                      onTextFocus={() => editor.begin()}
+                      onTextFocus={() => {
+                        // Writing validates a crop in progress: two gestures never mix
+                        if (mode === 'crop') finishCrop();
+                        editor.begin();
+                      }}
                       onTextChange={(box, text) =>
                         editor.preview(
                           setText(useEditor.getState().layout ?? layout, index, box, text),
                         )
                       }
-                      onTextBlur={() => editor.end()}
+                      onTextBlur={() => {
+                        editor.end();
+                        setCaptionPage(null);
+                      }}
+                      captionOpen={captionPage === page.id}
                     />
                     {/* Slot actions come right after the chosen page in the tab order (A-J3-04) */}
                     {selected?.page === index && selectedContent && mode !== 'crop' && (
@@ -776,11 +809,13 @@ export function EditorView({ id }: { id: string }) {
                             setMode('crop');
                             editor.begin();
                             // Keyboard users can move the picture right away
-                            requestAnimationFrame(() =>
-                              pagesRef.current
-                                ?.querySelector<HTMLElement>('.slot--selected')
-                                ?.focus(),
-                            );
+                            requestAnimationFrame(() => {
+                              const slot =
+                                pagesRef.current?.querySelector<HTMLElement>('.slot--selected');
+                              slot?.focus({ preventScroll: phone });
+                              // Phone: the crop controls cover the bottom of the screen
+                              if (phone) slot?.scrollIntoView({ block: 'start' });
+                            });
                           }}
                         >
                           {t('editor.slot.crop')}
@@ -816,6 +851,7 @@ export function EditorView({ id }: { id: string }) {
                           className="button button--quiet"
                           aria-label={t('editor.page.changeTemplateLabel', { number: index + 1 })}
                           onClick={() => {
+                            if (mode === 'crop') finishCrop();
                             setTemplatePage(index);
                             setDialog('template');
                           }}
@@ -823,7 +859,39 @@ export function EditorView({ id }: { id: string }) {
                           {t('editor.page.changeTemplate')}
                         </button>
                       )}
+                      {index > 0 && !hasCaption(page) && captionPage !== page.id && (
+                        <button
+                          type="button"
+                          className="button button--quiet"
+                          aria-label={t('editor.page.addCaptionLabel', { number: index + 1 })}
+                          onClick={() => setCaptionPage(page.id)}
+                        >
+                          {t('editor.page.addCaption')}
+                        </button>
+                      )}
                     </div>
+                    {/* D-34: on a phone, under the second page of each pair */}
+                    {phone && index > 0 && index % 2 === 0 && (
+                      <div className="spread__page-actions">
+                        <button
+                          type="button"
+                          className="button button--secondary"
+                          onClick={() => addPagesAfter(spreadOfPage(index))}
+                        >
+                          {t('editor.page.addTwo', { number: index + 1 })}
+                        </button>
+                        <button
+                          type="button"
+                          className="button button--quiet"
+                          onClick={() => {
+                            setDeleteTarget(spreadOfPage(index));
+                            setDialog('delete');
+                          }}
+                        >
+                          {t('editor.page.deleteTwo', { first: index, last: index + 1 })}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -831,6 +899,7 @@ export function EditorView({ id }: { id: string }) {
 
             {selected && selectedContent && mode === 'crop' && (
               <div className="editor__crop" role="group" aria-label={t('editor.crop.title')}>
+                <BackCancelsCrop onCancel={cancelCrop} />
                 <label className="editor__zoom">
                   {t('editor.crop.zoom')}
                   <input
@@ -891,7 +960,10 @@ export function EditorView({ id }: { id: string }) {
                 <button
                   type="button"
                   className="button button--quiet"
-                  onClick={() => setDialog('delete')}
+                  onClick={() => {
+                    setDeleteTarget(current);
+                    setDialog('delete');
+                  }}
                 >
                   {t('editor.spread.delete')}
                 </button>
@@ -1016,10 +1088,14 @@ export function EditorView({ id }: { id: string }) {
                   className="button button--danger"
                   onClick={() => {
                     setDialog(null);
-                    const next = removeSpread(layout, current);
+                    const next = removeSpread(layout, deleteTarget);
                     // Never fewer than two inside pages
                     editor.apply(next.pages.length < 3 ? addSpread(next, 0) : next);
-                    goSpread(Math.min(current, spreadCount(next) - 1));
+                    // On a phone the screen stays where it is: every page is listed
+                    if (phone) {
+                      setSelected(null);
+                      setMode('idle');
+                    } else goSpread(Math.min(deleteTarget, spreadCount(next) - 1));
                   }}
                 >
                   {t('editor.deleteSpread.confirm')}

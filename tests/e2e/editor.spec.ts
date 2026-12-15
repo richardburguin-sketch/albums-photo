@@ -99,6 +99,7 @@ test.describe('Page editor (J3)', () => {
       .getByRole('dialog')
       .getByRole('button', { name: /Une photo et sa légende/ })
       .click();
+    await page.getByRole('button', { name: 'Ajouter une légende à la page 2' }).click();
     await page.getByRole('textbox', { name: 'Légende' }).first().fill('La plage');
     await page.getByRole('textbox', { name: 'Légende' }).first().blur();
     await expect(page.getByTestId('unplaced-count')).toHaveText('1 photo non placée');

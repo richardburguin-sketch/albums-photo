@@ -144,6 +144,7 @@ describe('Page editor (J3)', () => {
     expect(crop.x).toBeCloseTo(0.6);
     expect(crop.zoom).toBeCloseTo(1.2);
 
+    await user.click(screen.getByRole('button', { name: 'Ajouter une légende à la page 2' }));
     await user.type(screen.getAllByRole('textbox', { name: 'Légende' })[0]!, 'Plage de Pornic');
     await user.tab();
     expect(useEditor.getState().layout!.pages[1]!.texts[0]).toBe('Plage de Pornic');

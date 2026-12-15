@@ -386,7 +386,11 @@
       "label": "Page {{number}}",
       "coverLabel": "Cover",
       "changeTemplate": "Change layout",
-      "changeTemplateLabel": "Change layout (page {{number}})"
+      "changeTemplateLabel": "Change layout (page {{number}})",
+      "addCaption": "Add a caption",
+      "addCaptionLabel": "Add a caption to page {{number}}",
+      "addTwo": "Add 2 pages after page {{number}}",
+      "deleteTwo": "Delete pages {{first}} and {{last}}"
     },
     "templates": {
       "title": "Choose a page layout",
@@ -421,7 +425,8 @@
     "text": {
       "title": "Album title",
       "caption": "Caption",
-      "placeholder": "Write a caption…"
+      "placeholder": "Write a caption…",
+      "counter": "{{length}} / {{max}}"
     },
     "photos": {
       "title": "Photos of the album",

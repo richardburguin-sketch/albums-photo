@@ -2,6 +2,7 @@ import templateData from './templates.json';
 import {
   MAX_TEXT,
   MAX_ZOOM,
+  type Box,
   type Crop,
   type Layout,
   type Page,
@@ -39,6 +40,40 @@ export function emptyPage(template: TemplateId): Page {
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+// ---------- Captions (D-33) and long texts (D-35) ----------
+
+/** True when the page has a written caption: the photos then leave room for it */
+export function hasCaption(page: Page): boolean {
+  return TEMPLATES[page.template].texts.some(
+    (box, i) => box.role === 'caption' && Boolean(page.texts[i]?.trim()),
+  );
+}
+
+/** Height kept by the photos of a captioned page, from the top margin (6 %) */
+const CAPTIONED_SCALE = 0.875;
+
+/** Box of a slot; on a captioned page it is shortened to leave the bottom to the caption */
+export function slotBox(template: TemplateId, slot: number, captioned = false): Box | undefined {
+  const box = TEMPLATES[template].slots[slot];
+  if (!box || !captioned || template === 'cover') return box;
+  return { ...box, y: 6 + (box.y - 6) * CAPTIONED_SCALE, h: box.h * CAPTIONED_SCALE };
+}
+
+/**
+ * Sizes of the texts, in % of the page width: the full size up to `full` characters, then smaller
+ * down to a readable minimum at `max` characters, where typing stops.
+ */
+export const TEXT_FIT = {
+  title: { full: 30, max: 60, size: 6.5, min: 4.2 },
+  caption: { full: 60, max: 120, size: 3.6, min: 2.8 },
+} as const;
+
+export function textSize(role: keyof typeof TEXT_FIT, text: string): number {
+  const fit = TEXT_FIT[role];
+  const over = clamp((text.length - fit.full) / (fit.max - fit.full), 0, 1);
+  return fit.size - over * (fit.size - fit.min);
+}
 
 export function clampCrop(crop: Crop): Crop {
   return {
@@ -172,8 +207,10 @@ export function setText(
   text: string | null,
 ): Layout {
   return updatePage(layout, pageIndex, (page) => {
-    if (box < 0 || box >= page.texts.length) return page;
-    const texts = [...page.texts];
+    const boxes = TEMPLATES[page.template].texts;
+    if (box < 0 || box >= boxes.length) return page;
+    // Pages saved before D-33 have no entry yet for the caption
+    const texts = boxes.map((b, i) => page.texts[i] ?? (b.role === 'title' ? null : ''));
     texts[box] = text === null ? null : text.slice(0, MAX_TEXT);
     return { ...page, texts };
   });
@@ -255,14 +292,30 @@ const SPLIT: Partial<Record<TemplateId, [TemplateId, TemplateId]>> = {
  * Favourites (« coups de cœur », D-19) get a full page, and the first one goes on the cover.
  */
 export function autoFill(photos: FillPhoto[]): Layout {
-  const ordered = [...photos].sort(
-    (a, b) => a.takenAt - b.takenAt || a.fingerprint.localeCompare(b.fingerprint),
-  );
+  const ordered = chronological(photos);
   const cover = emptyPage('cover');
   const favoriteAt = ordered.findIndex((p) => p.favorite);
   const [first] = ordered.splice(Math.max(0, favoriteAt), 1);
   if (first) cover.slots[0] = { fingerprint: first.fingerprint, crop: CENTERED };
+  return { pages: [cover, ...insidePages(ordered)] };
+}
 
+const chronological = (photos: FillPhoto[]) =>
+  [...photos].sort((a, b) => a.takenAt - b.takenAt || a.fingerprint.localeCompare(b.fingerprint));
+
+/**
+ * New pages at the end of the book for photos added to the album after the layout was made
+ * (D-34). A book with no photo yet is left alone: it is being filled by hand.
+ */
+export function appendPages(layout: Layout, photos: FillPhoto[]): Layout {
+  const placed = placedFingerprints(layout);
+  const outside = photos.filter((p) => !placed.has(p.fingerprint));
+  if (placed.size === 0 || outside.length === 0) return layout;
+  return { pages: [...layout.pages, ...insidePages(chronological(outside))] };
+}
+
+/** Inside pages for photos in order: an even number, at least two. Empties `ordered`. */
+function insidePages(ordered: FillPhoto[]): Page[] {
   const inside: Page[] = [];
   let step = 0;
   while (ordered.length > 0) {
@@ -317,7 +370,7 @@ export function autoFill(photos: FillPhoto[]): Layout {
     }
   }
   while (inside.length < 2) inside.push(emptyPage('single-caption'));
-  return { pages: [cover, ...inside] };
+  return inside;
 }
 
 // ---------- Rendering helpers ----------
@@ -327,8 +380,9 @@ export function slotMm(
   template: TemplateId,
   slot: number,
   size: PageSize = SQUARE_30,
+  captioned = false,
 ): { w: number; h: number } {
-  const box = TEMPLATES[template].slots[slot];
+  const box = slotBox(template, slot, captioned);
   return box ? { w: (box.w / 100) * size.w, h: (box.h / 100) * size.h } : { w: 0, h: 0 };
 }
 
@@ -367,6 +421,7 @@ export function lowQuality(
   slot: number,
   crop: Crop,
   size: PageSize = SQUARE_30,
+  captioned = false,
 ): boolean {
-  return effectiveDpi(photo, slotMm(template, slot, size), crop) < MIN_PRINT_DPI;
+  return effectiveDpi(photo, slotMm(template, slot, size, captioned), crop) < MIN_PRINT_DPI;
 }
