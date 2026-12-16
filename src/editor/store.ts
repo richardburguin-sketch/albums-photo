@@ -19,6 +19,8 @@ interface EditorState {
   begin(): void;
   preview(next: Layout): void;
   end(): void;
+  /** Gives up the gesture in progress: the layout goes back to what it was before */
+  cancel(): void;
   undo(): void;
   redo(): void;
 }
@@ -110,6 +112,13 @@ export const useEditor = create<EditorState>()((set, get) => ({
         ? { past: [...past, gestureStart].slice(-MAX_HISTORY), future: [] }
         : {}),
     });
+  },
+
+  cancel: () => {
+    const { gestureStart, albumId } = get();
+    if (!gestureStart) return;
+    set({ layout: gestureStart, gestureStart: null });
+    persist(albumId, gestureStart);
   },
 
   undo: () => {

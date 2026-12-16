@@ -4,7 +4,9 @@ import {
   CENTERED,
   PAGE_MM,
   TEMPLATES,
+  TEXT_FIT,
   addSpread,
+  appendPages,
   autoFill,
   captionLost,
   changeTemplate,
@@ -12,6 +14,7 @@ import {
   effectiveDpi,
   emptyPage,
   fillPhotos,
+  hasCaption,
   lowQuality,
   moveSpread,
   placePhoto,
@@ -20,9 +23,11 @@ import {
   removeSpread,
   setCrop,
   setText,
+  slotBox,
   slotMm,
   spreadCount,
   spreadPages,
+  textSize,
   unplaced,
 } from '../../src/editor/layout';
 import { flushPending, resetEditorForTests, useEditor } from '../../src/editor/store';
@@ -50,8 +55,11 @@ describe('page templates', () => {
     expect(INSIDE_TEMPLATES).toHaveLength(5);
     expect(TEMPLATES.cover.texts.map((t) => t.role)).toEqual(['title']);
     expect(TEMPLATES['single-caption'].texts.map((t) => t.role)).toEqual(['caption']);
-    for (const template of Object.values(TEMPLATES)) {
-      const boxes = [...template.slots, ...template.texts];
+    for (const [name, template] of Object.entries(TEMPLATES)) {
+      // A caption sits where the photos are shortened for it (D-33)
+      const captioned = template.texts.some((t) => t.role === 'caption');
+      const slots = template.slots.map((_, i) => slotBox(name as TemplateId, i, captioned)!);
+      const boxes = [...slots, ...template.texts];
       for (const b of boxes) {
         expect(b.x).toBeGreaterThanOrEqual(0);
         expect(b.y).toBeGreaterThanOrEqual(0);
@@ -166,6 +174,45 @@ describe('automatic fill (D-14)', () => {
   });
 });
 
+describe('J3.5 user sheet fixes', () => {
+  // UT-J35-30 (D-34)
+  it('gives new pages to the photos added after the layout, keeping pairs', () => {
+    const layout = autoFill(photos(4));
+    const more = [5, 6, 7].map((n) => ({ fingerprint: fp(n), takenAt: n }));
+    const next = appendPages(layout, more);
+    expect(next.pages.slice(0, layout.pages.length)).toEqual(layout.pages);
+    expect((next.pages.length - 1) % 2).toBe(0);
+    expect(
+      unplaced(
+        next,
+        more.map((p) => p.fingerprint),
+      ),
+    ).toEqual([]);
+    expect(appendPages(next, more)).toBe(next);
+    const blank = { pages: [emptyPage('cover'), emptyPage('single-full'), emptyPage('grid-4')] };
+    expect(appendPages(blank, more)).toBe(blank);
+  });
+
+  // UT-J35-31 (D-33)
+  it('leaves room for a caption only when one is written, even on a page saved before', () => {
+    const old = { ...emptyPage('grid-4'), texts: [] };
+    const layout = { pages: [emptyPage('cover'), old, emptyPage('single-full')] };
+    expect(hasCaption(old)).toBe(false);
+    const written = setText(layout, 1, 0, 'Au lac').pages[1]!;
+    expect(written.texts).toEqual(['Au lac']);
+    expect(hasCaption(written)).toBe(true);
+    expect(slotMm('grid-4', 3, undefined, true).h).toBeLessThan(slotMm('grid-4', 3).h);
+  });
+
+  // UT-J35-32 (D-35)
+  it('shrinks long texts down to a minimum size', () => {
+    expect(textSize('caption', 'a'.repeat(60))).toBe(TEXT_FIT.caption.size);
+    expect(textSize('caption', 'a'.repeat(120))).toBeCloseTo(TEXT_FIT.caption.min);
+    expect(textSize('caption', 'a'.repeat(300))).toBeCloseTo(TEXT_FIT.caption.min);
+    expect(textSize('title', 'a'.repeat(45))).toBeCloseTo(5.35);
+  });
+});
+
 describe('page edits', () => {
   // UT-J3-06
   it('keeps photos that no longer fit after a template change in the album, not placed', () => {
@@ -186,7 +233,8 @@ describe('page edits', () => {
     captioned = setText(captioned, gridIndex, 0, 'Plage de Pornic');
     captioned = changeTemplate(captioned, gridIndex, 'two-side');
     captioned = changeTemplate(captioned, gridIndex, 'single-caption');
-    expect(captioned.pages[gridIndex]!.texts).toEqual(['']);
+    // D-33: every inside template has a caption, so it is kept
+    expect(captioned.pages[gridIndex]!.texts).toEqual(['Plage de Pornic']);
     // Removing a photo from the album empties its slots
     const removed = removeFingerprint(layout, before[0]!);
     expect(placedFingerprints(removed).has(before[0]!)).toBe(false);
@@ -201,7 +249,8 @@ describe('page edits', () => {
     let captioned = changeTemplate(layout, gridIndex, 'single-caption');
     expect(captionLost(captioned.pages[gridIndex]!, 'two-side')).toBe(false);
     captioned = setText(captioned, gridIndex, 0, 'La plage');
-    expect(captionLost(captioned.pages[gridIndex]!, 'two-side')).toBe(true);
+    expect(captionLost(captioned.pages[gridIndex]!, 'two-side')).toBe(false);
+    expect(captionLost(captioned.pages[gridIndex]!, 'cover')).toBe(true);
     expect(captionLost(captioned.pages[gridIndex]!, 'single-caption')).toBe(false);
     // The cover title is not a caption
     expect(captionLost(layout.pages[0]!, 'single-full')).toBe(false);

@@ -5,25 +5,25 @@
   },
   "single-full": {
     "slots": [{ "x": 6, "y": 6, "w": 88, "h": 88 }],
-    "texts": []
+    "texts": [{ "x": 8, "y": 85, "w": 84, "h": 11, "role": "caption" }]
   },
   "single-caption": {
-    "slots": [{ "x": 8, "y": 7, "w": 84, "h": 74 }],
-    "texts": [{ "x": 8, "y": 84, "w": 84, "h": 9, "role": "caption" }]
+    "slots": [{ "x": 6, "y": 6, "w": 88, "h": 88 }],
+    "texts": [{ "x": 8, "y": 85, "w": 84, "h": 11, "role": "caption" }]
   },
   "two-side": {
     "slots": [
       { "x": 6, "y": 18, "w": 42, "h": 64 },
       { "x": 52, "y": 18, "w": 42, "h": 64 }
     ],
-    "texts": []
+    "texts": [{ "x": 8, "y": 85, "w": 84, "h": 11, "role": "caption" }]
   },
   "large-small": {
     "slots": [
       { "x": 6, "y": 6, "w": 58, "h": 88 },
       { "x": 68, "y": 37, "w": 26, "h": 26 }
     ],
-    "texts": []
+    "texts": [{ "x": 8, "y": 85, "w": 84, "h": 11, "role": "caption" }]
   },
   "grid-4": {
     "slots": [
@@ -32,6 +32,6 @@
       { "x": 6, "y": 52, "w": 42, "h": 42 },
       { "x": 52, "y": 52, "w": 42, "h": 42 }
     ],
-    "texts": []
+    "texts": [{ "x": 8, "y": 85, "w": 84, "h": 11, "role": "caption" }]
   }
 }

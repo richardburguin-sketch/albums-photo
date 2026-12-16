@@ -386,7 +386,11 @@
       "label": "Page {{number}}",
       "coverLabel": "Couverture",
       "changeTemplate": "Changer de modèle",
-      "changeTemplateLabel": "Changer de modèle (page {{number}})"
+      "changeTemplateLabel": "Changer de modèle (page {{number}})",
+      "addCaption": "Ajouter une légende",
+      "addCaptionLabel": "Ajouter une légende à la page {{number}}",
+      "addTwo": "Ajouter 2 pages après la page {{number}}",
+      "deleteTwo": "Supprimer les pages {{first}} et {{last}}"
     },
     "templates": {
       "title": "Choisir un modèle de page",
@@ -421,7 +425,8 @@
     "text": {
       "title": "Titre de l'album",
       "caption": "Légende",
-      "placeholder": "Écrivez une légende…"
+      "placeholder": "Écrivez une légende…",
+      "counter": "{{length}} / {{max}}"
     },
     "photos": {
       "title": "Photos de l'album",

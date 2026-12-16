@@ -1453,7 +1453,8 @@ button:focus-visible {
   resize: none;
   overflow: hidden;
   font-family: var(--amb-font-ui);
-  font-size: max(17px, 3.6cqw);
+  /* D-35: --text-size is a % of the page width, the same as on the PDF */
+  font-size: calc(var(--text-size, 3.6) * 1cqw);
   line-height: 1.3;
   text-align: center;
 }
@@ -1465,7 +1466,27 @@ textarea.page__text:focus {
 .page__text--title {
   font-family: var(--amb-font-display);
   font-weight: var(--amb-weight-bold);
-  font-size: max(20px, 6.5cqw);
+  font-size: calc(var(--text-size, 6.5) * 1cqw);
+}
+/* While typing: readable size, the field grows over the photo */
+textarea.page__text--title:focus,
+textarea.page__text--caption:focus {
+  top: auto !important;
+  bottom: 1%;
+  height: 5.5em !important;
+  font-size: 17px;
+  z-index: 3;
+}
+.page__counter {
+  position: absolute;
+  top: 1%;
+  right: 1%;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: var(--amb-radius-pill);
+  background: var(--amb-white);
+  color: var(--amb-text-muted);
+  font-size: var(--amb-text-sm);
 }
 .page div.page__text {
   display: flex;
@@ -1778,6 +1799,22 @@ textarea.page__text:focus {
     min-width: 0;
     white-space: normal;
     line-height: 1.15;
+  }
+  /* Room to scroll the last pages above the crop controls */
+  .editor__stage:has(.editor__crop) {
+    padding-bottom: 40vh;
+  }
+  /* A-J3.5-RM-01: the crop controls stay on screen, under the thumb */
+  .editor__crop {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    margin: 0;
+    padding: var(--amb-space-2) var(--amb-space-3) var(--amb-space-3);
+    background: var(--amb-white);
+    box-shadow: var(--amb-shadow-md);
   }
   /* Choosing a photo for a box: the album's photos rise from the bottom of the screen */
   .panel--choosing {

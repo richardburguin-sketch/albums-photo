@@ -1,5 +1,5 @@
 import { FORMAT_MM, withFormat, type Album } from '../albums/types';
-import { TEMPLATES, lowQuality } from '../editor/layout';
+import { TEMPLATES, hasCaption, lowQuality } from '../editor/layout';
 import type { Page, PageSize } from '../editor/types';
 import { loadThumbnailUrl } from '../library/thumbnailCache';
 import type { PhotoRecord } from '../library/types';
@@ -43,7 +43,8 @@ export function exportWarnings(
         warn = true;
       } else {
         const photo = byFingerprint.get(content.fingerprint);
-        if (photo && lowQuality(photo, page.template, slot, content.crop, size)) {
+        const captioned = hasCaption(page);
+        if (photo && lowQuality(photo, page.template, slot, content.crop, size, captioned)) {
           result.lowQuality++;
           warn = true;
         }

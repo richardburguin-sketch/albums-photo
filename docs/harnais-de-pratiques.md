@@ -1,6 +1,6 @@
 # Harnais de pratiques Ambrea
 
-*v1.7 – 15/12/2026 – Richard Burguin et Claude*
+*v1.8 – 15/12/2026 – Richard Burguin et Claude (v1.8 : recette utilisatrice d'abord, D-26 ; fiche cliquable et relève des retours, EV-49 ; téléphone dédié au banc, D-36 ; boîte de recette dédiée, D-37. Refonte compacte en v2 à venir, EV-46)*
 
 Ce document décrit notre façon de travailler à chaque évolution d'Ambrea. Il s'applique à **tout jalon et à tout correctif**. Claude le relit avant de lancer un jalon. Le résumé figure dans le `CLAUDE.md` du dépôt et dans la mémoire du projet. Chaque session commence par `docs/ETAT.md`. Le **mode économe** (§ 10) s'applique partout.
 
@@ -42,12 +42,12 @@ Un jalon n'est **terminé** que lorsque les 8 étapes sont faites. Le jalon suiv
 
 Bonnes pratiques de recette :
 - On teste sur **la vraie bibliothèque** (`/media/richard/Lab/Photos`, l'ancien `D:\Photos`), toujours **par sa vue en lecture seule** (§ 3 quinquies), en plus des photos synthétiques.
-- **Protection des données de Richard** : la recette se fait dans le **profil Chrome de recette**, jamais dans le Chrome de tous les jours ; avant tout test destructif (vider la base, couper une analyse, supprimer un album), Claude sauvegarde ce profil (`profil-chrome.sh sauver`) et le restaure ensuite. Le bouton « Exporter une sauvegarde » reste la règle sur un téléphone. Jamais de suppression de ses données sans son accord explicite. Les favoris et les albums doivent survivre à une réanalyse ou au rajout d'un dossier (testé automatiquement).
+- **Protection des données de Richard** : la recette se fait dans le **profil Chrome de recette**, jamais dans le Chrome de tous les jours ; avant tout test destructif (vider la base, couper une analyse, supprimer un album), Claude sauvegarde ce profil (`profil-chrome.sh sauver`) et le restaure ensuite. Le bouton « Exporter une sauvegarde » reste la règle sur un téléphone. Jamais de suppression de ses données sans son accord explicite. Les favoris et les albums doivent survivre à une réanalyse ou au rajout d'un dossier (testé automatiquement). Ces précautions ne s'appliquent pas au téléphone du banc (D-36), qui ne porte aucune donnée personnelle.
 - On ne laisse **aucune trace** dans la bibliothèque de Richard après un test : on nettoie les sources ou données ajoutées pour l'essai, et on le dit dans le rapport.
 - Toute action irréversible ou sensible (suppression, réglage de compte, partage) est **annoncée et confirmée** par Richard avant d'être faite.
 - **Gestes demandés à Richard** (sur un PC Windows ou sur le téléphone de la testeuse, hors banc) : toujours le chemin exact **et** la manière de le faire dans la fenêtre (par exemple « ouvrir `D:`, cliquer une fois sur « Photos », puis « Sélectionner le dossier » »). La sauvegarde est faite **au début** de chaque campagne.
 - **Contrôle « grands-parents »** à chaque recette : zoom à 150 %, parcours au clavier, texte lisible, boutons assez grands.
-- **Formats d'écran** : les E2E tournent en smartphone (412 × 915) **d'abord**, puis tablette (1024 × 768 et 768 × 1024) et PC ; en recette, Claude simule ces formats en redimensionnant la fenêtre. **Vrai téléphone** (EV-11, avancé au POC) : après chaque mise en ligne et avant chaque fiche utilisatrice, Claude passe le contrôle sur le téléphone de Richard branché au banc (ouvrir, naviguer, bouton « Retour », grand texte) ; si le banc n'est pas disponible, Richard fait ces 5 minutes lui-même. La fiche utilisatrice indique l'appareil utilisé.
+- **Formats d'écran** : les E2E tournent en smartphone (412 × 915) **d'abord**, puis tablette (1024 × 768 et 768 × 1024) et PC ; en recette, Claude simule ces formats en redimensionnant la fenêtre. **Vrai téléphone** (EV-11, avancé au POC) : après chaque mise en ligne et avant chaque fiche utilisatrice, Claude passe le contrôle sur le téléphone du banc (S20 FE, D-36) (ouvrir, naviguer, bouton « Retour », grand texte) ; par exception, en cas de panne du banc, Richard fait ces 5 minutes lui-même. La fiche utilisatrice indique l'appareil utilisé.
 - **Contrôle de mise en ligne (2 minutes)**, à chaque déploiement même mineur : l'application s'ouvre, le nombre de photos est le bon, la langue et les favoris sont conservés.
 
 ### 3 bis. Relecture hors contexte avant chaque fusion
@@ -72,11 +72,13 @@ Une page, suivie sans Claude, remise à Richard pour sa femme :
 3. **Ce que Richard observe** sans aider : hésitations, clics inutiles, questions posées, temps passé.
 4. **Trois questions après**, notées de 1 à 5, et un commentaire libre.
 
-Richard indique clairement quand le test a eu lieu et en rapporte les résultats ; Claude les consigne dans le rapport du jalon. Plus tard, une **communauté de testeurs** (famille, amis, collègues) pourra être mobilisée : ses modalités (recrutement, kit, recueil des retours, rythme, restitution) seront cadrées avant la V1 (registre EV-07).
+**Depuis la v1.8 (D-26, EV-49)** : après chaque version visible, une **mini-fiche cliquable de 5 minutes** (une mission, quelques étapes à cocher, 3 notes, un commentaire), sous forme d'artefact. La testeuse la remplit seule et l'envoie par mail à `ambrea.recette@gmail.com` (D-37 ; format « ambrea-fiche v1 », chaque étape portant son identifiant TF/RM). Une tâche planifiée relève ces mails chaque matin à 7 h 51 et dépose une proposition d'intégration dans `claude/tests/retours/` (projet claude.ai) ; Richard valide, puis l'intégration se fait dans Claude Code. La vue « Couverture » de la fiche relie chaque étape aux éléments de la version (D-xx, EV-xx, A-xx).
+
+**Boîte de recette (D-37)** : toute la recette utilisatrice passe par `ambrea.recette@gmail.com`, qui est aussi le compte Google de test du banc. Le connecteur Gmail de Claude est relié à cette boîte (et non à la boîte personnelle de Richard). Les mails à la testeuse partent de cette boîte, rédigés par Claude et **envoyés seulement après l'accord explicite de Richard, mail par mail**. Plus tard, une **communauté de testeurs** (famille, amis, collègues) pourra être mobilisée : ses modalités (recrutement, kit, recueil des retours, rythme, restitution) seront cadrées avant la V1 (registre EV-07).
 
 ### 3 quater. Rythme et alerte
 
-On avance au fil des disponibilités de Richard. **Claude alerte et propose de ralentir le développement au profit du test** dès que : une recette prend du retard sur les livraisons, des anomalies majeures reviennent, ou le registre des évolutions grossit plus vite qu'il ne se vide.
+On avance au fil des disponibilités de Richard. **Un jalon ne démarre qu'une fois le précédent clos avec la note de la testeuse, et aucun jalon n'est clos « avec réserves »** : une réserve devient une anomalie datée, sinon le jalon reste ouvert (D-26). **Claude alerte et propose de ralentir le développement au profit du test** dès que : une recette prend du retard sur les livraisons, des anomalies majeures reviennent, ou le registre des évolutions grossit plus vite qu'il ne se vide.
 
 ### 3 quinquies. Banc de recette Linux (v1.6)
 
@@ -88,7 +90,7 @@ Le PC Linux de Richard (Linux Mint) sert de banc de recette. Claude y dispose d'
 | **Profil de recette** | `profil-chrome.sh lancer` ouvre un Chrome séparé, pilotable par Playwright (port 9222). Sauvegarde sur `/mnt/sauvegarde/ambrea-recette` avant tout test destructif, restauration après |
 | **Fenêtres système** | Claude fait lui-même le choix de dossier et les autorisations de Chrome (pilotage de l'écran : `Ctrl+L`, chemin de la vue, « Sélectionner »). Richard n'intervient que pour une action sensible annoncée (§ 6) |
 | **Vraie bibliothèque en E2E** | Les E2E `[auto]` tournent aussi sur la vue en lecture seule, contre la version en ligne ; la vitesse d'indexation (§ 7) est mesurée à chaque campagne |
-| **Vrai téléphone** | Le téléphone **de Richard**, en débogage USB (adb, scrcpy) : les cas `[auto]` smartphone tournent sur Chrome Android, avec touchers et grand texte réels. Le téléphone de la testeuse reste réservé à la RM |
+| **Vrai téléphone** | **Galaxy S20 FE dédié au banc** (D-36 : réinitialisé le 15/12/2026), en débogage USB (adb, scrcpy), branché en permanence. Les cas `[auto]` smartphone y tournent sur Chrome Android, avec touchers, grand texte et rotation réels. **Tests destructifs autorisés sans sauvegarde** (données du site, IndexedDB et OPFS, réglages système, réinstallation de Chrome). **État neuf** au début de chaque campagne : données de Chrome effacées pour le site, **sans toucher à la galerie**. **Corpus** : les photos prises avec le S20 le 15/12 ; copie de référence sur le banc (`~/ambrea-lab/corpus-s20/`, par `adb pull`), à remettre par `adb push` après une réinitialisation complète ; les jeux hostiles et les jeux EV-44 se poussent de la même façon. Chaque rapport indique le modèle, la largeur CSS mesurée et la version de Chrome. Compte Google de test du banc : `ambrea.recette@gmail.com` (D-37), jamais celui de Richard. Le téléphone de la testeuse et celui de Richard (S25 FE) restent réservés à la RM |
 | **Réseau** | Hors ligne et connexion lente simulés par test (Playwright), sans couper le Wi-Fi ; journal réseau contrôlé à chaque campagne (aucune requête vers un tiers) |
 | **Contrôle visuel** | Comparaison de captures en local : Claude ne remonte que les écarts (§ 10.2) |
 | **Jeux de test hostiles** | Bac à sable `~/ambrea-lab/` (hors Git) : JPEG corrompus, noms de fichiers piégés, HEIC, très gros fichiers, 50 000 photos pour la charge |
@@ -160,6 +162,7 @@ Les valeurs sont reportées dans chaque rapport de jalon et résumées dans la T
 | 14/12/2026 | Pilotage | Nouveau PC Linux où Claude dispose d'un terminal : la recette dépendait encore de gestes de Richard (fenêtres de choix, sauvegarde, téléphone), et la règle n° 1 n'était plus garantie par la machine (disque photos monté en écriture) | Banc de recette Linux (§ 3 quinquies) : vue en lecture seule et empreinte avant / après, profil Chrome de recette sauvegardé, fenêtres système faites par Claude, téléphone de Richard en USB (décisions validées par Richard le 14/12) | v1.6 |
 | 15/12/2026 | J3 (clôture) | Les versions « à recetter » se sont empilées (0.4.2, 0.5.1, 0.6.1, 0.7.1 à 0.7.5) ; 4 défauts clavier vus en recette, pas par les E2E | Tout correctif est re-recetté sur le banc juste après sa mise en ligne (§ 10.1) | v1.7 |
 | 15/12/2026 | J4 (clôture) | Blurb non conforme découvert à la recette RM-04 (D-25), après le développement | Au cadrage, les exigences publiées d'un tiers sont vérifiées et écrites dans la campagne TF avant le code (§ 1, étape 1) | v1.7 |
+| 15/12/2026 | Bilan | Recette utilisatrice en retard sur les livraisons (une fiche, 3,3/5, pour 7 versions) ; anomalies majeures vues seulement sur un vrai appareil ; harnais qui s'allonge | Recette d'abord et sans réserve (D-26), fiche cliquable et relève des retours (EV-49), téléphone dédié au banc (D-36), boîte de recette dédiée (D-37) ; puis harnais v2 compact (EV-46), E2E conditions réelles (EV-43), jeux de recette (EV-44), indicateurs téléphone (EV-45) | v1.8 |
 
 ## 10. Mode économe (v1.3)
 

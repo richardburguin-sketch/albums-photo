@@ -1,4 +1,4 @@
-import { TEMPLATES, cropStyle } from '../editor/layout';
+import { TEMPLATES, cropStyle, hasCaption, slotBox, textSize } from '../editor/layout';
 import type { Page, PageSize } from '../editor/types';
 import { color, font } from '../ui/brand/tokens';
 
@@ -75,7 +75,9 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
   ctx.imageSmoothingQuality = 'high';
 
   const template = TEMPLATES[o.page.template];
-  template.slots.forEach((box, i) => {
+  const captioned = hasCaption(o.page);
+  template.slots.forEach((_, i) => {
+    const box = slotBox(o.page.template, i, captioned)!;
     const content = o.page.slots[i];
     if (!content) return;
     const picture = o.picture(content.fingerprint);
@@ -103,7 +105,7 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
     const raw = o.page.texts[i] ?? null;
     const text = (box.role === 'title' ? (raw ?? o.albumTitle) : (raw ?? '')).trim();
     if (!text) return;
-    const size = (box.role === 'title' ? 0.065 : 0.036) * pageW;
+    const size = (textSize(box.role, text) / 100) * pageW;
     ctx.font = box.role === 'title' ? `700 ${size}px ${font.display}` : `400 ${size}px ${font.ui}`;
     ctx.fillStyle = color.ink;
     ctx.textAlign = 'center';
