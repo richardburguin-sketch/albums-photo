@@ -215,8 +215,8 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 
 | Lot | Contenu |
 |---|---|
-| **MVP** (usage par Richard et sa femme) | Connexion Google ; Supabase ; source locale et Drive (mode cercle familial) ; galerie ; favoris ; plusieurs albums ; modèles 1/2/4 photos avec légende ; remplissage automatique ; aperçu ; **bascule FR/EN** ; menus « Mes albums » et « Partagés avec moi » (vide au départ) |
-| **V1** (ouverture à la famille) | **Partage album par album, lecteur et co-auteur**, invitations par e-mail, copies de partage ; Google Photos Picker ; recadrage et zoom ; événements ; doublons ; alerte de qualité ; export PDF Saal Digital et JPG ; liseuse en ligne ; modèle « Livre de l'année » ; corbeille ; historique des versions |
+| **MVP** (usage par Richard et sa femme) | Connexion Google ; Supabase ; source locale et Drive (mode cercle familial) ; galerie ; favoris ; plusieurs albums ; modèles 1/2/4 photos avec légende ; remplissage automatique ; aperçu ; **bascule FR/EN** ; menus « Mes albums » et « Partagés avec moi » (vide au départ) ; **pérennité : aucun album supprimé sans accord, archive réimprimable, format versionné (D-41)** ; épreuve économique |
+| **V1** (ouverture à la famille) | **Partage album par album, lecteur et co-auteur**, invitations par e-mail, copies de partage ; Google Photos Picker ; recadrage et zoom ; événements ; doublons ; alerte de qualité ; export PDF Saal Digital et JPG ; liseuse en ligne ; modèle « Livre de l'année » **avec création automatique par intention (IDEA-01, D-42)** ; relecture par un proche et orthographe (D-40) ; exemplaires « grands-parents » ; dates imprimées ; corbeille ; historique des versions |
 | **V2** | **Reconnaissance des visages en local (§ 5.7)** ; idées du backlog marquées V2 ; détection du flou ; profils imprimeurs supplémentaires ; tablette |
 
 ## 10. Exigences non fonctionnelles
@@ -227,6 +227,7 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 - **RGPD** : hébergement UE ; export et suppression des données par l'utilisateur ; information claire sur ce qui est stocké ; reconnaissance des visages uniquement en local et sur activation explicite (§ 5.7).
 - **Smartphone first (D-17)** : chaque parcours fonctionne d'abord sur un téléphone, d'une main, sans zoom ; boutons principaux sur une ligne, zones tactiles de 48 px au moins, actions principales à portée du pouce ; le bouton « Retour » du téléphone revient d'un écran (ou ferme la fenêtre ouverte) et ne fait jamais quitter Ambrea par surprise.
 - **Accessibilité** : contraste, navigation au clavier, tailles de texte lisibles (grands-parents).
+- **Principes produit (D-43)** : rien n'est supprimé sans l'accord de l'utilisateur (D-41) ; aucune commande ni aucun envoi automatique ; aucune retouche appliquée sans le dire (toute amélioration est proposée, avec aperçu avant / après) ; export toujours en pleine définition depuis l'original ; aperçu du livre à l'échelle réelle avant export ; parité téléphone / PC sur les gestes clés.
 - **Respect du design system** : l'interface utilise exclusivement les tokens Ambrea (§ 13) ; aucune couleur écrite en dur ; contraste AA ; vérifié par des tests automatiques (UT-DS-01 à 03).
 
 ## 11. Points ouverts
@@ -278,6 +279,13 @@ Suivies dans un document dédié : **`backlog-idees-marche.md`**. Celles qui son
 | D-35 | 15/12/2026 | Textes longs : la taille se réduit jusqu'à un minimum lisible, puis la saisie s'arrête ; compteur de caractères | Règle A-J3.5-RM-04 ; § 5.5 |
 | D-36 | 15/12/2026 | Le Galaxy S20 FE devient l'appareil dédié du banc : réinitialisé, tests destructifs autorisés sans sauvegarde ; il porte un corpus de vraies photos prises avec lui, qu'on conserve | Remplace « téléphone de Richard » au harnais § 3 et § 3 quinquies ; la recette utilisatrice reste sur de vrais téléphones (testeuse, S25 FE de Richard) |
 | D-37 | 15/12/2026 | Boîte dédiée `ambrea.recette@gmail.com` pour toute la recette : la fiche cliquable y envoie les retours ; les mails à la testeuse en partent, envoyés par Claude après accord explicite de Richard pour chaque mail ; le connecteur Gmail de Claude est relié à cette boîte ; c'est aussi le compte Google de test du banc ; historique Ambrea transféré puis mis à la corbeille de la boîte perso | Libérer la boîte personnelle de Richard ; remplace `richard.burguin+ambrea@` (EV-49) ; harnais § 3 ter |
+| D-40 | 17/12/2026 | Relecture avant export en 0.9 : EV-37 et EV-39 étendues (photo ou visage sur le pli, page vide, même photo deux fois) ; orthographe des légendes et relecture par un proche en V1 | Analyse concurrentielle du 17/12 : service de relecture humaine de Rosemood ; irritants récurrents chez Rosemood et Flexilivre (têtes coupées, photo sur la reliure) ; EV-55, EV-60, EV-63 |
+| D-41 | 17/12/2026 | Pérennité au MVP : « Ambrea ne supprime jamais un album sans votre accord », archive réimprimable, export complet, format de projet versionné avec migration garantie | Contre-exemples : CGV Photobox (suppression sans commande), avis Rosemood, brouillons Google Photos supprimés à 90 jours, migration Photobox de 2024 ; incarne « Every moment, forever » ; EV-57, EV-58 |
+| D-42 | 17/12/2026 | IDEA-01 (création automatique à partir des temps forts) avancée de V2 en V1, avec le Livre de l'année : démarrage par intention (pour qui, quelle occasion), analyse locale | Création automatique devenue la norme en 2026 (CEWE, Popsa, Mixbook Story Mode) ; EV-64 |
+| D-43 | 17/12/2026 | Principes produit : rien n'est supprimé sans accord ; aucune commande ni aucun envoi automatique ; aucune retouche invisible ; export toujours en pleine définition ; aperçu à l'échelle réelle ; parité téléphone / PC sur les gestes clés | Irritants relevés chez Photobox, Chatbooks, FamilyAlbum, CEWE et Journi ; § 10 |
+| D-44 | 17/12/2026 | Modèle économique : gratuit, sans publicité ni abonnement ; à l'ouverture, rémunération par affiliation chez les imprimeurs | Modèle Popsa ; critiques des abonnements Chatbooks et Tinybeans ; cohérent avec la valeur « Intimité » |
+
+*D-38 et D-39 (retours de recette dans Supabase, connexion Google) sont attribués dans le projet claude.ai et pas encore reportés ici.*
 
 ## 13. Identité de marque et design system (décisions D-06 à D-09)
 
