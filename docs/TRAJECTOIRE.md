@@ -1,15 +1,15 @@
 # Trajectoire Ambrea
 
-*v1.9 – 15/12/2026 (clôtures J2, J3 et J4 ; EV-20 livrée ; harnais v1.7). v1.8 : recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-42. Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
+*v2.1 – 17/12/2026 (analyse concurrentielle : D-40 à D-44, EV-55 à EV-71 ; IDEA-01 avancée en V1). v1.9 – 15/12/2026 (clôtures J2, J3 et J4 ; EV-20 livrée ; harnais v1.7). v1.8 : recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-42. Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
 
 ## Grandes étapes
 
 | Étape | Versions | Objectif | Contenu | État |
 |---|---|---|---|---|
 | POC | 0.1 → 1.0 | Prouver l'usage, 100 % local, **smartphone first** (D-17) | Bibliothèque, albums, mise en page, export PDF, photos iPhone (HEIC), personnalisation (polices, fonds, mode sombre), sans serveur | En cours |
-| MVP | 2.0 | Richard et sa femme au quotidien | Compte Google, sauvegarde en ligne (Supabase), Google Drive, plusieurs postes, menus « Mes albums » / « Partagés avec moi » | À venir |
-| V1 | 3.0 | Ouverture à la famille | Partage album par album (lecteur / co-auteur), invitations, liseuse et diaporama, Google Photos, regroupement par événement, doublons et rafales, livre de l'année, corbeille. Idées IDEA-03, 06, 11 | À venir |
-| V2 | 4.0 | L'assistant des souvenirs | Visages en local sur activation (D-02), meilleurs moments, flou, carte des voyages, suggestions de légendes, « Il y a un an… », lien ou QR en lecture seule, tablette, prix imprimeur. Idées IDEA-01, 04, 05, 07 à 10, 12 à 15 | À venir |
+| MVP | 2.0 | Richard et sa femme au quotidien | Compte Google, sauvegarde en ligne (Supabase), Google Drive, plusieurs postes, menus « Mes albums » / « Partagés avec moi » ; pérennité des albums (D-41, EV-57, EV-58), pagination expliquée (EV-56), épreuve économique (EV-59) | À venir |
+| V1 | 3.0 | Ouverture à la famille | Partage album par album (lecteur / co-auteur), invitations, liseuse et diaporama, Google Photos, regroupement par événement, doublons et rafales, livre de l'année, corbeille. Idées IDEA-03, 06, 11 ; création automatique par intention avec le Livre de l'année (IDEA-01 avancée, D-42, EV-64) ; relecture par un proche et orthographe (D-40, EV-60, EV-63) ; exemplaires grands-parents (EV-61) ; dates imprimées (EV-62) ; mode grand-parent (EV-65) | À venir |
+| V2 | 4.0 | L'assistant des souvenirs | Visages en local sur activation (D-02), meilleurs moments, flou, carte des voyages, suggestions de légendes, « Il y a un an… », lien ou QR en lecture seule, tablette, prix imprimeur. Idées IDEA-04, 05, 07 à 10, 12 à 15 ; cahier du mois (EV-66), résumé e-mail (EV-67), collecte par QR (EV-68), équilibre par enfant (EV-69), imprimeurs français (EV-70) | À venir |
 
 ## Versions du POC
 
@@ -38,7 +38,7 @@
 | 0.7.9 | Correctif J3.5-soir (A-J3.5-RM-01 à 04 et 08 ; D-33 à D-35) | Recadrage validable et annulable par « Retour » ; pages ajoutées et supprimées par 2 ; légende sur tous les modèles ; textes longs | Livrée le 16/12 (PR #33) : `npm run verify` vert, re-recettée sur le S20 avant mise en ligne (6 cas OK) |
 | 0.7.10 | Mineures de la fiche J3.5-soir (A-J3.5-RM-05 à 07) | Durée de l'export, message « Enregistré », liseré du PDF | Planifiée |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
-| 0.9 | J4.8 – Personnalisation | Police des légendes (EV-40), fonds de page stylisés libres de droits (EV-41), mode sombre de l'interface (EV-42, D-24 en attente : PR #23) ; petites améliorations de recette (EV-34 à EV-37, EV-39) | Planifiée (à cadrer), avant J5 |
+| 0.9 | J4.8 – Personnalisation | Police des légendes (EV-40), fonds de page stylisés libres de droits (EV-41), mode sombre de l'interface (EV-42, D-24 en attente : PR #23) ; petites améliorations de recette (EV-34 à EV-37, EV-39) | Planifiée (à cadrer), avant J5 | ; contrôles avant export (EV-55, D-40)
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
 ## Registre des évolutions
@@ -125,8 +125,25 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-50 | Format du livre en réglage de l'album, 30 × 30 par défaut, remise en page automatique | D-30 | À fixer au cadrage | Planifiée |
 | EV-51 | Coups de cœur par date dans « Ajouter des photos » ; création d'album réduite au nom | D-31 | À fixer au cadrage | Planifiée |
 | EV-52 | « Made with Ambrea » obligatoire et visible sur le PDF de partage | D-32 | À fixer au cadrage | Planifiée |
+| EV-55 | Contrôles avant export : photo ou visage sur le pli, page vide, même photo deux fois (étend EV-37 ; visages avec EV-39) | D-40, analyse concurrentielle 17/12 | 0.9 | Planifiée |
+| EV-56 | Pagination expliquée selon l'imprimeur (pages paires, par 4) au moment d'ajouter une page | Analyse concurrentielle 17/12 (irritant CEWE) | MVP 2.0 | Planifiée |
+| EV-57 | Promesse de non-suppression écrite dans l'app ; archive réimprimable (PDF, projet, copies) ; export complet | D-41 | MVP 2.0 | Planifiée |
+| EV-58 | Format de projet versionné (`schemaVersion`), migration garantie et testée | D-41 | MVP 2.0 | Planifiée |
+| EV-59 | Épreuve économique : profil d'export petit format souple pour vérifier avant le beau livre (avec EV-47) | Analyse concurrentielle 17/12 | MVP 2.0 | Planifiée |
+| EV-60 | Relecture par un proche avant impression : un co-auteur annote, l'auteur valide | D-40 | V1 3.0 | Planifiée |
+| EV-61 | Exemplaires « grands-parents » : N exemplaires, ou une variante de couverture et de dédicace par branche familiale | Analyse concurrentielle 17/12 (FamilyAlbum, CEWE) | V1 3.0 | Planifiée |
+| EV-62 | Dates (et lieux) imprimés discrets, en option ; ordre chronologique garanti | Analyse concurrentielle 17/12 (Journi, FamilyAlbum) | V1 3.0 | Planifiée |
+| EV-63 | Orthographe des légendes dans la relecture avant export | D-40 | V1 3.0 | Planifiée |
+| EV-64 | IDEA-01 avec démarrage par intention ; « reprendre le livre de l'an dernier comme modèle » | D-42 | V1 3.0 | Planifiée |
+| EV-65 | Mode grand-parent dans la liseuse : gros boutons, défilement automatique, diffusion sur la TV (enrichit IDEA-11) | Analyse concurrentielle 17/12 | V1 3.0 | Planifiée |
+| EV-66 | « Cahier du mois » : brouillon mensuel suggéré, jamais commandé, qui alimente le Livre de l'année | Analyse concurrentielle 17/12 (FamilyAlbum, Chatbooks) | V2 4.0 | Planifiée |
+| EV-67 | Résumé par e-mail aux lecteurs (lien nominatif, sans vignette en clair, règle C3) | Analyse concurrentielle 17/12 (Tinybeans, Google Photos) | V2 4.0 | Planifiée |
+| EV-68 | Collecte d'un événement par QR : les invités déposent des copies, que l'auteur valide (enrichit IDEA-05) | Analyse concurrentielle 17/12 (Cheerz) | V2 4.0 | Planifiée |
+| EV-69 | Équilibre par enfant dans l'album (visages en local, IDEA-14) | Analyse concurrentielle 17/12 | V2 4.0 | Planifiée |
+| EV-70 | Profils imprimeurs français : vérifier l'import PDF chez Flexilivre (prix) et Rosemood (beau livre), puis prendre contact avec Rosemood | Analyse concurrentielle 17/12 | V2 4.0 | Planifiée |
+| EV-71 | Calendrier, premier produit dérivé (même moteur de pages) | Analyse concurrentielle 17/12 | Après V1 | Planifiée |
 
-*EV-43 à EV-49 sont attribués dans le projet claude.ai et pas encore reportés ici.*
+*EV-43 à EV-49 et EV-53, EV-54 sont attribués dans le projet claude.ai et pas encore reportés ici. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`).*
 
 ## Prochaines étapes
 
