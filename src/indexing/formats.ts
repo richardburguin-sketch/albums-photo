@@ -1,11 +1,12 @@
 export type FileKind = 'supported' | 'unsupported' | 'ignored';
-export type ImageFormat = 'jpeg' | 'png' | 'webp';
+import { isHeif, readHeifSize } from './heic';
 
-const SUPPORTED_EXTENSIONS = new Set(['jpg', 'jpeg', 'jpe', 'png', 'webp']);
+export type ImageFormat = 'jpeg' | 'png' | 'webp' | 'heif';
+
+/** HEIC / HEIF since 0.8 (J4.5, D-20): iPhone photos */
+const SUPPORTED_EXTENSIONS = new Set(['jpg', 'jpeg', 'jpe', 'png', 'webp', 'heic', 'heif']);
 /** Photo formats we recognise but cannot display yet: shown as "format not supported" (UT-05). */
 const UNSUPPORTED_PHOTO_EXTENSIONS = new Set([
-  'heic',
-  'heif',
   'avif',
   'tif',
   'tiff',
@@ -42,6 +43,7 @@ export function detectFormat(bytes: Uint8Array): ImageFormat | null {
   if (b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e && b(3) === 0x47) return 'png';
   const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to));
   if (bytes.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'webp';
+  if (isHeif(bytes)) return 'heif';
   return null;
 }
 
@@ -50,6 +52,7 @@ export function readImageSize(
   bytes: Uint8Array,
   format: ImageFormat,
 ): { width: number; height: number } | null {
+  if (format === 'heif') return readHeifSize(bytes);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (format === 'png' && bytes.length >= 24) {
     return { width: view.getUint32(16), height: view.getUint32(20) };

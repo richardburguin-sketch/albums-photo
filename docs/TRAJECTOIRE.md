@@ -37,7 +37,7 @@
 | 0.7.8 | Blurb retiré du POC (D-25) | L'export propose Saal Digital et « Autre imprimeur (générique) » ; Blurb reporté au MVP (EV-38) | En ligne (15/12), contrôlée sur le banc |
 | 0.7.9 | Correctif J3.5-soir (A-J3.5-RM-01 à 04 et 08 ; D-33 à D-35) | Recadrage validable et annulable par « Retour » ; pages ajoutées et supprimées par 2 ; légende sur tous les modèles ; textes longs | Livrée le 16/12 (PR #33) : `npm run verify` vert, re-recettée sur le S20 avant mise en ligne (6 cas OK) |
 | 0.7.10 | Correctif J3.5 (A-v079-01 à 05, A-J3.5-RM-05 à 07 ; D-45, D-46 provisoires) | Focus gardé après suppression de pages ; nom d'album limité à 60 ; « Mettre en page » accessible avec un nom long à 360 px ; crayon du titre sur le coin du cadre (EV-34) ; libellés de page sur une ligne, notification en haut quand une barre d'actions occupe le bas, barre de sélection dans l'écran ; double toucher sans vue en grand ; compteur lu avec son champ ; temps restant à l'export ; « Enregistré. » ; bord gris des photos à l'export | Livrée le 19/12 (PR #35) : CI verte, relecture hors contexte sans bloquant, contrôle S20 en conditions réelles 17/17 |
-| 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
+| 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | En cours (branche `feat/j4.5-heic`, campagne TF-J4.5 ; D-48, D-49 provisoires) |
 | 0.9 | J4.8 – Personnalisation | Police des légendes (EV-40), fonds de page stylisés libres de droits (EV-41), mode sombre de l'interface (EV-42, D-24 en attente : PR #23) ; petites améliorations de recette (EV-34 à EV-37, EV-39) | Planifiée (à cadrer), avant J5 | ; contrôles avant export (EV-55, D-40)
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
 
@@ -50,7 +50,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-01 | Dater à la main les photos sans date fiable (355 dans `D:\Photos`) | Recette J1 (A-01) | 0.5 ou MVP | À arbitrer |
 | EV-02 | Barre latérale de navigation | Écart J1.5 | 0.4 | Livrée |
 | EV-03 | Restaurer dossier « Images » et favoris de test | Recette J1 | Au choix de Richard | À arbitrer |
-| EV-04 | Photos HEIC (iPhone) | Hors POC (règle 6), avancé par D-20 (early testers iPhone) | 0.8 | Planifiée |
+| EV-04 | Photos HEIC (iPhone) | Hors POC (règle 6), avancé par D-20 (early testers iPhone) | 0.8 | Livrée en 0.8 (D-48) |
 | EV-05 | Choix du format d'album à la création (fixé ensuite) | Décision J2, D-16 | 0.6 | Livrée (TF-J4-02, 03) |
 | EV-06 | Corbeille des albums supprimés | Décision J2 | V1 3.0 | Planifiée |
 | EV-07 | Communauté de testeurs : modalités | Richard | Avant V1 | Planifiée |
@@ -109,7 +109,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-48 | Rechercher un testeur iPhone (D-27, facultatif) | Bilan 15/12 | Avant cadrage J4.5 | Planifiée |
 | EV-49 | Recette utilisatrice outillée : fiche cliquable, retours par mail sur `ambrea.recette@gmail.com` (D-37, au lieu de `richard.burguin+ambrea@`), relève chaque matin qui propose l'intégration (`claude/tests/retours/`), tableau de bord de pilotage (notes par version, couverture version × élément) | Arbitrage 15/12 | Fiche, relève et boîte dédiée : 15/12 ; tableau de bord : après la clôture J3.5 | En cours |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
-| EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Planifiée |
+| EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Livrée en 0.8 (E2E-J45-03) |
 | A-J3.5-RM-01 | **Majeure** – impossible de valider un recadrage sur téléphone | Fiche J3.5-soir (S25 FE) | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |
 | A-J3.5-RM-02 | **Majeure** – « Retour » pendant un recadrage quitte l'éditeur | Fiche J3.5-soir | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |
 | A-J3.5-RM-03 | **Majeure** – ni ajout ni suppression de page ; photos hors du livre (D-34) | Fiche J3.5-soir | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |

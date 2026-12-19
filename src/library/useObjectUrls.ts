@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { liveSource } from '../sources/registry';
 import { cachedThumbnailUrl, loadThumbnailUrl } from './thumbnailCache';
 import type { PhotoRecord } from './types';
+import { heifToJpeg, isHeifName } from '../indexing/heic';
 
 /** Object URL of a photo's cached thumbnail, or null while loading / when there is none. */
 export function useThumbnailUrl(id: string | null): string | null {
@@ -33,11 +34,16 @@ export function useOriginalUrl(photo: PhotoRecord | null, version = 0): string |
     if (!source) return;
     let alive = true;
     let url: string | null = null;
-    void source.getFile(photo.path).then((file) => {
-      if (!alive) return;
-      url = file ? URL.createObjectURL(file) : null;
-      setState({ key, url });
-    });
+    void source
+      .getFile(photo.path)
+      // HEIC: shown through a JPEG copy in memory (J4.5)
+      .then((file) => (file && isHeifName(photo.name) ? heifToJpeg(file) : file))
+      .catch(() => null)
+      .then((file) => {
+        if (!alive) return;
+        url = file ? URL.createObjectURL(file) : null;
+        setState({ key, url });
+      });
     return () => {
       alive = false;
       if (url) URL.revokeObjectURL(url);

@@ -100,7 +100,7 @@ test.describe('Library', () => {
     );
   });
 
-  test('E2E-14 a HEIC file shows an "unsupported format" tile and the rest is indexed', async ({
+  test('E2E-14 a RAW file shows an "unsupported format" tile and the rest is indexed', async ({
     page,
   }) => {
     await loadFolder(page);
@@ -109,7 +109,7 @@ test.describe('Library', () => {
     const tile = page.getByTestId('unsupported-tile');
     await expect(tile).toHaveCount(1);
     await expect(tile).toContainText('Format non pris en charge');
-    await expect(tile).toContainText('IPHONE.heic');
+    await expect(tile).toContainText('APPAREIL.dng');
     await expect(page.getByTestId('library-summary')).toContainText(`${photos.length} photos`);
   });
 

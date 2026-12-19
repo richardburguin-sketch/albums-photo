@@ -115,9 +115,13 @@ export async function generateFixtures({ outDir, count = 300, seed = 42 }) {
     orientation: 1,
     hasExif: false,
   });
-  // Not a real HEIC: only used to check the "unsupported format" path (UT-05, E2E-14)
-  await writeFile(path.join(outDir, 'divers', 'IPHONE.heic'), Buffer.from('ftypheic-fake-fixture'));
-  manifest.push({ file: 'divers/IPHONE.heic', unsupported: true });
+  // A RAW file (not a real one): checks the "unsupported format" path (UT-05, E2E-14). HEIC is
+  // shown since 0.8 (J4.5): its test photos are in tests/fixtures/heic/
+  await writeFile(
+    path.join(outDir, 'divers', 'APPAREIL.dng'),
+    Buffer.from('II*\u0000raw-fake-fixture'),
+  );
+  manifest.push({ file: 'divers/APPAREIL.dng', unsupported: true });
 
   await writeFile(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
   return manifest;

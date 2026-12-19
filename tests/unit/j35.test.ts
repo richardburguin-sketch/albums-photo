@@ -73,11 +73,12 @@ describe('J3.5 – photos chosen on the phone (D-21, EV-23)', () => {
   it('UT-J35-02 leaves aside the formats it cannot show yet, and frees the space on removal', async () => {
     // The IndexedDB fallback (no OPFS): list and removal by source
     const source = new DevicePhotosSource(new IdbCopyStore());
-    expect(source.addFiles([photo('IMG_3.HEIC'), photo('IMG_4.jpg')])).toEqual({
-      added: 1,
+    // HEIC is copied since 0.8 (EV-29); a RAW file is still left aside
+    expect(source.addFiles([photo('IMG_3.CR2'), photo('IMG_4.jpg'), photo('IMG_5.HEIC')])).toEqual({
+      added: 2,
       unsupported: 1,
     });
-    expect(await listed(source)).toHaveLength(1);
+    expect(await listed(source)).toHaveLength(2);
     await source.removeCopies();
     expect(await listed(source)).toHaveLength(0);
     expect(await source.getFile(copyPath(photo('IMG_4.jpg')))).toBeNull();
