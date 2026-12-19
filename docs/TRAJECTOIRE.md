@@ -40,6 +40,7 @@
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Livrée le 19/12 (PR #37) : CI verte, relecture hors contexte (1 bloquant corrigé : fuite mémoire), S20 17/17 ; HEIC sur un vrai téléphone : recette de Richard |
 | 0.9 | J4.8 – Personnalisation | Police des légendes (EV-40), fonds de page stylisés libres de droits (EV-41), mode sombre de l'interface (EV-42, D-24 en attente : PR #23) ; petites améliorations de recette (EV-34 à EV-37, EV-39) | Planifiée (à cadrer), avant J5 | En cours (branche `feat/j4.8-simplicite`, campagne TF-J4.8 ; D-50, D-51 provisoires). Livré : EV-21, 34, 35, 36, 37, 39, 52, 55. Reporté en 0.9.1 : EV-19, EV-28, EV-50, EV-51, A-v0710-01, A-v080-01 |
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
+| 2.0.0-beta.1 | MVP, premier lot (expérimentation D-47) | Connexion Google (Supabase), sauvegarde en ligne des albums et synchronisation entre appareils, « Mes albums » / « Partagés avec moi », « Donner mon avis » (EV-53), promesse de non-suppression (EV-57 en partie) ; D-52 provisoire | En cours (branche `feat/mvp-compte-google`, campagne TF-MVP) |
 
 ## Registre des évolutions
 
@@ -147,7 +148,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-70 | Profils imprimeurs français : vérifier l'import PDF chez Flexilivre (prix) et Rosemood (beau livre), puis prendre contact avec Rosemood | Analyse concurrentielle 17/12 | V2 4.0 | Planifiée |
 | EV-71 | Calendrier, premier produit dérivé (même moteur de pages) | Analyse concurrentielle 17/12 | Après V1 | Planifiée |
 
-*EV-43 à EV-49 et EV-53, EV-54 sont attribués dans le projet claude.ai et pas encore reportés ici. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`).*
+*EV-53 (avis dans Supabase) et EV-54 (connexion Google) : développées en 2.0.0-beta.1. EV-43 à EV-49 : voir plus haut. EV-55 à EV-71 : analyse concurrentielle du 17/12 (D-40 à D-44, `docs/backlog-idees-marche.md`).*
 
 ## Prochaines étapes
 
