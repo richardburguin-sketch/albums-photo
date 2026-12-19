@@ -1748,7 +1748,7 @@ textarea.page__text--caption:focus {
   /* The page that receives the focus after a removal is not hidden under the toolbar */
   scroll-margin-top: 72px;
 }
-.spread__page:focus {
+.spread__page:focus:not(:focus-visible) {
   outline: none;
 }
 .spread__page .slot {

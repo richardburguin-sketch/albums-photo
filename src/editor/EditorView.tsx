@@ -760,6 +760,12 @@ export function EditorView({ id }: { id: string }) {
                     data-page-index={index}
                     // Receives the focus after a pair of pages is removed (A-v079-01)
                     tabIndex={-1}
+                    role="group"
+                    aria-label={
+                      index === 0
+                        ? t('editor.page.coverLabel')
+                        : t('editor.page.label', { number: index + 1 })
+                    }
                   >
                     <PageView
                       page={page}

@@ -306,7 +306,7 @@ export function PageView({
             rows={1}
             aria-label={box.role === 'title' ? t('editor.text.title') : t('editor.text.caption')}
             // A-v079-04: the counter is read with the field by a screen reader
-            aria-describedby={focused === i ? `${counterId}-${i}` : undefined}
+            aria-describedby={`${counterId}-${i}`}
             placeholder={box.role === 'caption' ? t('editor.text.placeholder') : undefined}
             onFocus={() => {
               setFocused(i);
@@ -319,10 +319,12 @@ export function PageView({
             }}
           />
         );
-        const counter = focused === i && (
+        // Always in the page, so a screen reader reads it on the first focus; seen only while
+        // typing (A-v079-04, review of PR #35)
+        const counter = (
           <span
             id={`${counterId}-${i}`}
-            className="page__counter"
+            className={focused === i ? 'page__counter' : 'page__counter visually-hidden'}
             data-testid="text-counter"
             // Announced only once the limit is reached, not at every keystroke
             aria-live={value.length >= TEXT_FIT[box.role].max ? 'polite' : 'off'}

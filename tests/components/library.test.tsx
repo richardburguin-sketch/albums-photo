@@ -232,3 +232,34 @@ describe('Interrupted analysis message (A-J35-02)', () => {
     expect(await (await getDb()).get('indexingState', 'folder:1')).toBeUndefined();
   });
 });
+
+describe('Double toucher (A-v079-04)', () => {
+  it('CT-LIB-20 a double tap with a finger never enlarges; a double click with the mouse does', async () => {
+    const { fireEvent } = await import('@testing-library/react');
+    const { PhotoTile } = await import('../../src/library/PhotoTile');
+    const onEnlarge = vi.fn();
+    render(
+      <PhotoTile
+        photo={makePhotos(1)[0]!}
+        index={0}
+        size={120}
+        tabbable
+        usage={0}
+        selecting
+        selected={false}
+        onOpen={() => undefined}
+        onEnlarge={onEnlarge}
+        onToggleFavorite={() => undefined}
+        onKeyDown={() => undefined}
+      />,
+    );
+    const tile = screen.getByRole('button', { name: /IMG_0\.jpg/ });
+    fireEvent.pointerDown(tile, { pointerType: 'touch' });
+    fireEvent.pointerUp(tile, { pointerType: 'touch' });
+    fireEvent.doubleClick(tile);
+    expect(onEnlarge).not.toHaveBeenCalled();
+    fireEvent.pointerDown(tile, { pointerType: 'mouse' });
+    fireEvent.doubleClick(tile);
+    expect(onEnlarge).toHaveBeenCalledWith(0);
+  });
+});

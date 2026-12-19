@@ -140,7 +140,7 @@ for (const width of [412, 360]) {
       const caption = page.getByTestId('page').nth(1).getByRole('textbox', { name: 'Légende' });
       await caption.fill('mot '.repeat(100));
       expect((await caption.inputValue()).length).toBe(120);
-      await expect(page.getByTestId('text-counter')).toHaveText('120 / 120');
+      await expect(page.locator('.page__counter:not(.visually-hidden)')).toHaveText('120 / 120');
     });
 
     test(`E2E-J35-36 a long album name keeps « Mettre en page » reachable and the cover title whole (A-v079-02, A-v079-05, ${width} px)`, async ({
@@ -168,7 +168,7 @@ for (const width of [412, 360]) {
       const pencil = (await page.getByTestId('title-pencil').boundingBox())!;
       expect(pencil.y).toBeLessThan(field.y + 4);
       await title.focus();
-      await expect(page.getByTestId('text-counter')).toHaveText('60 / 60');
+      await expect(page.locator('.page__counter:not(.visually-hidden)')).toHaveText('60 / 60');
     });
 
     test(`E2E-J35-37 removing two pages keeps the reader where they were (A-v079-01, ${width} px)`, async ({

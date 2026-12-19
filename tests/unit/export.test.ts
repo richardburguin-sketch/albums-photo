@@ -250,13 +250,12 @@ describe('Correctif 0.7.10 (A-J3.5-RM-05, A-J3.5-RM-07)', () => {
     expect(remainingMs(0, 4000, 10, 10)).toBeUndefined();
   });
 
-  it('UT-EXP-21 a photo is clipped to whole pixels and drawn beyond them, with no grey edge', async () => {
-    const { drawPage } = await import('../../src/export/render');
-    const calls: { clip?: number[]; draw?: number[] } = {};
+  it('UT-EXP-21 a photo is drawn from its visible part only, into a slot of whole pixels', async () => {
+    const { drawPage, visibleSource } = await import('../../src/export/render');
+    let draw: number[] = [];
     const ctx = new Proxy(
       {
-        rect: (...args: number[]) => (calls.clip = args),
-        drawImage: (_image: unknown, ...args: number[]) => (calls.draw = args),
+        drawImage: (_image: unknown, ...args: number[]) => (draw = args),
         measureText: () => ({ width: 10 }),
       } as Record<string, unknown>,
       { get: (target, key) => target[key as string] ?? (() => undefined), set: () => true },
@@ -266,7 +265,7 @@ describe('Correctif 0.7.10 (A-J3.5-RM-05, A-J3.5-RM-07)', () => {
       page: {
         id: 'p',
         template: 'single-full',
-        slots: [{ fingerprint: 'f', crop: { zoom: 1, x: 0.5, y: 0.5 } }],
+        slots: [{ fingerprint: 'f', crop: { zoom: 2, x: 0, y: 1 } }],
         texts: [],
       } as never,
       trim: { w: 300, h: 300 },
@@ -274,14 +273,38 @@ describe('Correctif 0.7.10 (A-J3.5-RM-05, A-J3.5-RM-07)', () => {
       dpi: 150,
       albumTitle: 'A',
       colophon: null,
-      picture: () => ({ image: {} as CanvasImageSource, width: 1000, height: 1000 }),
+      picture: () => ({ image: {} as CanvasImageSource, width: 1200, height: 800 }),
     });
-    const [x, y, w, h] = calls.clip!;
-    for (const value of [x, y, w, h]) expect(Number.isInteger(value)).toBe(true);
-    const [dx, dy, dw, dh] = calls.draw!;
-    expect(dx).toBeLessThan(x!);
-    expect(dy).toBeLessThan(y!);
-    expect(dx! + dw!).toBeGreaterThan(x! + w!);
-    expect(dy! + dh!).toBeGreaterThan(y! + h!);
+    expect(draw).toHaveLength(8);
+    const [sx, sy, sw, sh, dx, dy, dw, dh] = draw as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    // Source inside the picture: smoothing never reads beyond its edges
+    expect(sx).toBeGreaterThanOrEqual(0);
+    expect(sy).toBeGreaterThanOrEqual(0);
+    expect(sx + sw).toBeLessThanOrEqual(1200 + 1e-6);
+    expect(sy + sh).toBeLessThanOrEqual(800 + 1e-6);
+    for (const value of [dx, dy, dw, dh]) expect(Number.isInteger(value)).toBe(true);
+    // Zoom 2 on the left, at the bottom: a quarter of the height, the left of the picture
+    expect(sx).toBe(0);
+    expect(sy + sh).toBeCloseTo(800, 6);
+    // Same proportions as the slot: no distortion
+    expect(sw / sh).toBeCloseTo(dw / dh, 2);
+    // Zoom 1, centred, square slot: the middle square of a landscape picture
+    expect(
+      visibleSource({ width: 300, height: 200 }, { width: 150, height: 100, left: -25, top: 0 }),
+    ).toEqual({
+      sx: 50,
+      sy: 0,
+      sw: 200,
+      sh: 200,
+    });
   });
 });
