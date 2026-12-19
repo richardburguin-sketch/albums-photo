@@ -36,7 +36,16 @@ export default async ({ page }) => {
   const check = (name, ok, detail = '') => {
     results[name] = ok ? 'OK' : `KO${detail ? ` (${detail})` : ''}`;
   };
+  try {
+    await run(page, expected, check);
+  } catch (error) {
+    check('déroulé', false, String(error.message).split('\n')[0]);
+  }
+  const ko = Object.values(results).filter((r) => r.startsWith('KO')).length;
+  return { resultat: ko ? `${ko} KO` : 'tout OK', ...results };
+};
 
+async function run(page, expected, check) {
   await page.goto(SITE);
   await page.reload();
   await wait(page, 2500);
@@ -97,7 +106,9 @@ export default async ({ page }) => {
 
   // Keyboard open in « Nouvel album »: « Créer » stays in view; « Retour » closes the window
   await go(page, 'Mes albums');
-  await page.getByRole('button', { name: 'Créer un album' }).click();
+  await page
+    .getByRole('button', { name: 'Créer un album' })
+    .evaluate((button) => button.click(), undefined, { timeout: 5000 });
   const field = page.getByRole('textbox', { name: "Nom de l'album" });
   await field.tap().catch(() => field.click());
   await wait(page, 1500);
@@ -110,7 +121,4 @@ export default async ({ page }) => {
   if (await page.getByRole('dialog').count()) adb('input keyevent KEYCODE_BACK');
   await wait(page, 1000);
   check('Clavier – Retour ferme la fenêtre', (await page.getByRole('dialog').count()) === 0);
-
-  const ko = Object.values(results).filter((r) => r.startsWith('KO')).length;
-  return { resultat: ko ? `${ko} KO` : 'tout OK', ...results };
-};
+}
