@@ -12,7 +12,8 @@ import react from '@vitejs/plugin-react';
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self'",
+  // 'wasm-unsafe-eval': the HEIC decoder (libheif, WebAssembly, hosted in the app, J4.5)
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self'",
   "img-src 'self' blob:",
   "font-src 'self'",
@@ -41,6 +42,8 @@ function contentSecurityPolicy(): Plugin {
 export default defineConfig({
   base: '/ambrea/',
   plugins: [react(), contentSecurityPolicy()],
+  // ES module workers: the indexing worker loads the HEIC decoder only when it meets a HEIC
+  worker: { format: 'es' },
   test: {
     environment: 'jsdom',
     globals: true,

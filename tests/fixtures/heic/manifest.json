@@ -1,0 +1,26 @@
+[
+  {
+    "file": "IMG_9001.HEIC",
+    "width": 800,
+    "height": 600,
+    "takenAt": "2025:07:14 10:30:00"
+  },
+  {
+    "file": "IMG_9002.heic",
+    "width": 600,
+    "height": 800,
+    "takenAt": "2025:08:02 18:05:00"
+  },
+  {
+    "file": "vacances.heif",
+    "width": 640,
+    "height": 480,
+    "takenAt": null
+  },
+  {
+    "file": "IMG_9003.HEIC",
+    "width": 600,
+    "height": 800,
+    "takenAt": "2025:09:01 09:00:00"
+  }
+]

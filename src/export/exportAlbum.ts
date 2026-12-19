@@ -1,6 +1,7 @@
 import { FORMAT_MM, withFormat, type Album } from '../albums/types';
 import { TEMPLATES, hasCaption, lowQuality } from '../editor/layout';
 import type { Page, PageSize } from '../editor/types';
+import { decodeToBitmap } from '../indexing/heic';
 import { loadThumbnailUrl } from '../library/thumbnailCache';
 import type { PhotoRecord } from '../library/types';
 import { liveSource } from '../sources/registry';
@@ -125,7 +126,8 @@ async function loadPicture(
   const file = source ? await source.getFile(photo.path) : null;
   if (file) {
     try {
-      const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      // HEIC included (J4.5): full definition, decoded by libheif where the browser cannot
+      const bitmap = await decodeToBitmap(file, { imageOrientation: 'from-image' });
       return {
         image: bitmap,
         width: bitmap.width,

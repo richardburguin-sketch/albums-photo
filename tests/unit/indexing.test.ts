@@ -98,16 +98,16 @@ describe('indexing', () => {
     expect(await fingerprint(new Blob([head]))).not.toBe(await fingerprint(new Blob([other])));
   });
 
-  it('UT-05 reports HEIC and unknown content as unsupported, without crashing', async () => {
-    const heicEntry = find((e) => e.unsupported === true);
-    const heic = await fixtureFile(heicEntry);
-    expect(classifyFileName(heic.name)).toBe('unsupported');
-    const heicResult = await indexFile({ sourceId: 's', path: heicEntry.file, file: heic });
-    expect(heicResult.record.status).toBe('unsupported');
-    expect(heicResult.thumbnail).toBeNull();
+  it('UT-05 reports RAW and unknown content as unsupported, without crashing', async () => {
+    const rawEntry = find((e) => e.unsupported === true);
+    const raw = await fixtureFile(rawEntry);
+    expect(classifyFileName(raw.name)).toBe('unsupported');
+    const rawResult = await indexFile({ sourceId: 's', path: rawEntry.file, file: raw });
+    expect(rawResult.record.status).toBe('unsupported');
+    expect(rawResult.thumbnail).toBeNull();
 
-    // A HEIC renamed to .jpg is recognised by its content, not its name
-    const disguised = new File([await heic.arrayBuffer()], 'disguised.jpg', { lastModified: 0 });
+    // A RAW file renamed to .jpg is recognised by its content, not its name
+    const disguised = new File([await raw.arrayBuffer()], 'disguised.jpg', { lastModified: 0 });
     expect(detectFormat(new Uint8Array(await disguised.arrayBuffer()))).toBeNull();
     expect((await indexFile({ sourceId: 's', path: 'd.jpg', file: disguised })).record.status).toBe(
       'unsupported',
@@ -126,6 +126,9 @@ describe('indexing', () => {
     expect(classifyFileName('.DS_Store')).toBe('ignored');
     expect(classifyFileName('Thumbs.db')).toBe('ignored');
     expect(classifyFileName('IMG_1.JPG')).toBe('supported');
-    expect(classifyFileName('IMG_1.HEIC')).toBe('unsupported');
+    // Shown since 0.8 (J4.5, D-20)
+    expect(classifyFileName('IMG_1.HEIC')).toBe('supported');
+    expect(classifyFileName('IMG_1.heif')).toBe('supported');
+    expect(classifyFileName('IMG_1.CR2')).toBe('unsupported');
   });
 });

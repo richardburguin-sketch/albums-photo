@@ -2,6 +2,7 @@ import exifr from 'exifr';
 import type { DateSource } from '../library/types';
 import { dateFromFileName } from './fileNameDate';
 import { detectFormat, readImageSize, type ImageFormat } from './formats';
+import { findExifTiff } from './heic';
 
 /** Enough to hold the EXIF block and the JPEG frame header of virtually every photo. */
 export const HEADER_BYTES = 256 * 1024;
@@ -74,7 +75,9 @@ export async function readMetadata(
   let tags: ExifTags | undefined;
   if (format) {
     try {
-      tags = (await exifr.parse(header.buffer, {
+      // HEIF: the EXIF TIFF block itself (J4.5, see findExifTiff)
+      const tiffAt = format === 'heif' ? findExifTiff(header) : -1;
+      tags = (await exifr.parse(tiffAt >= 0 ? header.subarray(tiffAt) : header.buffer, {
         pick: [
           'Make',
           'Model',
@@ -93,12 +96,18 @@ export async function readMetadata(
   }
 
   const exifDate = [tags?.DateTimeOriginal, tags?.CreateDate, tags?.ModifyDate].find(isValidDate);
+  // HEIF: the rotation is in the file's own boxes (irot), applied by the decoder and already in
+  // the size read from the header; the EXIF orientation must not turn the picture again (J4.5)
   const orientation =
-    typeof tags?.Orientation === 'number' && tags.Orientation >= 1 && tags.Orientation <= 8
+    format !== 'heif' &&
+    typeof tags?.Orientation === 'number' &&
+    tags.Orientation >= 1 &&
+    tags.Orientation <= 8
       ? tags.Orientation
       : 1;
+  // HEIF: no fallback on the EXIF size, which is not turned like the picture (review of PR #37)
   const stored = (format && readImageSize(header, format)) ||
-    (tags?.ExifImageWidth && tags.ExifImageHeight
+    (format !== 'heif' && tags?.ExifImageWidth && tags.ExifImageHeight
       ? { width: tags.ExifImageWidth, height: tags.ExifImageHeight }
       : null) || { width: 0, height: 0 };
   const [width, height] = isQuarterTurn(orientation)

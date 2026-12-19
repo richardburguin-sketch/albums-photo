@@ -1,4 +1,5 @@
 import type { PhotoRecord } from '../library/types';
+import { decodeToBitmap } from './heic';
 
 /** Longest side of a thumbnail, in pixels: sharp tiles on high-density screens. */
 export const THUMBNAIL_SIZE = 400;
@@ -16,7 +17,8 @@ export async function makeThumbnail(file: Blob, record: PhotoRecord): Promise<Bl
     options.resizeWidth = Math.max(1, Math.round(width * scale));
     options.resizeHeight = Math.max(1, Math.round(height * scale));
   }
-  const bitmap = await createImageBitmap(file, options);
+  // HEIC: decoded by libheif where the browser cannot (J4.5)
+  const bitmap = await decodeToBitmap(file, options);
   try {
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
     const context = canvas.getContext('2d');

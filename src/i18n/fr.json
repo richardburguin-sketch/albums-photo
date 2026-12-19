@@ -461,8 +461,8 @@
     }
   },
   "photos": {
-    "unsupportedSkipped_one": "{{count}} photo dans un format pas encore pris en charge (iPhone, HEIC) a été laissée de côté.",
-    "unsupportedSkipped_other": "{{count}} photos dans un format pas encore pris en charge (iPhone, HEIC) ont été laissées de côté.",
+    "unsupportedSkipped_one": "{{count}} photo dans un format qu'Ambrea ne sait pas encore afficher (RAW, TIFF…) a été laissée de côté.",
+    "unsupportedSkipped_other": "{{count}} photos dans un format qu'Ambrea ne sait pas encore afficher (RAW, TIFF…) ont été laissées de côté.",
     "queued_one": "{{count}} photo sera ajoutée dès la fin de l'analyse en cours.",
     "queued_other": "{{count}} photos seront ajoutées dès la fin de l'analyse en cours."
   }
