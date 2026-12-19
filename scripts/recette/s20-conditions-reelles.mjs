@@ -34,6 +34,7 @@ const heading = (page) =>
 function contentTop() {
   execSync('adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1');
   const xml = execSync('adb exec-out cat /sdcard/ui.xml').toString();
+  execSync('adb shell rm -f /sdcard/ui.xml');
   const bar = xml.match(
     /resource-id="com\.android\.chrome:id\/control_container"[^>]*bounds="\[\d+,(\d+)\]\[\d+,(\d+)\]"/,
   );
@@ -54,9 +55,9 @@ async function touch(page, locator) {
     visualViewport.offsetTop,
     visualViewport.width,
   ]);
-  const screenWidth = +execSync('adb shell wm size')
-    .toString()
-    .match(/(\d+)x\d+/)[1];
+  // The resolution in use (« Override size », FHD+ on the S20), which `input tap` follows
+  const sizes = execSync('adb shell wm size').toString();
+  const screenWidth = +(sizes.match(/Override size: (\d+)x/) ?? sizes.match(/(\d+)x\d+/))[1];
   const factor = screenWidth / width;
   const x = Math.round((box.x - offsetX + box.width / 2) * factor);
   const y = Math.round((box.y - offsetY + box.height / 2) * factor) + contentTop();
@@ -121,6 +122,7 @@ async function run(page, expected, check) {
 
   // Landscape
   const autoRotate = adb('settings get system accelerometer_rotation');
+  const rotation = adb('settings get system user_rotation');
   try {
     adb('settings put system accelerometer_rotation 0');
     adb('settings put system user_rotation 1');
@@ -128,7 +130,7 @@ async function run(page, expected, check) {
     const wide = await overflow(page);
     check('Paysage – largeur', wide <= 0, `${wide} px de trop`);
   } finally {
-    adb('settings put system user_rotation 0');
+    adb(`settings put system user_rotation ${/^[0-3]$/.test(rotation) ? rotation : 0}`);
     adb(`settings put system accelerometer_rotation ${autoRotate === '1' ? 1 : 0}`);
     await wait(page, 2000);
   }

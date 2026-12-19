@@ -252,11 +252,12 @@ describe('Jeu de recette (EV-44)', () => {
     const data = new Uint8Array(300_000).map((_, i) => (i * 7919) % 251);
     writeFileSync(big, data);
     expect(await fingerprintFile(big)).toBe(await fingerprint(new Blob([data])));
-    const backup = parseBackup(JSON.stringify(await buildTestBackup(dir)));
+    const backup = parseBackup(
+      JSON.stringify(await buildTestBackup(dir, new Date('2026-12-19T12:00:00Z'))),
+    );
     expect(backup.albums.map((a) => a.title)).toContain('Test – album vide');
     expect(backup.albums[0]!.items.length).toBeGreaterThan(4);
-    expect(backup.albums.find((a) => a.id === 'album:test-long')!.title.length).toBeLessThanOrEqual(
-      60,
-    );
+    expect(backup.albums.find((a) => a.id === 'album:test-long')!.title.length).toBe(60);
+    expect(backup.favorites).toEqual([]);
   });
 });

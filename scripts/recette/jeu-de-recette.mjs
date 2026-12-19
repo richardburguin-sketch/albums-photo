@@ -9,11 +9,16 @@
 // Albums créés :
 //   - « Test – toutes les photos » : toutes les photos du dossier ;
 //   - « Test – quelques photos » : les 4 premières ;
-//   - « Test – un nom d'album très long qui remplit la couverture » : 60 caractères (A-v079-02) ;
+//   - « Test – un nom d'album très long, qui remplit la couverture ! » : 60 caractères (A-v079-02) ;
 //   - « Test – album vide ».
+// Pour repartir des mêmes albums : supprimer les albums « Test » dans l'app, puis importer un
+// fichier fraîchement généré (une importation ne retire pas les photos ajoutées entre-temps).
+// Pour repartir des mêmes albums : supprimer les albums « Test » dans l'app, puis importer un
+// fichier fraîchement généré (une importation ne retire pas les photos ajoutées entre-temps).
 import { createHash } from 'node:crypto';
 import { open, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export const FINGERPRINT_SAMPLE = 64 * 1024;
 const PHOTO = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
@@ -48,7 +53,11 @@ async function photosIn(dir) {
   return out.sort();
 }
 
-export async function buildTestBackup(dir, now = new Date('2026-12-19T12:00:00Z')) {
+/**
+ * `now` must be later than the albums already in the browser: an import only replaces an album
+ * that is older than the one in the file (src/albums/store.ts).
+ */
+export async function buildTestBackup(dir, now = new Date()) {
   const files = await photosIn(dir);
   const fingerprints = [...new Set(await Promise.all(files.map(fingerprintFile)))];
   const time = now.getTime();
@@ -71,17 +80,18 @@ export async function buildTestBackup(dir, now = new Date('2026-12-19T12:00:00Z'
       album('quelques', 'Test – quelques photos', fingerprints.slice(0, 4)),
       album(
         'long',
-        "Test – un nom d'album très long qui remplit la couverture",
+        "Test – un nom d'album très long, qui remplit la couverture !",
         fingerprints.slice(0, 6),
       ),
       album('vide', 'Test – album vide', []),
     ],
-    favorites: fingerprints.slice(0, 2),
+    // No favourite: the file may be imported on the real library (favourites merge, never undone)
+    favorites: [],
     visibility: {},
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [dir, output = 'jeu-de-recette.json'] = process.argv.slice(2);
   if (!dir) {
     console.error('Usage : node scripts/recette/jeu-de-recette.mjs <dossier-photos> [sortie.json]');

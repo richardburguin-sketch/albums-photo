@@ -9,7 +9,7 @@
 
 ## Écrire la campagne TF – avant le code
 - [ ] Un cas par comportement visible, marqué `[auto]` (E2E) ou `[banc]` (geste humain, ressenti)
-- [ ] Jeu de recette prêt : `node scripts/recette/jeu-de-recette.mjs <dossier> jeu.json` (EV-44)
+- [ ] Jeu de recette prêt : `node scripts/recette/jeu-de-recette.mjs <dossier> jeu.json` (EV-44), importé dans le profil Chrome de recette ou sur le S20 (supprimer d'abord les albums « Test »)
 
 ## Développer
 - [ ] Une branche ; chaque fonctionnalité avec son test (identifiant en commentaire)
