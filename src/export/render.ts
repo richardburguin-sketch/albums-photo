@@ -22,6 +22,10 @@ export interface RenderOptions {
   albumTitle: string;
   /** « Made with Ambrea » at the bottom of this page */
   colophon: string | null;
+  /**
+   * Discreet in a printed book; visible, with the amber drop, in the PDF to share (EV-52, D-32)
+   */
+  colophonStyle?: 'discreet' | 'visible';
   picture(fingerprint: string): Picture | null;
 }
 
@@ -128,7 +132,31 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
     lines.forEach((line, n) => ctx.fillText(line, x, top + n * lineHeight));
   });
 
-  if (o.colophon) {
+  if (o.colophon && o.colophonStyle === 'visible') {
+    // Visible (D-32): about 11 pt in Ink, after the amber drop of the logo; amber is never text
+    const size = 4 * scale;
+    ctx.font = `500 ${size}px ${font.ui}`;
+    ctx.textBaseline = 'alphabetic';
+    const width = ctx.measureText(o.colophon).width;
+    const drop = size * 0.75;
+    const baseline = originY + pageH - 0.03 * pageH;
+    const left = originX + (pageW - width - drop * 1.6) / 2;
+    ctx.fillStyle = color.amber;
+    ctx.beginPath();
+    ctx.ellipse(
+      left + drop / 2,
+      baseline - drop * 0.45,
+      drop * 0.38,
+      drop * 0.5,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+    ctx.fillStyle = color.ink;
+    ctx.textAlign = 'left';
+    ctx.fillText(o.colophon, left + drop * 1.6, baseline);
+  } else if (o.colophon) {
     // Discreet: about 7 pt, in the secondary text colour, near the bottom edge
     const size = 2.6 * scale;
     ctx.font = `400 ${size}px ${font.ui}`;

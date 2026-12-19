@@ -176,16 +176,16 @@
     "kindLabel": "What would you like to get?",
     "kinds": {
       "print": {
-        "title": "PDF for the printer",
-        "help": "Ready to print, with the bleed the printer asks for."
+        "title": "Have a book printed",
+        "help": "PDF for the printer, with the bleed it asks for."
       },
       "jpg": {
         "title": "JPG images, page by page",
-        "help": "For printers that do not take PDF files. All the pages in a single .zip file."
+        "help": "For printers that do not take PDF. All pages in a single .zip file."
       },
       "share": {
-        "title": "PDF to share",
-        "help": "A light file to send to the family by e-mail."
+        "title": "Send to the family",
+        "help": "PDF to share, light, to send by e-mail."
       }
     },
     "profileLabel": "Printer",
@@ -202,7 +202,12 @@
       "lowQuality_other": "{{count}} photos may look blurry once printed.",
       "emptySlots_one": "{{count}} slot is empty: it will stay white.",
       "emptySlots_other": "{{count}} slots are empty: they will stay white.",
-      "goTo": "Show the page"
+      "goTo": "Show the page",
+      "duplicates_one": "{{count}} photo is placed twice in the book.",
+      "duplicates_other": "{{count}} photos are placed twice in the book.",
+      "emptyPages_one": "{{count}} page is empty: it will be blank in the book.",
+      "emptyPages_other": "{{count}} pages are empty: they will be blank in the book.",
+      "goToPage": "See page {{number}}"
     },
     "start": "Export",
     "cancel": "Stop the export",
@@ -231,7 +236,10 @@
     "progressLabel": "Export progress",
     "remainingSoon": "Less than a minute left",
     "remaining_one": "About {{count}} minute left",
-    "remaining_other": "About {{count}} minutes left"
+    "remaining_other": "About {{count}} minutes left",
+    "stopping": "Stopping…",
+    "colophonShare": "The “{{colophon}}” mention is always at the bottom of the last page of the PDF to share.",
+    "printerSummary": "Printer: {{printer}} (change)"
   },
   "albums": {
     "title": "My albums",
@@ -298,6 +306,9 @@
       "added_one": "Album created with {{count}} favourite.",
       "added_other": "Album created with {{count}} favourites.",
       "legend": "Favourites from a period"
+    },
+    "missing": {
+      "title": "This album no longer exists"
     }
   },
   "backup": {

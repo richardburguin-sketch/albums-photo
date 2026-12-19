@@ -14,6 +14,7 @@ import {
   type ExportKind,
   type ExportRequest,
   type ExportResult,
+  type WarningKind,
 } from './exportAlbum';
 import { PRINT_PROFILES, printSpec, type PrintProfileId } from './profiles';
 
@@ -23,7 +24,9 @@ type Phase =
   | { name: 'done'; result: ExportResult; fileName: string }
   | { name: 'error' };
 
-const KINDS: ExportKind[] = ['print', 'jpg', 'share'];
+// EV-21 (D-51 provisional): chosen by intention, the book first, then the family, then the rest
+const KINDS: ExportKind[] = ['print', 'share', 'jpg'];
+const WARNING_KINDS: WarningKind[] = ['lowQuality', 'emptySlots', 'emptyPages', 'duplicates'];
 
 /**
  * Time left, from the pace of the pages already done (A-J3.5-RM-05); unknown until two pages are
@@ -101,6 +104,7 @@ export function ExportDialog({
     kind: k,
     profile,
     colophon: colophon ? brand.colophon : null,
+    shareColophon: brand.colophon,
     producer: brand.name,
     jpegName: (n, total) =>
       safeName(
@@ -125,6 +129,7 @@ export function ExportDialog({
   const start = async () => {
     // Shown at once, so a double click does not start a second export (review of PR #12)
     setPhase({ name: 'running', done: 0, total: 0 });
+    setStopping(false);
     const startedAt = performance.now();
     const controller = new AbortController();
     abort.current = controller;
@@ -158,6 +163,8 @@ export function ExportDialog({
   };
 
   const [coverError, setCoverError] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  const [printerOpen, setPrinterOpen] = useState(false);
   const downloadCover = async () => {
     setCoverError(false);
     try {
@@ -186,12 +193,17 @@ export function ExportDialog({
       testId="export-dialog"
       actions={
         running ? (
+          // EV-35: « Arrêt en cours… » at once, the export stops at the end of the page in hand
           <button
             type="button"
             className="button button--secondary"
-            onClick={() => abort.current?.abort()}
+            disabled={stopping}
+            onClick={() => {
+              setStopping(true);
+              abort.current?.abort();
+            }}
           >
-            {t('export.cancel')}
+            {t(stopping ? 'export.stopping' : 'export.cancel')}
           </button>
         ) : phase.name === 'done' ? (
           <button type="button" className="button" onClick={onClose}>
@@ -295,23 +307,23 @@ export function ExportDialog({
 
       {phase.name === 'choose' && (
         <>
-          {(warnings.lowQuality > 0 || warnings.emptySlots > 0) && (
-            <div className="export__warnings" role="note">
-              {warnings.lowQuality > 0 && (
-                <p>{t('export.warnings.lowQuality', { count: warnings.lowQuality })}</p>
-              )}
-              {warnings.emptySlots > 0 && (
-                <p>{t('export.warnings.emptySlots', { count: warnings.emptySlots })}</p>
-              )}
-              {warnings.firstPage !== null && (
-                <button
-                  type="button"
-                  className="button button--quiet"
-                  onClick={() => onGoToPage(warnings.firstPage!)}
-                >
-                  {t('export.warnings.goTo')}
-                </button>
-              )}
+          {warnings.firstPage !== null && (
+            // Proofreading before the export (D-40, EV-55): each warning with its own page (EV-37)
+            <div role="note" data-testid="export-warnings">
+              <ul className="export__warnings">
+                {WARNING_KINDS.filter((kind) => warnings[kind] > 0).map((kind) => (
+                  <li key={kind} className="export__warning">
+                    <span>{t(`export.warnings.${kind}`, { count: warnings[kind] })}</span>
+                    <button
+                      type="button"
+                      className="button button--quiet"
+                      onClick={() => onGoToPage(warnings.pages[kind] ?? 0)}
+                    >
+                      {t('export.warnings.goToPage', { number: (warnings.pages[kind] ?? 0) + 1 })}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
@@ -335,7 +347,15 @@ export function ExportDialog({
           </fieldset>
 
           {kind === 'print' && (
-            <div className="field">
+            // EV-21: the printer is a detail, folded away while the default suits
+            <details
+              className="field export__printer"
+              open={printerOpen || unavailable}
+              onToggle={(event) => setPrinterOpen(event.currentTarget.open)}
+            >
+              <summary data-testid="export-printer-summary">
+                {t('export.printerSummary', { printer: t(`export.profiles.${profile}`) })}
+              </summary>
               <label className="field__label" htmlFor="export-profile">
                 {t('export.profileLabel')}
               </label>
@@ -356,17 +376,24 @@ export function ExportDialog({
               ) : (
                 <p className="field__help">{t('export.printHelp')}</p>
               )}
-            </div>
+            </details>
           )}
 
-          <label className="export__colophon">
-            <input
-              type="checkbox"
-              checked={colophon}
-              onChange={(event) => void setColophon(album.id, event.target.checked)}
-            />
-            <span>{t('export.colophon', { colophon: brand.colophon })}</span>
-          </label>
+          {kind === 'share' ? (
+            // EV-52 (D-32): the mention is part of the PDF to share
+            <p className="field__help" data-testid="share-colophon">
+              {t('export.colophonShare', { colophon: brand.colophon })}
+            </p>
+          ) : (
+            <label className="export__colophon">
+              <input
+                type="checkbox"
+                checked={colophon}
+                onChange={(event) => void setColophon(album.id, event.target.checked)}
+              />
+              <span>{t('export.colophon', { colophon: brand.colophon })}</span>
+            </label>
+          )}
         </>
       )}
     </Dialog>

@@ -176,16 +176,16 @@
     "kindLabel": "Que voulez-vous obtenir ?",
     "kinds": {
       "print": {
-        "title": "PDF pour l'imprimeur",
-        "help": "Prêt à imprimer, avec le fond perdu demandé par l'imprimeur."
+        "title": "Faire imprimer un livre",
+        "help": "PDF pour l'imprimeur, avec le fond perdu qu'il demande."
       },
       "jpg": {
         "title": "Images JPG page par page",
         "help": "Pour les imprimeurs qui ne prennent pas de PDF. Toutes les pages dans un seul fichier .zip."
       },
       "share": {
-        "title": "PDF à partager",
-        "help": "Un fichier léger, à envoyer par e-mail à la famille."
+        "title": "Envoyer à la famille",
+        "help": "PDF à partager, léger, à envoyer par e-mail."
       }
     },
     "profileLabel": "Imprimeur",
@@ -202,7 +202,12 @@
       "lowQuality_other": "{{count}} photos risquent d'être floues à l'impression.",
       "emptySlots_one": "{{count}} case est vide : elle restera blanche.",
       "emptySlots_other": "{{count}} cases sont vides : elles resteront blanches.",
-      "goTo": "Voir la page concernée"
+      "goTo": "Voir la page concernée",
+      "duplicates_one": "{{count}} photo est placée deux fois dans le livre.",
+      "duplicates_other": "{{count}} photos sont placées deux fois dans le livre.",
+      "emptyPages_one": "{{count}} page est vide : elle sera blanche dans le livre.",
+      "emptyPages_other": "{{count}} pages sont vides : elles seront blanches dans le livre.",
+      "goToPage": "Voir la page {{number}}"
     },
     "start": "Exporter",
     "cancel": "Arrêter l'export",
@@ -231,7 +236,10 @@
     "progressLabel": "Avancement de l'export",
     "remainingSoon": "Moins d'une minute restante",
     "remaining_one": "Environ {{count}} minute restante",
-    "remaining_other": "Environ {{count}} minutes restantes"
+    "remaining_other": "Environ {{count}} minutes restantes",
+    "stopping": "Arrêt en cours…",
+    "colophonShare": "La mention « {{colophon}} » figure toujours en bas de la dernière page du PDF à partager.",
+    "printerSummary": "Imprimeur : {{printer}} (changer)"
   },
   "albums": {
     "title": "Mes albums",
@@ -298,6 +306,9 @@
       "added_one": "Album créé avec {{count}} coup de cœur.",
       "added_other": "Album créé avec {{count}} coups de cœur.",
       "legend": "Coups de cœur d'une période"
+    },
+    "missing": {
+      "title": "Cet album n'existe plus"
     }
   },
   "backup": {

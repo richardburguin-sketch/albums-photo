@@ -133,9 +133,11 @@ describe('Albums saved before J4', () => {
     await useAlbums.getState().load();
     const album = useAlbums.getState().albums.find((a) => a.id === 'album:old')!;
     expect(album.format).toBe('square-30');
-    expect(exportWarnings(album, new Map())).toEqual({
+    expect(exportWarnings(album, new Map())).toMatchObject({
       lowQuality: 0,
       emptySlots: 0,
+      duplicates: 0,
+      emptyPages: 0,
       firstPage: null,
     });
   });
@@ -167,9 +169,46 @@ describe('Export files', () => {
     } as Album;
     const byFingerprint = new Map(photos.map((p) => [p.fingerprint!, p]));
     const w = exportWarnings(album, byFingerprint);
-    expect(w.emptySlots).toBeGreaterThanOrEqual(1);
+    // A page left with no photo at all counts as a blank page (EV-55)
+    expect(w.emptySlots + w.emptyPages).toBeGreaterThanOrEqual(1);
     expect(w.lowQuality).toBeGreaterThanOrEqual(1);
     expect(w.firstPage).not.toBeNull();
+    expect(w.pages.lowQuality).not.toBeNull();
+  });
+
+  it('UT-EXP-22 warnings before export: same photo twice, blank page, each with its page (EV-55, EV-37)', () => {
+    const photos = [photo(1), photo(2), photo(3), photo(4)];
+    const layout = autoFill(
+      photos.map((p) => ({ fingerprint: p.fingerprint!, takenAt: p.takenAt })),
+    );
+    // Photo 1 placed a second time, on the last page; a blank pair of pages added at the end
+    const last = layout.pages.length - 1;
+    const free = layout.pages[last]!.slots.findIndex((c) => c !== null);
+    layout.pages[last]!.slots[free] = { fingerprint: fp(1), crop: { zoom: 1, x: 0.5, y: 0.5 } };
+    const blank = (id: string) => ({
+      id,
+      template: 'single-caption' as const,
+      slots: [null],
+      texts: [],
+    });
+    layout.pages.push(blank('page:b1'), blank('page:b2'));
+    const album = {
+      id: 'album:2',
+      schemaVersion: 2,
+      title: 'Doublons',
+      format: 'square-30',
+      createdAt: 0,
+      updatedAt: 0,
+      items: [],
+      layout,
+    } as Album;
+    const w = exportWarnings(album, new Map(photos.map((p) => [p.fingerprint!, p])));
+    expect(w.duplicates).toBe(1);
+    expect(w.pages.duplicates).toBe(last);
+    expect(w.emptyPages).toBe(2);
+    expect(w.pages.emptyPages).toBe(layout.pages.length - 2);
+    // A blank page is not also counted box by box
+    expect(w.emptySlots).toBe(0);
   });
 
   it('UT-J4-07 PDF: one page per image, print boxes, no personal metadata', async () => {

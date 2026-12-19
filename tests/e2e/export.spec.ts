@@ -53,6 +53,10 @@ test.describe('Export (J4)', () => {
     expect(box.width / box.height).toBeCloseTo(280 / 210, 1);
 
     await openExport(page);
+    // The printer cannot make this format: its choice opens by itself (EV-21)
+    await expect(page.getByTestId('export-printer-summary')).toHaveText(
+      'Imprimeur : Saal Digital (changer)',
+    );
     await expect(page.getByLabel('Imprimeur', { exact: true })).toHaveValue('saal');
     await expect(page.getByText(/ne propose pas de livre de ce format/)).toBeVisible();
     await expect(

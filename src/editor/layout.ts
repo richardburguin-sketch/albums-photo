@@ -22,6 +22,12 @@ export const PAGE_MM = SQUARE_30.w;
 export const MIN_PRINT_DPI = 150;
 
 export const CENTERED: Crop = { zoom: 1, x: 0.5, y: 0.5 };
+/**
+ * Where a photo is placed at first (EV-39, D-50 provisional): centred across, and a third of the
+ * way down when it is taller than its box, where faces usually are (a portrait in a landscape box
+ * no longer loses the top of the heads).
+ */
+export const PLACED: Crop = { zoom: 1, x: 0.5, y: 1 / 3 };
 
 let counter = 0;
 export function newPageId(): string {
@@ -176,7 +182,7 @@ export function placePhoto(
   return updatePage(layout, pageIndex, (page) => {
     if (slot < 0 || slot >= page.slots.length) return page;
     const slots = [...page.slots];
-    slots[slot] = { fingerprint, crop: CENTERED };
+    slots[slot] = { fingerprint, crop: PLACED };
     return { ...page, slots };
   });
 }
@@ -296,7 +302,7 @@ export function autoFill(photos: FillPhoto[]): Layout {
   const cover = emptyPage('cover');
   const favoriteAt = ordered.findIndex((p) => p.favorite);
   const [first] = ordered.splice(Math.max(0, favoriteAt), 1);
-  if (first) cover.slots[0] = { fingerprint: first.fingerprint, crop: CENTERED };
+  if (first) cover.slots[0] = { fingerprint: first.fingerprint, crop: PLACED };
   return { pages: [cover, ...insidePages(ordered)] };
 }
 
@@ -321,7 +327,7 @@ function insidePages(ordered: FillPhoto[]): Page[] {
   while (ordered.length > 0) {
     if (ordered[0]!.favorite) {
       const page = emptyPage('single-full');
-      page.slots = [{ fingerprint: ordered.shift()!.fingerprint, crop: CENTERED }];
+      page.slots = [{ fingerprint: ordered.shift()!.fingerprint, crop: PLACED }];
       inside.push(page);
       continue;
     }
@@ -336,7 +342,7 @@ function insidePages(ordered: FillPhoto[]): Page[] {
     const page = emptyPage(template);
     page.slots = page.slots.map(() => {
       const photo = ordered.shift();
-      return photo ? { fingerprint: photo.fingerprint, crop: CENTERED } : null;
+      return photo ? { fingerprint: photo.fingerprint, crop: PLACED } : null;
     });
     inside.push(page);
   }
