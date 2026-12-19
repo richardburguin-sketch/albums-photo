@@ -228,3 +228,36 @@ describe('backup', () => {
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
 });
+
+describe('Jeu de recette (EV-44)', () => {
+  it('UT-REC-01 the script fingerprints like the app and writes a backup the app reads', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const path = await import('node:path');
+    const { buildTestBackup, fingerprintFile } =
+      await import('../../scripts/recette/jeu-de-recette.mjs');
+    const { fingerprint } = await import('../../src/indexing/fingerprint');
+    const { parseBackup } = await import('../../src/albums/backup');
+    const dir = path.resolve('tests/fixtures/photos');
+    const sub = path.join(dir, '2024');
+    const file = path.join(
+      sub,
+      readdirSync(sub).find((name) => /\.jpe?g$/i.test(name))!,
+    );
+    const bytes = readFileSync(file);
+    expect(await fingerprintFile(file)).toBe(await fingerprint(new Blob([bytes])));
+    // A file larger than two samples: the end of the file counts too
+    const { mkdtempSync, writeFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const big = path.join(mkdtempSync(path.join(tmpdir(), 'ambrea-')), 'grande.jpg');
+    const data = new Uint8Array(300_000).map((_, i) => (i * 7919) % 251);
+    writeFileSync(big, data);
+    expect(await fingerprintFile(big)).toBe(await fingerprint(new Blob([data])));
+    const backup = parseBackup(
+      JSON.stringify(await buildTestBackup(dir, new Date('2026-12-19T12:00:00Z'))),
+    );
+    expect(backup.albums.map((a) => a.title)).toContain('Test – album vide');
+    expect(backup.albums[0]!.items.length).toBeGreaterThan(4);
+    expect(backup.albums.find((a) => a.id === 'album:test-long')!.title.length).toBe(60);
+    expect(backup.favorites).toEqual([]);
+  });
+});
