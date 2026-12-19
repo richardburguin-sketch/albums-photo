@@ -197,8 +197,11 @@ export function ExportDialog({
           <button
             type="button"
             className="button button--secondary"
-            disabled={stopping}
+            // aria-disabled: the keyboard focus stays on the button (review of PR #38)
+            aria-disabled={stopping || undefined}
+            data-testid="export-stop"
             onClick={() => {
+              if (stopping) return;
               setStopping(true);
               abort.current?.abort();
             }}

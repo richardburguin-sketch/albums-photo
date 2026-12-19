@@ -347,3 +347,43 @@ describe('Correctif 0.7.10 (A-J3.5-RM-05, A-J3.5-RM-07)', () => {
     });
   });
 });
+
+describe('Mention du PDF à partager (EV-52, D-32)', () => {
+  it('UT-EXP-23 visible: Ink text on a white pill, the drop alone in amber', async () => {
+    const { drawPage } = await import('../../src/export/render');
+    const { color } = await import('../../src/ui/brand/tokens');
+    const fills: { style: string; text?: string }[] = [];
+    let style = '';
+    const ctx = new Proxy(
+      {
+        measureText: () => ({ width: 100 }),
+        fillText: (text: string) => fills.push({ style, text }),
+        fill: () => fills.push({ style }),
+      } as Record<string, unknown>,
+      {
+        get: (target, key) =>
+          key === 'fillStyle' ? style : (target[key as string] ?? (() => undefined)),
+        set: (_target, key, value) => {
+          if (key === 'fillStyle') style = value as string;
+          return true;
+        },
+      },
+    );
+    const canvas = { getContext: () => ctx } as unknown as HTMLCanvasElement;
+    drawPage(canvas, {
+      page: { id: 'p', template: 'single-full', slots: [null], texts: [] } as never,
+      trim: { w: 300, h: 300 },
+      bleed: { top: 0, bottom: 0, left: 0, right: 0 },
+      dpi: 100,
+      albumTitle: 'A',
+      colophon: 'Made with Ambrea',
+      colophonStyle: 'visible',
+      picture: () => null,
+    });
+    const text = fills.find((f) => f.text === 'Made with Ambrea')!;
+    expect(text.style).toBe(color.ink);
+    expect(fills.filter((f) => f.text).every((f) => f.style !== color.amber)).toBe(true);
+    expect(fills.some((f) => !f.text && f.style === color.amber)).toBe(true);
+    expect(fills.some((f) => !f.text && f.style === color.white)).toBe(true);
+  });
+});

@@ -137,10 +137,22 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
     const size = 4 * scale;
     ctx.font = `500 ${size}px ${font.ui}`;
     ctx.textBaseline = 'alphabetic';
-    const width = ctx.measureText(o.colophon).width;
+    const width = Math.min(ctx.measureText(o.colophon).width, pageW * 0.8);
     const drop = size * 0.75;
     const baseline = originY + pageH - 0.03 * pageH;
     const left = originX + (pageW - width - drop * 1.6) / 2;
+    // A white pill under it: readable even over a dark photo (review of PR #38)
+    const pad = size * 0.5;
+    ctx.fillStyle = color.white;
+    ctx.beginPath();
+    ctx.roundRect(
+      left - pad,
+      baseline - size * 1.05,
+      width + drop * 1.6 + 2 * pad,
+      size * 1.5,
+      size * 0.75,
+    );
+    ctx.fill();
     ctx.fillStyle = color.amber;
     ctx.beginPath();
     ctx.ellipse(
@@ -155,7 +167,7 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
     ctx.fill();
     ctx.fillStyle = color.ink;
     ctx.textAlign = 'left';
-    ctx.fillText(o.colophon, left + drop * 1.6, baseline);
+    ctx.fillText(o.colophon, left + drop * 1.6, baseline, pageW * 0.8);
   } else if (o.colophon) {
     // Discreet: about 7 pt, in the secondary text colour, near the bottom edge
     const size = 2.6 * scale;
