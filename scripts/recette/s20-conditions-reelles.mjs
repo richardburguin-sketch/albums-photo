@@ -30,7 +30,45 @@ const heading = (page) =>
     .innerText()
     .catch(() => '');
 
-export default async ({ page }) => {
+/** Top of the page on the phone screen, in screen pixels (Chrome's address bar may be shown) */
+function contentTop() {
+  execSync('adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1');
+  const xml = execSync('adb exec-out cat /sdcard/ui.xml').toString();
+  const bar = xml.match(
+    /resource-id="com\.android\.chrome:id\/control_container"[^>]*bounds="\[\d+,(\d+)\]\[\d+,(\d+)\]"/,
+  );
+  if (bar && +bar[2] > +bar[1] + 20) return +bar[2];
+  const view = xml.match(
+    /resource-id="com\.android\.chrome:id\/compositor_view_holder"[^>]*bounds="\[\d+,(\d+)\]/,
+  );
+  return view ? +view[1] : 0;
+}
+
+/** A real touch of the phone screen on an element (opens the keyboard on a field) */
+async function touch(page, locator) {
+  await locator.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(600);
+  const box = await locator.boundingBox();
+  const [offsetX, offsetY, width] = await page.evaluate(() => [
+    visualViewport.offsetLeft,
+    visualViewport.offsetTop,
+    visualViewport.width,
+  ]);
+  const screenWidth = +execSync('adb shell wm size')
+    .toString()
+    .match(/(\d+)x\d+/)[1];
+  const factor = screenWidth / width;
+  const x = Math.round((box.x - offsetX + box.width / 2) * factor);
+  const y = Math.round((box.y - offsetY + box.height / 2) * factor) + contentTop();
+  adb(`input tap ${x} ${y}`);
+  await page.waitForTimeout(1200);
+}
+
+export default async ({ ctx }) => {
+  // A fresh tab, with Chrome in front: the « back » key goes to it, with a clean history
+  adb('am start -n com.android.chrome/com.google.android.apps.chrome.Main');
+  const page = await ctx.newPage();
+  await page.bringToFront();
   const expected = process.argv[3];
   const results = {};
   const check = (name, ok, detail = '') => {
@@ -41,6 +79,7 @@ export default async ({ page }) => {
   } catch (error) {
     check('déroulé', false, String(error.message).split('\n')[0]);
   }
+  await page.close().catch(() => undefined);
   const ko = Object.values(results).filter((r) => r.startsWith('KO')).length;
   return { resultat: ko ? `${ko} KO` : 'tout OK', ...results };
 };
@@ -51,7 +90,7 @@ async function run(page, expected, check) {
   await wait(page, 2500);
   // The version line is hidden on a phone (RESP-03): read its text without waiting for it
   const footer = await page
-    .locator('[role=contentinfo]')
+    .locator('footer')
     .first()
     .textContent({ timeout: 3000 })
     .catch(() => '');
@@ -110,8 +149,8 @@ async function run(page, expected, check) {
     .getByRole('button', { name: 'Créer un album' })
     .evaluate((button) => button.click(), undefined, { timeout: 5000 });
   const field = page.getByRole('textbox', { name: "Nom de l'album" });
-  await field.tap().catch(() => field.click());
-  await wait(page, 1500);
+  await touch(page, field);
+  await wait(page, 800);
   const create = page.getByRole('dialog').getByRole('button', { name: 'Créer', exact: true });
   const box = await create.boundingBox();
   const height = await page.evaluate(() => visualViewport?.height ?? innerHeight);
