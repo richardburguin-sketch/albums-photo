@@ -15,6 +15,14 @@ const adb = (command) => execSync(`adb shell ${command}`).toString().trim();
 const wait = (page, ms) => page.waitForTimeout(ms);
 const overflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+/** Opens a screen from the main navigation (programmatic click: the bar may be folded away) */
+const go = async (page, screen) => {
+  await page
+    .getByRole('navigation')
+    .getByRole('button', { name: screen })
+    .evaluate((button) => button.click());
+  await page.waitForTimeout(800);
+};
 const heading = (page) =>
   page
     .locator('h1')
@@ -32,16 +40,17 @@ export default async ({ page }) => {
   await page.goto(SITE);
   await page.reload();
   await wait(page, 2500);
+  // The version line is hidden on a phone (RESP-03): read its text without waiting for it
   const footer = await page
     .locator('[role=contentinfo]')
     .first()
-    .innerText()
+    .textContent({ timeout: 3000 })
     .catch(() => '');
   check('version', !expected || footer.includes(expected), footer.trim());
 
   for (const screen of ['Accueil', 'Ma bibliothèque', 'Mes albums']) {
-    await page.getByRole('navigation').getByRole('button', { name: screen }).click();
-    await wait(page, 1200);
+    await go(page, screen);
+    await wait(page, 400);
     const before = await heading(page);
     const wide = await overflow(page);
     check(`${screen} – largeur 360 px`, wide <= 0, `${wide} px de trop`);
@@ -51,9 +60,8 @@ export default async ({ page }) => {
   }
 
   // « Retour » from « Mes albums » comes back to « Ma bibliothèque », inside Ambrea
-  await page.getByRole('navigation').getByRole('button', { name: 'Ma bibliothèque' }).click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
-  await wait(page, 800);
+  await go(page, 'Ma bibliothèque');
+  await go(page, 'Mes albums');
   adb('input keyevent KEYCODE_BACK');
   await wait(page, 1200);
   check(
@@ -80,8 +88,7 @@ export default async ({ page }) => {
   for (const scale of [130, 150]) {
     await page.evaluate((s) => (document.documentElement.style.fontSize = `${s}%`), scale);
     for (const screen of ['Accueil', 'Ma bibliothèque', 'Mes albums']) {
-      await page.getByRole('navigation').getByRole('button', { name: screen }).click();
-      await wait(page, 800);
+      await go(page, screen);
       const wide = await overflow(page);
       check(`Grand texte ${scale} % – ${screen}`, wide <= 0, `${wide} px de trop`);
     }
@@ -89,7 +96,7 @@ export default async ({ page }) => {
   await page.evaluate(() => (document.documentElement.style.fontSize = ''));
 
   // Keyboard open in « Nouvel album »: « Créer » stays in view; « Retour » closes the window
-  await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
+  await go(page, 'Mes albums');
   await page.getByRole('button', { name: 'Créer un album' }).click();
   const field = page.getByRole('textbox', { name: "Nom de l'album" });
   await field.tap().catch(() => field.click());
