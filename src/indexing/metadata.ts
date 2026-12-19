@@ -105,8 +105,9 @@ export async function readMetadata(
     tags.Orientation <= 8
       ? tags.Orientation
       : 1;
+  // HEIF: no fallback on the EXIF size, which is not turned like the picture (review of PR #37)
   const stored = (format && readImageSize(header, format)) ||
-    (tags?.ExifImageWidth && tags.ExifImageHeight
+    (format !== 'heif' && tags?.ExifImageWidth && tags.ExifImageHeight
       ? { width: tags.ExifImageWidth, height: tags.ExifImageHeight }
       : null) || { width: 0, height: 0 };
   const [width, height] = isQuarterTurn(orientation)

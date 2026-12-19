@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { classifyFileName, detectFormat, readImageSize } from '../../src/indexing/formats';
-import { decodeHeif, isHeif, isHeifName, readHeifSize } from '../../src/indexing/heic';
+import {
+  decodeHeif,
+  heifMemoryBytes,
+  isHeif,
+  isHeifName,
+  readHeifSize,
+} from '../../src/indexing/heic';
 import { readMetadata } from '../../src/indexing/metadata';
 
 // J4.5 – HEIC / HEIF (D-20, EV-04): synthetic photos made by scripts/generate-heic-fixtures.py
@@ -77,4 +83,28 @@ describe('Photos HEIC (J4.5)', () => {
     const broken = new File([bytesOf('IMG_9001.HEIC').slice(0, 2000)], 'IMG_9001.HEIC');
     await expect(decodeHeif(broken)).rejects.toThrow();
   }, 30_000);
+
+  it('UT-HEIC-06 a portrait turned in the file (irot) comes out standing, turned once', async () => {
+    const meta = await readMetadata(fileOf('IMG_9003.HEIC'));
+    expect([meta.width, meta.height, meta.orientation]).toEqual([600, 800, 1]);
+    const picture = await decodeHeif(fileOf('IMG_9003.HEIC'));
+    expect([picture.width, picture.height]).toEqual([600, 800]);
+    // The red corner, top left of the stored pixels, is top right once turned (90° clockwise)
+    const at = (x: number, y: number) => {
+      const i = (y * picture.width + x) * 4;
+      return [picture.data[i]!, picture.data[i + 1]!, picture.data[i + 2]!];
+    };
+    const [r, g] = at(picture.width - 20, 20);
+    expect(r).toBeGreaterThan(180);
+    expect(g).toBeLessThan(90);
+    expect(at(20, 20)[1]).toBeGreaterThan(180);
+  }, 30_000);
+
+  it('UT-HEIC-07 decoding many HEIC does not fill the memory (review of PR #37)', async () => {
+    await decodeHeif(fileOf('IMG_9001.HEIC'));
+    const before = await heifMemoryBytes();
+    for (let i = 0; i < 800; i++) await decodeHeif(fileOf('IMG_9001.HEIC'));
+    // A leak of one copy of the file per decoding would add about 18 MB here
+    expect((await heifMemoryBytes()) - before).toBeLessThan(4_000_000);
+  }, 60_000);
 });

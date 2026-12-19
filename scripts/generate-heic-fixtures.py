@@ -38,5 +38,15 @@ for name, (w, h), (c1, c2), date, make in PHOTOS:
     image.save(OUT / name, quality=70, exif=exif.tobytes())
     manifest.append({"file": name, "width": w, "height": h, "takenAt": date})
 
+# A portrait taken phone in hand: landscape pixels, a quarter turn in the file (irot, from EXIF
+# orientation 6), and a red corner at the top left of the stored pixels
+image = Image.new("RGB", (800, 600), (240, 240, 235))
+ImageDraw.Draw(image).rectangle([0, 0, 120, 120], fill=(220, 30, 30))
+exif = Image.Exif()
+exif[0x0112] = 6
+exif[0x8769] = {0x9003: "2025:09:01 09:00:00"}
+image.save(OUT / "IMG_9003.HEIC", quality=70, exif=exif.tobytes())
+manifest.append({"file": "IMG_9003.HEIC", "width": 600, "height": 800, "takenAt": "2025:09:01 09:00:00"})
+
 (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 print(f"{len(manifest)} HEIC photos in {OUT}")

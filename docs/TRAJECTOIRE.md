@@ -50,7 +50,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-01 | Dater à la main les photos sans date fiable (355 dans `D:\Photos`) | Recette J1 (A-01) | 0.5 ou MVP | À arbitrer |
 | EV-02 | Barre latérale de navigation | Écart J1.5 | 0.4 | Livrée |
 | EV-03 | Restaurer dossier « Images » et favoris de test | Recette J1 | Au choix de Richard | À arbitrer |
-| EV-04 | Photos HEIC (iPhone) | Hors POC (règle 6), avancé par D-20 (early testers iPhone) | 0.8 | Livrée en 0.8 (D-48) |
+| EV-04 | Photos HEIC (iPhone) | Hors POC (règle 6), avancé par D-20 (early testers iPhone) | 0.8 | Développée en 0.8 (D-48) ; recette groupée de Richard |
 | EV-05 | Choix du format d'album à la création (fixé ensuite) | Décision J2, D-16 | 0.6 | Livrée (TF-J4-02, 03) |
 | EV-06 | Corbeille des albums supprimés | Décision J2 | V1 3.0 | Planifiée |
 | EV-07 | Communauté de testeurs : modalités | Richard | Avant V1 | Planifiée |
@@ -109,7 +109,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | EV-48 | Rechercher un testeur iPhone (D-27, facultatif) | Bilan 15/12 | Avant cadrage J4.5 | Planifiée |
 | EV-49 | Recette utilisatrice outillée : fiche cliquable, retours par mail sur `ambrea.recette@gmail.com` (D-37, au lieu de `richard.burguin+ambrea@`), relève chaque matin qui propose l'intégration (`claude/tests/retours/`), tableau de bord de pilotage (notes par version, couverture version × élément) | Arbitrage 15/12 | Fiche, relève et boîte dédiée : 15/12 ; tableau de bord : après la clôture J3.5 | En cours |
 | EV-28 | Sur téléphone, déplacer ou supprimer une double page de l'éditeur (actions laissées à la tablette et au PC en 0.7) | Développement J3.5 (D-22) | Après RF de la testeuse | À arbitrer |
-| EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Livrée en 0.8 (E2E-J45-03) |
+| EV-29 | Photos HEIC choisies sur un iPhone : laissées de côté en 0.7 (message), copiées et décodées avec EV-04 | Développement J3.5 | 0.8 | Développée en 0.8 (E2E-J45-03) ; recette groupée de Richard |
 | A-J3.5-RM-01 | **Majeure** – impossible de valider un recadrage sur téléphone | Fiche J3.5-soir (S25 FE) | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |
 | A-J3.5-RM-02 | **Majeure** – « Retour » pendant un recadrage quitte l'éditeur | Fiche J3.5-soir | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |
 | A-J3.5-RM-03 | **Majeure** – ni ajout ni suppression de page ; photos hors du livre (D-34) | Fiche J3.5-soir | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |
@@ -124,6 +124,7 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-v079-04 | Mineure – constats de la re-recette S20 : légende à 11,7 px hors saisie, boutons de page sur 3 lignes à 360 px, photo recadrée en partie hors écran, bibliothèque masquée par le bandeau et la barre de sélection à 360 px, double toucher rapide qui ouvre la vue en grand ; compteur non relié au champ ; plafond de 500 pages à l'import | Re-recette S20 et relecture PR #33 | 0.7.10 | Livrée (0.7.10) sauf deux points gardés : la légende suit l'échelle de la page (ce qu'on voit est ce qui sera imprimé ; elle grossit à la saisie), le plafond de 500 pages reste une protection |
 | A-v079-05 | **Majeure** – sur un téléphone de 360 px, un nom d'album sur 3 lignes fait passer les photos de l'album par-dessus « Mettre en page » : le bouton ne répond plus (en-tête plafonné à 240 px) | Développement 0.7.10 (expérimentation) | 0.7.10 | Livrée (0.7.10, E2E-J35-36) |
 | A-v0710-01 | Relecture PR #35 : plafond de l'en-tête repliable (640 px) arbitraire, à remplacer par une hauteur libre animée (`grid-template-rows`) ; E2E à 360 px avec zoom 150 % ; hauteur de barre 72 px en dur ; compte de la sélection à 15 px et zone de toucher réduite de « Tout désélectionner » | Relecture hors contexte PR #35 | 0.9 | Planifiée |
+| A-v080-01 | Relecture PR #37 : EXIF d'un HEIC lu seulement s'il est dans les 256 premiers Ko ; copie JPEG de la vue en grand refaite à chaque ouverture, sur le fil principal (gel possible pour 24 Mpx) ; décodeur en deux exemplaires (page et worker) ; HEIC Samsung et grilles d'iPhone à vérifier sur de vrais fichiers | Relecture hors contexte PR #37 | 0.9 et recette de Richard | Planifiée |
 | EV-50 | Format du livre en réglage de l'album, 30 × 30 par défaut, remise en page automatique | D-30 | À fixer au cadrage | Planifiée |
 | EV-51 | Coups de cœur par date dans « Ajouter des photos » ; création d'album réduite au nom | D-31 | À fixer au cadrage | Planifiée |
 | EV-52 | « Made with Ambrea » obligatoire et visible sur le PDF de partage | D-32 | À fixer au cadrage | Planifiée |

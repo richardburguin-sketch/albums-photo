@@ -9,6 +9,8 @@
 
 /** Brands of an `ftyp` box that announce a still HEIF picture (HEVC or not) */
 const HEIF_BRANDS = new Set(['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1']);
+/** AVIF files carry `mif1` too: the browser shows them by itself, they are not HEIF here */
+const AVIF_BRANDS = new Set(['avif', 'avis']);
 
 const ascii = (bytes: Uint8Array, from: number, to: number) =>
   String.fromCharCode(...bytes.subarray(from, to));
@@ -18,6 +20,7 @@ export function isHeif(bytes: Uint8Array): boolean {
   if (bytes.length < 16 || ascii(bytes, 4, 8) !== 'ftyp') return false;
   const size = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0);
   const end = Math.min(bytes.length, Math.max(16, size));
+  if (AVIF_BRANDS.has(ascii(bytes, 8, 12))) return false;
   if (HEIF_BRANDS.has(ascii(bytes, 8, 12))) return true;
   // Compatible brands, after the minor version
   for (let i = 16; i + 4 <= end; i += 4) if (HEIF_BRANDS.has(ascii(bytes, i, i + 4))) return true;
@@ -36,7 +39,8 @@ export function readHeifSize(bytes: Uint8Array): { width: number; height: number
     // 'ispe' = 69 73 70 65, 'irot' = 69 72 6f 74
     if (bytes[i] !== 0x69) continue;
     const type = ascii(bytes, i, i + 4);
-    if (type === 'ispe' && i + 16 <= bytes.length) {
+    // A real ispe box is 20 bytes long: random bytes of the picture data never pass for one
+    if (type === 'ispe' && i + 16 <= bytes.length && i >= 4 && view.getUint32(i - 4) === 20) {
       const width = view.getUint32(i + 8);
       const height = view.getUint32(i + 12);
       if (width > 0 && height > 0 && (!best || width * height > best.width * best.height))
@@ -57,6 +61,7 @@ export interface DecodedPicture {
 }
 
 interface LibheifImage {
+  is_primary(): boolean;
   get_width(): number;
   get_height(): number;
   display(
@@ -66,26 +71,43 @@ interface LibheifImage {
   free?(): void;
 }
 interface Libheif {
-  HeifDecoder: new () => { decode(data: Uint8Array): LibheifImage[] };
+  HeifDecoder: new () => { decoder: number | null; decode(data: Uint8Array): LibheifImage[] };
+  heif_context_free(context: number): void;
 }
 
 let library: Promise<Libheif> | null = null;
 
 /** Loaded once, on demand: a separate file of the app (no other site, CLAUDE.md rule 3) */
 function loadLibheif(): Promise<Libheif> {
-  library ??= import('libheif-js/libheif-wasm/libheif-bundle.mjs').then(
-    async (module) => (await module.default()) as Libheif,
-  );
+  library ??= import('libheif-js/libheif-wasm/libheif-bundle.mjs')
+    .then(async (module) => (await module.default()) as Libheif)
+    .catch((error: unknown) => {
+      // A failed load (network, memory) is tried again with the next HEIC
+      library = null;
+      throw error;
+    });
   return library;
 }
 
+/** One decoding at a time: a 24 Mpx iPhone photo takes ~100 MB of pixels (review of PR #37) */
+let queue: Promise<unknown> = Promise.resolve();
+
 /** Decodes the primary picture of a HEIF file into RGBA pixels, the right way up */
-export async function decodeHeif(file: Blob): Promise<DecodedPicture> {
+export function decodeHeif(file: Blob): Promise<DecodedPicture> {
+  const run = queue.then(() => decodeHeifNow(file));
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+async function decodeHeifNow(file: Blob): Promise<DecodedPicture> {
   const libheif = await loadLibheif();
-  const images = new libheif.HeifDecoder().decode(new Uint8Array(await file.arrayBuffer()));
-  const image = images[0];
-  if (!image) throw new Error('HEIF: no picture');
+  const decoder = new libheif.HeifDecoder();
+  let images: LibheifImage[] = [];
   try {
+    images = decoder.decode(new Uint8Array(await file.arrayBuffer()));
+    // The primary picture (not a thumbnail, a depth map or the HDR gain map)
+    const image = images.find((each) => each.is_primary()) ?? images[0];
+    if (!image) throw new Error('HEIF: no picture');
     const width = image.get_width();
     const height = image.get_height();
     const target = { data: new Uint8ClampedArray(width * height * 4), width, height };
@@ -95,6 +117,10 @@ export async function decodeHeif(file: Blob): Promise<DecodedPicture> {
     return target;
   } finally {
     for (const each of images) each.free?.();
+    // The decoding context keeps a copy of the file in the WebAssembly memory: freed here, not at
+    // the next decode() of this decoder (memory leak found in the review of PR #37)
+    if (decoder.decoder) libheif.heif_context_free(decoder.decoder);
+    decoder.decoder = null;
   }
 }
 
@@ -114,8 +140,9 @@ export async function decodeToBitmap(
   }
   const picture = await decodeHeif(file);
   const imageData = new ImageData(picture.data, picture.width, picture.height);
-  // Already the right way up: no EXIF orientation on top
-  return createImageBitmap(imageData, { ...options, imageOrientation: 'none' });
+  // Already the right way up; an ImageData has no EXIF orientation to apply
+  const { resizeWidth, resizeHeight, resizeQuality } = options;
+  return createImageBitmap(imageData, { resizeWidth, resizeHeight, resizeQuality });
 }
 
 /** True for a .heic / .heif file name */
@@ -160,4 +187,10 @@ export function findExifTiff(bytes: Uint8Array): number {
       return i + 6;
   }
   return -1;
+}
+
+/** Size of the decoder's WebAssembly memory, for the memory test (UT-HEIC-06) */
+export async function heifMemoryBytes(): Promise<number> {
+  const libheif = (await loadLibheif()) as Libheif & { HEAPU8?: Uint8Array };
+  return libheif.HEAPU8?.length ?? 0;
 }

@@ -8,7 +8,7 @@ import { choosePhotos, loadFolder } from './helpers';
 // Campaign TF-J4.5 (docs/tests/campagne-TF-J4.5.md): HEIC photos (iPhone), the `[auto]` cases.
 // Chromium cannot decode HEIC: everything goes through libheif (WebAssembly, hosted in the app).
 const HEIC_DIR = path.resolve('tests/fixtures/heic');
-const HEIC_FILES = ['IMG_9001.HEIC', 'IMG_9002.heic', 'vacances.heif'].map((f) =>
+const HEIC_FILES = ['IMG_9001.HEIC', 'IMG_9002.heic', 'IMG_9003.HEIC', 'vacances.heif'].map((f) =>
   path.join(HEIC_DIR, f),
 );
 
@@ -31,12 +31,13 @@ test.describe('Photos HEIC (J4.5)', () => {
     expect(requests.some((url) => /libheif/i.test(url))).toBe(false);
     await loadFolder(page, HEIC_DIR);
     await page.getByRole('button', { name: 'OK' }).click();
-    await expect(page.locator('.tile__img')).toHaveCount(3);
+    await expect(page.locator('.tile__img')).toHaveCount(4);
     await expect(page.getByTestId('unsupported-tile')).toHaveCount(0);
-    await expect.poll(async () => (await tileSizes(page)).filter(([w]) => w! > 0).length).toBe(3);
+    await expect.poll(async () => (await tileSizes(page)).filter(([w]) => w! > 0).length).toBe(4);
     const sizes = await tileSizes(page);
-    // IMG_9002 is a portrait: one thumbnail higher than wide, the two others wider than high
-    expect(sizes.filter(([w, h]) => h! > w!)).toHaveLength(1);
+    // IMG_9002 (portrait pixels) and IMG_9003 (landscape pixels turned by irot) stand up;
+    // the two others are wider than high
+    expect(sizes.filter(([w, h]) => h! > w!)).toHaveLength(2);
     expect(sizes.filter(([w, h]) => w! > h!)).toHaveLength(2);
     // Grouped under their capture year (EXIF), not under the file date
     await expect(page.getByRole('heading', { name: /2025/ }).first()).toBeVisible();
@@ -71,10 +72,10 @@ test.describe('Photos HEIC (J4.5)', () => {
   }) => {
     await page.goto('./');
     await choosePhotos(page, HEIC_FILES);
-    await expect(page.locator('.tile__img')).toHaveCount(3);
+    await expect(page.locator('.tile__img')).toHaveCount(4);
     await page.reload();
     await page.getByRole('button', { name: 'Ma bibliothèque' }).first().click();
-    await expect(page.locator('.tile__img')).toHaveCount(3);
+    await expect(page.locator('.tile__img')).toHaveCount(4);
     await expect(page.getByTestId('unsupported-tile')).toHaveCount(0);
   });
 
@@ -85,11 +86,11 @@ test.describe('Photos HEIC (J4.5)', () => {
     await page.goto('./');
     await loadFolder(page, HEIC_DIR);
     await page.getByRole('button', { name: 'OK' }).click();
-    await albumWithPhotos(page, 'iPhone', 3);
+    await albumWithPhotos(page, 'iPhone', 4);
     await page.getByRole('button', { name: 'Mettre en page' }).click();
     await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
     const layout = await layoutInDb(page, 'iPhone');
-    expect(layout!.pages.flatMap((p) => p.slots).filter(Boolean)).toHaveLength(3);
+    expect(layout!.pages.flatMap((p) => p.slots).filter(Boolean)).toHaveLength(4);
     // Read from the originals (not the thumbnails): no « floue » warning for 800 × 600 photos
     // printed small would be wrong to promise, so only the export itself is checked
     await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
