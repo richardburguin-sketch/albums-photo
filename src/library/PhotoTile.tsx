@@ -55,6 +55,9 @@ export const PhotoTile = memo(function PhotoTile({
 }: PhotoTileProps) {
   const { t } = useTranslation();
   const press = useLongPress(onEnlarge ? () => onEnlarge(index) : null);
+  // A-v079-04: on a touch screen, a quick double tap is two touches (select, unselect), not the
+  // large view, which opens with a long press only (D-18)
+  const lastPointer = useRef<string>('mouse');
   const url = useThumbnailUrl(photo.status === 'ok' ? photo.id : null);
   // Unsupported files are named by their visible text (axe: label-content-name-mismatch)
   const baseLabel = usePhotoLabel(photo);
@@ -79,9 +82,18 @@ export const PhotoTile = memo(function PhotoTile({
           if (press.consumeLongPress()) return;
           onOpen(index);
         }}
-        onDoubleClick={onEnlarge ? () => onEnlarge(index) : undefined}
+        onDoubleClick={
+          onEnlarge
+            ? () => {
+                if (lastPointer.current === 'mouse') onEnlarge(index);
+              }
+            : undefined
+        }
         onContextMenu={onEnlarge ? (event) => event.preventDefault() : undefined}
         {...press.handlers}
+        onPointerDownCapture={(event) => {
+          lastPointer.current = event.pointerType;
+        }}
         onKeyDown={(event) => onKeyDown(event, index)}
       >
         {photo.status === 'ok' ? (

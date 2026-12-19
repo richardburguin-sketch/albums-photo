@@ -169,7 +169,7 @@
     "version": "Version {{version}} – preview"
   },
   "toast": {
-    "saved": "Saved, forever."
+    "saved": "Saved."
   },
   "export": {
     "title": "Export the album",
@@ -228,7 +228,10 @@
       "page": "{{title}} - page {{number}}.jpg",
       "share": "{{title}} - to share.pdf"
     },
-    "progressLabel": "Export progress"
+    "progressLabel": "Export progress",
+    "remainingSoon": "Less than a minute left",
+    "remaining_one": "About {{count}} minute left",
+    "remaining_other": "About {{count}} minutes left"
   },
   "albums": {
     "title": "My albums",
@@ -442,7 +445,7 @@
       "selectFirst": "To place a photo, first choose a slot on the page."
     },
     "toast": {
-      "filled": "Saved, forever."
+      "filled": "Saved."
     },
     "dnd": {
       "photoRole": "photo to place",

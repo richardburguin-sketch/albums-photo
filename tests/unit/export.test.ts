@@ -241,3 +241,47 @@ describe('Printers offered (D-25)', () => {
     expect(printSpec('blurb', 'square-30')).not.toBeNull();
   });
 });
+
+describe('Correctif 0.7.10 (A-J3.5-RM-05, A-J3.5-RM-07)', () => {
+  it('UT-EXP-20 the time left comes from the pace of the pages done, once two are done', async () => {
+    const { remainingMs } = await import('../../src/export/ExportDialog');
+    expect(remainingMs(0, 1000, 1, 10)).toBeUndefined();
+    expect(remainingMs(0, 4000, 2, 10)).toBe(16_000);
+    expect(remainingMs(0, 4000, 10, 10)).toBeUndefined();
+  });
+
+  it('UT-EXP-21 a photo is clipped to whole pixels and drawn beyond them, with no grey edge', async () => {
+    const { drawPage } = await import('../../src/export/render');
+    const calls: { clip?: number[]; draw?: number[] } = {};
+    const ctx = new Proxy(
+      {
+        rect: (...args: number[]) => (calls.clip = args),
+        drawImage: (_image: unknown, ...args: number[]) => (calls.draw = args),
+        measureText: () => ({ width: 10 }),
+      } as Record<string, unknown>,
+      { get: (target, key) => target[key as string] ?? (() => undefined), set: () => true },
+    );
+    const canvas = { getContext: () => ctx } as unknown as HTMLCanvasElement;
+    drawPage(canvas, {
+      page: {
+        id: 'p',
+        template: 'single-full',
+        slots: [{ fingerprint: 'f', crop: { zoom: 1, x: 0.5, y: 0.5 } }],
+        texts: [],
+      } as never,
+      trim: { w: 300, h: 300 },
+      bleed: { top: 3, bottom: 3, left: 3, right: 3 },
+      dpi: 150,
+      albumTitle: 'A',
+      colophon: null,
+      picture: () => ({ image: {} as CanvasImageSource, width: 1000, height: 1000 }),
+    });
+    const [x, y, w, h] = calls.clip!;
+    for (const value of [x, y, w, h]) expect(Number.isInteger(value)).toBe(true);
+    const [dx, dy, dw, dh] = calls.draw!;
+    expect(dx).toBeLessThan(x!);
+    expect(dy).toBeLessThan(y!);
+    expect(dx! + dw!).toBeGreaterThan(x! + w!);
+    expect(dy! + dh!).toBeGreaterThan(y! + h!);
+  });
+});

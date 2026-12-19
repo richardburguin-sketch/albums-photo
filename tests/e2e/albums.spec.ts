@@ -24,7 +24,7 @@ async function createAlbum(page: Page, title: string) {
   await page.getByRole('button', { name: 'Créer un album' }).click();
   await page.getByLabel("Nom de l'album").fill(title);
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('toast')).toHaveText('Enregistré, pour toujours.');
+  await expect(page.getByTestId('toast')).toHaveText('Enregistré.');
 }
 
 test.describe('Albums (J2)', () => {

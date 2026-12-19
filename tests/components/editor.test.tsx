@@ -74,7 +74,7 @@ describe('Page editor (J3)', () => {
     );
     expect(screen.getByRole('heading', { name: 'Faisons de cet album un livre' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Placer les photos pour moi' }));
-    expect(await screen.findByTestId('toast')).toHaveTextContent('Enregistré, pour toujours.');
+    expect(await screen.findByTestId('toast')).toHaveTextContent('Enregistré.');
 
     // Cover alone, then pages by two
     expect(screen.getByTestId('spread-position')).toHaveTextContent('Couverture');

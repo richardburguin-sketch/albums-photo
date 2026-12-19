@@ -3,6 +3,8 @@ import type { Page, PageSize } from '../editor/types';
 import { color, font } from '../ui/brand/tokens';
 
 const MM_PER_INCH = 25.4;
+/** Pixels drawn beyond a slot, hidden by its clip (A-J3.5-RM-07) */
+const OVERDRAW = 1;
 
 /** Picture of a photo ready to draw, with its displayed size */
 export interface Picture {
@@ -82,10 +84,13 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
     if (!content) return;
     const picture = o.picture(content.fingerprint);
     if (!picture) return;
-    const x = originX + (box.x / 100) * pageW;
-    const y = originY + (box.y / 100) * pageH;
-    const w = (box.w / 100) * pageW;
-    const h = (box.h / 100) * pageH;
+    // A-J3.5-RM-07: the slot is snapped to whole pixels and the photo drawn one pixel beyond it on
+    // every side, so no half-covered pixel blends the photo with the white page (a light grey
+    // line around some photos in the PDF to share)
+    const x = Math.round(originX + (box.x / 100) * pageW);
+    const y = Math.round(originY + (box.y / 100) * pageH);
+    const w = Math.round(originX + ((box.x + box.w) / 100) * pageW) - x;
+    const h = Math.round(originY + ((box.y + box.h) / 100) * pageH) - y;
     const style = cropStyle(picture, { w, h }, content.crop);
     ctx.save();
     ctx.beginPath();
@@ -93,10 +98,10 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
     ctx.clip();
     ctx.drawImage(
       picture.image,
-      x + (style.left / 100) * w,
-      y + (style.top / 100) * h,
-      (style.width / 100) * w,
-      (style.height / 100) * h,
+      x + (style.left / 100) * w - OVERDRAW,
+      y + (style.top / 100) * h - OVERDRAW,
+      (style.width / 100) * w + 2 * OVERDRAW,
+      (style.height / 100) * h + 2 * OVERDRAW,
     );
     ctx.restore();
   });

@@ -66,7 +66,7 @@ Fraunces est réservée aux titres et au nom. Jamais pour un bouton ni un formul
 | **Carte d'album** | Fond blanc, bordure `--amb-line`, rayon 12 px. Vignette de couverture, titre en Fraunces 18 px, métadonnées en Stone 13 px |
 | **Vignette photo** | Rayon 12 px. Sélectionnée : anneau ambre de 3 px, coche dans une pastille Ink, et libellé accessible « Sélectionnée ». Favori : étoile et texte alternatif |
 | **Écran vide** | Centré : `AmbreaSymbol` (96 px), titre Fraunces 40 px, phrase d'aide en Stone, bouton principal. Accueil : « Your first album is waiting. » |
-| **Notification de sauvegarde** | Pastille Ink en bas à droite, texte blanc, petite goutte ambre qui apparaît en fondu (600 ms). « Saved, forever. » / « Enregistré, pour toujours. » Disparaît après 3 s, `role="status"` |
+| **Notification de sauvegarde** | Pastille Ink en bas à droite, texte blanc, petite goutte ambre qui apparaît en fondu (600 ms). « Saved. » / « Enregistré. » (D-46, provisoire ; avant : « Saved, forever. ») Disparaît après 3 s, `role="status"` |
 | **Boîte de dialogue** | Fond blanc, rayon 20 px, ombre `--amb-shadow-md`, titre Fraunces 30 px, focus piégé, fermeture par Échap |
 | **Champ de légende** | Bordure `--amb-line`, rayon 8 px, focus anneau Resin, compteur de caractères en Stone |
 | **Alerte qualité d'impression** | Icône triangle et texte en `--amb-warning`, sur fond blanc, à côté de la case concernée |
@@ -85,7 +85,7 @@ L'**éditeur d'album** reste neutre : fond `--amb-mist` autour des pages, pages 
 | `home.empty.title` | Your first album is waiting. | Votre premier album vous attend. |
 | `home.empty.body` | Pick a few photos, choose a layout, and we take care of the rest. | Choisissez quelques photos et une mise en page, on s'occupe du reste. |
 | `home.empty.cta` | Create an album | Créer un album |
-| `toast.saved` | Saved, forever. | Enregistré, pour toujours. |
+| `toast.saved` | Saved. | Enregistré. |
 | `export.colophon` | Made with Ambrea | Made with Ambrea |
 
 ## 7. Album imprimé

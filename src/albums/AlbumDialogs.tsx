@@ -4,7 +4,7 @@ import type { PhotoRecord } from '../library/types';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../ui/Dialog';
 import { cleanTitle } from './store';
-import { ALBUM_FORMATS, ALBUM_TITLE_MAX, type AlbumFormat } from './types';
+import { ALBUM_FORMATS, ALBUM_NAME_INPUT_MAX, type AlbumFormat } from './types';
 
 /** Months « AAAA-MM », both included */
 export interface Period {
@@ -117,7 +117,8 @@ export function AlbumNameDialog({
           id={inputId}
           className="field__input"
           value={title}
-          maxLength={ALBUM_TITLE_MAX}
+          // A longer name saved before is never cut on renaming (A-v079-02)
+          maxLength={Math.max(ALBUM_NAME_INPUT_MAX, title.length)}
           autoComplete="off"
           onChange={(event) => setTitle(event.target.value)}
           onFocus={(event) => event.target.select()}
