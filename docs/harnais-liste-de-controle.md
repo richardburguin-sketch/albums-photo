@@ -1,0 +1,36 @@
+# Harnais v2 – liste de contrôle (EV-46)
+
+*Une page par étape, à cocher. Le détail et les raisons restent dans `harnais-de-pratiques.md` ; une rétrospective modifie une ligne ici au lieu d'ajouter un paragraphe là-bas.*
+
+## Cadrer (jalon) – 15 min
+- [ ] `docs/ETAT.md` lu ; évolutions du registre concernées listées (EV-xx, A-xx)
+- [ ] 2 ou 3 décisions posées avec une recommandation (D-xx) ; exigences des tiers vérifiées (imprimeur, Google…)
+- [ ] Critère « terminé » écrit : téléphone 412 et 360 px d'abord (D-17)
+
+## Écrire la campagne TF – avant le code
+- [ ] Un cas par comportement visible, marqué `[auto]` (E2E) ou `[banc]` (geste humain, ressenti)
+- [ ] Jeu de recette prêt : `node scripts/recette/jeu-de-recette.mjs <dossier> jeu.json` (EV-44)
+
+## Développer
+- [ ] Une branche ; chaque fonctionnalité avec son test (identifiant en commentaire)
+- [ ] Chaque cas `[auto]` couvert par un E2E, à 412 et 360 px s'il touche le téléphone
+- [ ] `npm run verify` vert ; captures à 360 px relues
+
+## Intégrer
+- [ ] PR en français : contenu, tests, sécurité
+- [ ] CI verte ; relecture hors contexte sans bloquant ; points « à corriger » au registre
+- [ ] Fusion ; contrôle de mise en ligne sur le S20 :
+      `node ~/ambrea-lab/tel.mjs scripts/recette/s20-conditions-reelles.mjs <version>` → « tout OK » (EV-43)
+
+## Recetter
+- [ ] Cas `[banc]` sur le S20 et sur la vraie bibliothèque (lecture seule)
+- [ ] Contrôle « grands-parents » : grand texte 150 %, clavier
+- [ ] Fiche cliquable remplie (testeuse, ou Richard pendant l'expérimentation D-47)
+
+## Corriger
+- [ ] Chaque anomalie : identifiant, test qui échoue d'abord, correctif, re-recette dans la foulée
+
+## Rendre compte et clore
+- [ ] Rapport court dans `docs/tests/rapports/`
+- [ ] Rétrospective : une ligne de cette page modifiée, fusionnée ou supprimée (jamais seulement ajoutée)
+- [ ] `docs/TRAJECTOIRE.md` et `docs/ETAT.md` à jour ; copies (projet Claude, Drive) rafraîchies
