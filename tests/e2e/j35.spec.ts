@@ -90,6 +90,7 @@ test.describe('Photos du téléphone (D-21, EV-23, EV-24)', () => {
     await page.getByRole('button', { name: 'Mettre en page' }).click();
     await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
     await page.getByRole('button', { name: 'Imprimer ou partager', exact: true }).click();
+    await page.getByTestId('export-printer-summary').click();
     await page.getByLabel('Imprimeur', { exact: true }).selectOption('generic');
     const downloading = page.waitForEvent('download');
     await page.getByRole('dialog').getByRole('button', { name: 'Exporter', exact: true }).click();

@@ -2079,6 +2079,14 @@ textarea.page__text--caption:focus {
   padding: 0;
   border: 0;
 }
+.export__printer summary {
+  min-height: var(--amb-touch-target);
+  display: flex;
+  align-items: center;
+  color: var(--amb-text-accent);
+  font-weight: var(--amb-weight-medium);
+  cursor: pointer;
+}
 .export__kind,
 .export__colophon {
   display: flex;
@@ -2099,10 +2107,22 @@ textarea.page__text--caption:focus {
   margin-top: var(--amb-space-4);
 }
 .export__warnings {
-  margin-bottom: var(--amb-space-4);
+  list-style: none;
+  margin: 0 0 var(--amb-space-4);
   padding: var(--amb-space-3);
   border-radius: var(--amb-radius-md);
   background: var(--amb-mist);
+}
+.export__warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--amb-space-3);
+}
+.export__warning .button {
+  padding-inline: 0;
+  white-space: nowrap;
 }
 .export__warnings p,
 .export__done p {

@@ -434,3 +434,16 @@ describe('backup with pages', () => {
     expect(layout.pages[0]!.texts).toEqual([null]);
   });
 });
+
+describe('Placement automatique (EV-39, D-50)', () => {
+  it('UT-J48-01 a photo is placed a third of the way down, not in the middle', async () => {
+    const { autoFill, PLACED } = await import('../../src/editor/layout');
+    const layout = autoFill([
+      { fingerprint: 'a'.repeat(64), takenAt: 1 },
+      { fingerprint: 'b'.repeat(64), takenAt: 2 },
+    ]);
+    for (const page of layout.pages)
+      for (const slot of page.slots) if (slot) expect(slot.crop).toEqual(PLACED);
+    expect(PLACED.y).toBeCloseTo(1 / 3);
+  });
+});

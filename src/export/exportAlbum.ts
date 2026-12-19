@@ -19,13 +19,21 @@ const QUALITY: Record<ExportKind, { dpi: number; jpeg: number }> = {
   share: { dpi: 110, jpeg: 0.75 },
 };
 
+export type WarningKind = 'lowQuality' | 'emptySlots' | 'duplicates' | 'emptyPages';
+
 export interface ExportWarnings {
   /** Slots whose photo may look blurry once printed (below 150 dpi) */
   lowQuality: number;
   /** Slots left empty */
   emptySlots: number;
+  /** Photos placed more than once in the book (EV-55, D-40): the extra places */
+  duplicates: number;
+  /** Inside pages with neither photo nor text: a blank page in the printed book (EV-55) */
+  emptyPages: number;
   /** First page (index) concerned by a warning, to go and look at it */
   firstPage: number | null;
+  /** First page of each kind of warning: one « Voir la page » per warning (EV-37) */
+  pages: Record<WarningKind, number | null>;
 }
 
 /** What the export screen tells before exporting (TF-J4-05) */
@@ -34,23 +42,43 @@ export function exportWarnings(
   byFingerprint: Map<string, PhotoRecord>,
 ): ExportWarnings {
   const size = FORMAT_MM[withFormat(album).format];
-  const result: ExportWarnings = { lowQuality: 0, emptySlots: 0, firstPage: null };
+  const result: ExportWarnings = {
+    lowQuality: 0,
+    emptySlots: 0,
+    duplicates: 0,
+    emptyPages: 0,
+    firstPage: null,
+    pages: { lowQuality: null, emptySlots: null, duplicates: null, emptyPages: null },
+  };
+  const flag = (kind: WarningKind, index: number) => {
+    result[kind]++;
+    result.pages[kind] ??= index;
+    result.firstPage = result.firstPage === null ? index : Math.min(result.firstPage, index);
+  };
+  const seen = new Set<string>();
   album.layout?.pages.forEach((page, index) => {
-    TEMPLATES[page.template].slots.forEach((_, slot) => {
+    const slots = TEMPLATES[page.template].slots;
+    // A page with neither photo nor text (the cover always has its title)
+    const blank =
+      index > 0 &&
+      slots.every((_, slot) => !page.slots[slot]) &&
+      page.texts.every((text) => !text?.trim());
+    if (blank) {
+      flag('emptyPages', index);
+      return; // its empty boxes are the same warning
+    }
+    slots.forEach((_, slot) => {
       const content = page.slots[slot];
-      let warn = false;
       if (!content) {
-        result.emptySlots++;
-        warn = true;
-      } else {
-        const photo = byFingerprint.get(content.fingerprint);
-        const captioned = hasCaption(page);
-        if (photo && lowQuality(photo, page.template, slot, content.crop, size, captioned)) {
-          result.lowQuality++;
-          warn = true;
-        }
+        flag('emptySlots', index);
+        return;
       }
-      if (warn && result.firstPage === null) result.firstPage = index;
+      if (seen.has(content.fingerprint)) flag('duplicates', index);
+      seen.add(content.fingerprint);
+      const photo = byFingerprint.get(content.fingerprint);
+      const captioned = hasCaption(page);
+      if (photo && lowQuality(photo, page.template, slot, content.crop, size, captioned))
+        flag('lowQuality', index);
     });
   });
   return result;
@@ -63,6 +91,8 @@ export interface ExportRequest {
   profile: PrintProfileId;
   /** « Made with Ambrea », or null when the album has it turned off */
   colophon: string | null;
+  /** « Made with Ambrea » on the PDF to share, whatever the album setting (EV-52, D-32) */
+  shareColophon?: string;
   /** Name of each JPEG inside the archive (`kind: 'jpg'`), from the page number */
   jpegName?(pageNumber: number, total: number): string;
   producer: string;
@@ -187,7 +217,13 @@ async function renderPlanned(
       bleed: planned.bleed,
       dpi: QUALITY[request.kind].dpi,
       albumTitle: request.album.title,
-      colophon: planned.colophon ? request.colophon : null,
+      // EV-52 (D-32): always on the PDF to share, visible; optional and discreet in the book
+      colophon: planned.colophon
+        ? request.kind === 'share'
+          ? (request.shareColophon ?? request.colophon)
+          : request.colophon
+        : null,
+      colophonStyle: request.kind === 'share' ? 'visible' : 'discreet',
       picture: (fingerprint) => pictures.get(fingerprint) ?? null,
     });
   } finally {

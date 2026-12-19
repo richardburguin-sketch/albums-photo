@@ -15,10 +15,11 @@ import { Toast } from '../ui/Toast';
 import { LanguageSwitch } from './LanguageSwitch';
 import { startHistory, useNav, type View } from './nav';
 import { Sidebar } from './Sidebar';
+import { useToast } from '../ui/toast';
 
 /** « Démarrer en 3 étapes »: the path of the app as it is today (J3.5) */
 const STEPS = ['choose', 'keep', 'book'] as const;
-const APP_VERSION = '0.8.0';
+const APP_VERSION = '0.9.0';
 
 export function App() {
   const { t } = useTranslation();
@@ -47,7 +48,11 @@ export function App() {
   }, [load, loadAlbums]);
 
   useEffect(() => {
-    if (!albumExists) go({ name: 'albums' });
+    if (!albumExists) {
+      // EV-36: says why the album list shows instead of the album asked for
+      useToast.getState().show('albums.missing.title');
+      go({ name: 'albums' });
+    }
   }, [albumExists, go]);
 
   // The tab title follows the interface language (A-04)
