@@ -106,6 +106,11 @@ for (const width of [412, 360]) {
       await expect(page.getByTestId('unplaced-count')).toHaveText(
         'Toutes les photos sont placées.',
       );
+      // A-v079-03: every photo of the album is on a page, and the pages go by two
+      const layout = await layoutInDb(page, 'Suite');
+      const placed = layout!.pages.flatMap((p) => p.slots).filter(Boolean).length;
+      expect(placed).toBe(4 + count);
+      expect((layout!.pages.length - 1) % 2).toBe(0);
     });
 
     test(`E2E-J35-34 an optional caption on every template, the photo takes its place back (D-33, A-J3.5-RM-08, ${width} px)`, async ({
@@ -135,7 +140,103 @@ for (const width of [412, 360]) {
       const caption = page.getByTestId('page').nth(1).getByRole('textbox', { name: 'Légende' });
       await caption.fill('mot '.repeat(100));
       expect((await caption.inputValue()).length).toBe(120);
-      await expect(page.getByTestId('text-counter')).toHaveText('120 / 120');
+      await expect(page.locator('.page__counter:not(.visually-hidden)')).toHaveText('120 / 120');
+    });
+
+    test(`E2E-J35-36 a long album name keeps « Mettre en page » reachable and the cover title whole (A-v079-02, A-v079-05, ${width} px)`, async ({
+      page,
+    }) => {
+      const long = 'Notre très bel été en Bretagne chez les grands-parents 2026, avec tous';
+      await page.goto('./');
+      await choosePhotos(page, fixturePhotos(4));
+      await page.getByRole('navigation').getByRole('button', { name: 'Mes albums' }).click();
+      await page.getByRole('button', { name: 'Créer un album' }).click();
+      const name = page.getByLabel("Nom de l'album");
+      await name.fill(long);
+      // The name stops where the cover title stops (D-35, D-45 provisional)
+      expect((await name.inputValue()).length).toBe(60);
+      await page.keyboard.press('Enter');
+      await page.getByRole('button', { name: /Ouvrir l'album Notre très bel été/ }).click();
+      await page.setViewportSize({ width, height: width === 360 ? 780 : 915 });
+      // Nothing covers the button: a real tap reaches it
+      await page.getByRole('button', { name: 'Mettre en page' }).tap({ timeout: 5000 });
+      await page.getByRole('button', { name: 'Commencer avec une page vide' }).tap();
+      const title = page.getByRole('textbox', { name: "Titre de l'album" });
+      await expect(title).toHaveValue(long.slice(0, 60));
+      // The pencil sits on the corner of the frame, not over the end of the title (EV-34)
+      const field = (await title.boundingBox())!;
+      const pencil = (await page.getByTestId('title-pencil').boundingBox())!;
+      expect(pencil.y).toBeLessThan(field.y + 4);
+      await title.focus();
+      await expect(page.locator('.page__counter:not(.visually-hidden)')).toHaveText('60 / 60');
+    });
+
+    test(`E2E-J35-37 removing two pages keeps the reader where they were (A-v079-01, ${width} px)`, async ({
+      page,
+    }) => {
+      await laidOutAlbum(page, 'Lecture', 8, width);
+      const remove = page.getByRole('button', { name: 'Supprimer les pages 4 et 5' });
+      await remove.scrollIntoViewIfNeeded();
+      await remove.tap();
+      await page
+        .getByTestId('delete-spread-dialog')
+        .getByRole('button', { name: 'Supprimer' })
+        .tap();
+      // The focus is on the page just before the removed pair (page 3), not on the book's title
+      await expect
+        .poll(() => page.evaluate(() => (document.activeElement as HTMLElement)?.dataset.pageIndex))
+        .toBe('2');
+      await expect(page.locator('[data-page-index="2"]')).toBeInViewport();
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200);
+    });
+
+    test(`E2E-J35-38 writing or changing the template during a crop validates it (A-v079-03, ${width} px)`, async ({
+      page,
+    }) => {
+      await laidOutAlbum(page, 'Geste', 8, width);
+      await startCrop(page);
+      await page.getByRole('button', { name: 'Ajouter une légende à la page 2' }).tap();
+      await page.getByTestId('page').nth(1).getByRole('textbox', { name: 'Légende' }).fill('Plage');
+      await expect(page.getByRole('button', { name: 'Valider le recadrage' })).toHaveCount(0);
+      await expect.poll(() => zoomInDb(page, 'Geste')).toBe(2);
+
+      await startCrop(page);
+      await page.getByRole('slider', { name: /Zoom/ }).fill('150');
+      await page.getByRole('button', { name: 'Changer de modèle (page 2)' }).tap();
+      await expect(page.getByRole('button', { name: 'Valider le recadrage' })).toHaveCount(0);
+      await expect.poll(() => zoomInDb(page, 'Geste')).toBe(1.5);
+    });
+
+    test(`E2E-J35-39 the text counter is read with its field (A-v079-04, ${width} px)`, async ({
+      page,
+    }) => {
+      await laidOutAlbum(page, 'Compteur', 8, width);
+      await page.getByRole('button', { name: 'Ajouter une légende à la page 2' }).tap();
+      const caption = page.getByTestId('page').nth(1).getByRole('textbox', { name: 'Légende' });
+      await caption.fill('Au lac');
+      const describedBy = await caption.getAttribute('aria-describedby');
+      expect(describedBy).toBeTruthy();
+      await expect(page.locator(`[id="${describedBy}"]`)).toHaveText('6 / 120');
+    });
+
+    test(`E2E-J35-40 a quick double tap selects then unselects, without the large view (A-v079-04, ${width} px)`, async ({
+      page,
+    }) => {
+      await page.goto('./');
+      await choosePhotos(page, fixturePhotos(4));
+      await page.setViewportSize({ width, height: width === 360 ? 780 : 915 });
+      await page.getByRole('button', { name: 'Ma bibliothèque' }).first().tap();
+      const tile = page.locator('.tile__open').first();
+      await tile.tap();
+      await tile.tap();
+      await expect(page.getByRole('dialog', { name: 'Photo en grand' })).toHaveCount(0);
+      await expect(tile).toHaveAttribute('aria-pressed', 'false');
+      // The selection bar and the notification never go past the screen (A-v079-04)
+      await tile.tap();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      const bar = (await page.locator('.selection-bar--floating').boundingBox())!;
+      expect(bar.x + bar.width).toBeLessThanOrEqual(width);
     });
   });
 }

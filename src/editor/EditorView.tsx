@@ -758,6 +758,14 @@ export function EditorView({ id }: { id: string }) {
                     key={page.id}
                     className={`spread__page${index > 0 && !phone ? (index % 2 === 1 ? ' spread__page--left' : ' spread__page--right') : ''}`}
                     data-page-index={index}
+                    // Receives the focus after a pair of pages is removed (A-v079-01)
+                    tabIndex={-1}
+                    role="group"
+                    aria-label={
+                      index === 0
+                        ? t('editor.page.coverLabel')
+                        : t('editor.page.label', { number: index + 1 })
+                    }
                   >
                     <PageView
                       page={page}
@@ -1091,10 +1099,20 @@ export function EditorView({ id }: { id: string }) {
                     const next = removeSpread(layout, deleteTarget);
                     // Never fewer than two inside pages
                     editor.apply(next.pages.length < 3 ? addSpread(next, 0) : next);
-                    // On a phone the screen stays where it is: every page is listed
+                    // On a phone the screen stays where it is: every page is listed, and the
+                    // focus goes to the page just before the removed pair, not back to the top
+                    // of the book (A-v079-01)
                     if (phone) {
                       setSelected(null);
                       setMode('idle');
+                      const before = Math.max(0, 2 * deleteTarget - 2);
+                      requestAnimationFrame(() => {
+                        const target = pagesRef.current?.querySelector<HTMLElement>(
+                          `[data-page-index="${before}"]`,
+                        );
+                        target?.focus({ preventScroll: true });
+                        target?.scrollIntoView({ block: 'center' });
+                      });
                     } else goSpread(Math.min(deleteTarget, spreadCount(next) - 1));
                   }}
                 >

@@ -169,7 +169,7 @@
     "version": "Version {{version}} – démonstration"
   },
   "toast": {
-    "saved": "Enregistré, pour toujours."
+    "saved": "Enregistré."
   },
   "export": {
     "title": "Exporter l'album",
@@ -228,7 +228,10 @@
       "page": "{{title}} - page {{number}}.jpg",
       "share": "{{title}} - à partager.pdf"
     },
-    "progressLabel": "Avancement de l'export"
+    "progressLabel": "Avancement de l'export",
+    "remainingSoon": "Moins d'une minute restante",
+    "remaining_one": "Environ {{count}} minute restante",
+    "remaining_other": "Environ {{count}} minutes restantes"
   },
   "albums": {
     "title": "Mes albums",
@@ -442,7 +445,7 @@
       "selectFirst": "Pour placer une photo, choisissez d'abord une case de la page."
     },
     "toast": {
-      "filled": "Enregistré, pour toujours."
+      "filled": "Enregistré."
     },
     "dnd": {
       "photoRole": "photo à placer",

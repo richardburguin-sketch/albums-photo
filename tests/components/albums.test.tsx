@@ -90,7 +90,7 @@ describe('Albums', () => {
     expect(within(dialog).getByLabelText("Nom de l'album")).toHaveFocus();
     await user.keyboard('Test Noël{Enter}');
     await waitFor(() => expect(screen.getByTestId('album-card')).toHaveTextContent('Test Noël'));
-    expect(await screen.findByTestId('toast')).toHaveTextContent('Enregistré, pour toujours.');
+    expect(await screen.findByTestId('toast')).toHaveTextContent('Enregistré.');
   });
 
   // CT-J2-02, D-18: a touch (click) selects; no "Sélectionner" mode any more

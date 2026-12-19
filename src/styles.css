@@ -877,6 +877,20 @@ button:focus-visible {
   .selection-bar--floating .selection-bar__actions .button {
     padding-inline: var(--amb-space-3);
   }
+  /* A-v079-04: the count and « Tout désélectionner » each on one line; the button goes below
+     when both do not fit, never off screen */
+  .selection-bar--floating .selection-bar__head {
+    flex-wrap: wrap;
+    gap: 0 var(--amb-space-2);
+  }
+  .selection-bar--floating .selection-bar__text {
+    white-space: nowrap;
+    font-size: var(--amb-text-sm);
+  }
+  .selection-bar--floating .selection-bar__head .button.button--quiet {
+    padding-inline: 0;
+    font-size: var(--amb-text-sm);
+  }
 }
 
 /* ---------- Albums (J2) ---------- */
@@ -1156,6 +1170,18 @@ button:focus-visible {
   background: var(--amb-primary);
   border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
   animation: toast-drop var(--amb-duration-slow) var(--amb-ease) both;
+}
+/* A-v079-04: on a phone, the notification never covers the actions at the bottom of the screen
+   (selection bar, crop controls, photos to choose): it goes to the top */
+@media (max-width: 600px) {
+  body:has(.selection-bar--floating, .editor__crop, .panel--choosing) .toast-region {
+    top: var(--amb-space-3);
+    bottom: auto;
+    left: var(--amb-space-3);
+    right: var(--amb-space-3);
+    display: flex;
+    justify-content: center;
+  }
 }
 @keyframes toast-drop {
   from {
@@ -1710,7 +1736,24 @@ textarea.page__text--caption:focus {
 }
 .spread--list .spread__page-actions {
   justify-content: center;
-  gap: var(--amb-space-4);
+  /* A-v079-04: at 360 px each label stays on one line; a button goes below rather than a label
+     on three lines */
+  flex-wrap: wrap;
+  gap: 0 var(--amb-space-4);
+}
+.spread--list .spread__page-actions .button {
+  white-space: nowrap;
+}
+.spread__page {
+  /* The page that receives the focus after a removal is not hidden under the toolbar */
+  scroll-margin-top: 72px;
+}
+.spread__page:focus:not(:focus-visible) {
+  outline: none;
+}
+.spread__page .slot {
+  /* Phone: the photo being cropped comes into view under the toolbar (A-v079-04) */
+  scroll-margin-top: 72px;
 }
 /* Double page (tablet, PC): a fold in the middle, like an open book (A-RM-07) */
 .spread__page--left .page {
@@ -1739,7 +1782,8 @@ textarea.page__text--caption:focus {
 }
 .page__edit {
   position: absolute;
-  transform: translate(-130%, 20%);
+  /* EV-34, A-v079-02: on the corner of the dashed frame, never over the end of a long title */
+  transform: translate(-55%, -55%);
   padding: 2px 8px;
   border-radius: var(--amb-radius-pill);
   background: var(--amb-white);
@@ -1875,7 +1919,9 @@ textarea.page__text--caption:focus {
   .library__header,
   .library__toolbar,
   .indexing__card--compact {
-    max-height: 240px;
+    /* A-v079-05: high enough for an album name on three lines and its wrapped buttons at 360 px
+       (with 240 px the album's photos covered « Mettre en page ») */
+    max-height: 640px;
     transition:
       max-height 0.2s ease,
       padding 0.2s ease,

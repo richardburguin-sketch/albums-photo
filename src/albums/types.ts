@@ -57,4 +57,10 @@ export interface FavoriteRecord {
   createdAt: number;
 }
 
+/** Longest name kept in storage and backups (names saved before 0.7.10 may reach it) */
 export const ALBUM_TITLE_MAX = 80;
+/**
+ * Longest name typed in the dialogs: the cover title stops at 60 characters (D-35), so a name
+ * shown on the cover is never cut (A-v079-02, D-45 provisional)
+ */
+export const ALBUM_NAME_INPUT_MAX = 60;

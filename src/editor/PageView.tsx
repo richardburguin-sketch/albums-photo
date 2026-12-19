@@ -1,6 +1,7 @@
 import { useDroppable } from '@dnd-kit/core';
 import {
   Fragment,
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -246,6 +247,7 @@ export function PageView({
   const { t } = useTranslation();
   const template = TEMPLATES[page.template];
   const [focused, setFocused] = useState<number | null>(null);
+  const counterId = useId();
   return (
     <div
       className={`page page--${page.template}`}
@@ -303,6 +305,8 @@ export function PageView({
             value={value}
             rows={1}
             aria-label={box.role === 'title' ? t('editor.text.title') : t('editor.text.caption')}
+            // A-v079-04: the counter is read with the field by a screen reader
+            aria-describedby={`${counterId}-${i}`}
             placeholder={box.role === 'caption' ? t('editor.text.placeholder') : undefined}
             onFocus={() => {
               setFocused(i);
@@ -315,9 +319,12 @@ export function PageView({
             }}
           />
         );
-        const counter = focused === i && (
+        // Always in the page, so a screen reader reads it on the first focus; seen only while
+        // typing (A-v079-04, review of PR #35)
+        const counter = (
           <span
-            className="page__counter"
+            id={`${counterId}-${i}`}
+            className={focused === i ? 'page__counter' : 'page__counter visually-hidden'}
             data-testid="text-counter"
             // Announced only once the limit is reached, not at every keystroke
             aria-live={value.length >= TEXT_FIT[box.role].max ? 'polite' : 'off'}

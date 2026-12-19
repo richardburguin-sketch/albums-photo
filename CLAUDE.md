@@ -42,7 +42,7 @@ Une utilisatrice principale pas technicienne (puis la famille élargie, dont des
 ## Marque et design system (résumé de `docs/design-system.md`)
 
 - **Look « Light & Airy »** : blanc `#FDFDFC` et gris clair `#F4F3F1` sur environ 90 % de l'écran ; l'ambre `#E8A33D` uniquement pour le logo, le bouton principal et la sélection ; texte Ink `#2B2420`, secondaire Stone `#6B6560`, accent et focus Resin `#7A4A1E`. Toujours via les variables `--amb-*`.
-- **Intégration « Warm »** : la marque apparaît à l'accueil et dans les écrans vides (`AmbreaSymbol` + « Your first album is waiting. »), dans les titres d'albums (Fraunces) et la notification « Saved, forever. ». L'éditeur d'album reste neutre.
+- **Intégration « Warm »** : la marque apparaît à l'accueil et dans les écrans vides (`AmbreaSymbol` + « Your first album is waiting. »), dans les titres d'albums (Fraunces) et la notification « Saved. » (D-46, provisoire). L'éditeur d'album reste neutre.
 - **Typographie** : Fraunces pour le nom et les titres, Inter pour tout le reste ; texte courant 17 px minimum.
 - **Logos** : `AmbreaWordmark` dans la barre d'application, `AmbreaSymbol` pour l'accueil et les écrans vides, monogramme pour le favicon (`public/favicon.svg`).
 - **Ton** : chaleureux, simple, jamais technique ; vouvoiement en français.

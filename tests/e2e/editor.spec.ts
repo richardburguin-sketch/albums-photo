@@ -27,7 +27,7 @@ test.describe('Page editor (J3)', () => {
     await page.getByRole('button', { name: 'Mettre en page' }).click();
     await noSeriousViolation(page);
     await page.getByRole('button', { name: 'Placer les photos pour moi' }).click();
-    await expect(page.getByTestId('toast')).toHaveText('Enregistré, pour toujours.');
+    await expect(page.getByTestId('toast')).toHaveText('Enregistré.');
     await expect(page.getByTestId('spread-position')).toHaveText('Couverture');
 
     let layout = (await layoutInDb(page, 'Test J3'))!;

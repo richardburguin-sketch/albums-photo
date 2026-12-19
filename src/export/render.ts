@@ -25,6 +25,22 @@ export interface RenderOptions {
   picture(fingerprint: string): Picture | null;
 }
 
+/**
+ * Part of the picture seen in its slot, in picture pixels, from the crop style (position and size
+ * of the picture in % of the slot). Clamped to the picture (A-J3.5-RM-07).
+ */
+export function visibleSource(
+  picture: Pick<Picture, 'width' | 'height'>,
+  style: { left: number; top: number; width: number; height: number },
+): { sx: number; sy: number; sw: number; sh: number } {
+  const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v));
+  const sx = clamp((-style.left / style.width) * picture.width, picture.width);
+  const sy = clamp((-style.top / style.height) * picture.height, picture.height);
+  const ex = clamp(((100 - style.left) / style.width) * picture.width, picture.width);
+  const ey = clamp(((100 - style.top) / style.height) * picture.height, picture.height);
+  return { sx, sy, sw: Math.max(1, ex - sx), sh: Math.max(1, ey - sy) };
+}
+
 /** Size of the canvas in pixels for a page */
 export function pagePixels(o: Pick<RenderOptions, 'trim' | 'bleed' | 'dpi'>): {
   width: number;
@@ -82,23 +98,17 @@ export function drawPage(canvas: HTMLCanvasElement, o: RenderOptions): void {
     if (!content) return;
     const picture = o.picture(content.fingerprint);
     if (!picture) return;
-    const x = originX + (box.x / 100) * pageW;
-    const y = originY + (box.y / 100) * pageH;
-    const w = (box.w / 100) * pageW;
-    const h = (box.h / 100) * pageH;
+    // A-J3.5-RM-07: the slot is snapped to whole pixels, and only the visible part of the photo is
+    // read (9-argument drawImage): no half-covered pixel blends the photo with the white page, and
+    // smoothing never reads the transparent outside of the picture (light grey line around some
+    // photos in the PDF to share)
+    const x = Math.round(originX + (box.x / 100) * pageW);
+    const y = Math.round(originY + (box.y / 100) * pageH);
+    const w = Math.round(originX + ((box.x + box.w) / 100) * pageW) - x;
+    const h = Math.round(originY + ((box.y + box.h) / 100) * pageH) - y;
     const style = cropStyle(picture, { w, h }, content.crop);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x, y, w, h);
-    ctx.clip();
-    ctx.drawImage(
-      picture.image,
-      x + (style.left / 100) * w,
-      y + (style.top / 100) * h,
-      (style.width / 100) * w,
-      (style.height / 100) * h,
-    );
-    ctx.restore();
+    const source = visibleSource(picture, style);
+    ctx.drawImage(picture.image, source.sx, source.sy, source.sw, source.sh, x, y, w, h);
   });
 
   template.texts.forEach((box, i) => {

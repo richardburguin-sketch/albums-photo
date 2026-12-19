@@ -1,6 +1,6 @@
 # Trajectoire Ambrea
 
-*v2.1 – 17/12/2026 (analyse concurrentielle : D-40 à D-44, EV-55 à EV-71 ; IDEA-01 avancée en V1). v1.9 – 15/12/2026 (clôtures J2, J3 et J4 ; EV-20 livrée ; harnais v1.7). v1.8 : recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-42. Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
+*v2.2 – 19/12/2026 (expérimentation « autonomie », D-47 ; 0.7.10). v2.1 – 17/12/2026 (analyse concurrentielle : D-40 à D-44, EV-55 à EV-71 ; IDEA-01 avancée en V1). v1.9 – 15/12/2026 (clôtures J2, J3 et J4 ; EV-20 livrée ; harnais v1.7). v1.8 : recettes J3.5 et J4 sur le banc, 0.7.6 à 0.7.8, D-25 Blurb au MVP, EV-32 à EV-42. Source de vérité du plan d'évolution. Mise à jour en quelques lignes à chaque décision ou clôture. Le deck « Ambrea – Trajectoire » (Drive `00 Pilotage`) n'est régénéré qu'à la clôture d'un jalon ou à la demande de Richard, à partir de ce fichier.*
 
 ## Grandes étapes
 
@@ -36,7 +36,7 @@
 | 0.7.7 | Correctifs de recette TF-J4 (A-J4-01, A-J4-02) | L'éditeur retrouve la mise en page après un rechargement ; JPG exportés à 300 dpi dans leur en-tête | En ligne (15/12), recetté sur le banc |
 | 0.7.8 | Blurb retiré du POC (D-25) | L'export propose Saal Digital et « Autre imprimeur (générique) » ; Blurb reporté au MVP (EV-38) | En ligne (15/12), contrôlée sur le banc |
 | 0.7.9 | Correctif J3.5-soir (A-J3.5-RM-01 à 04 et 08 ; D-33 à D-35) | Recadrage validable et annulable par « Retour » ; pages ajoutées et supprimées par 2 ; légende sur tous les modèles ; textes longs | Livrée le 16/12 (PR #33) : `npm run verify` vert, re-recettée sur le S20 avant mise en ligne (6 cas OK) |
-| 0.7.10 | Mineures de la fiche J3.5-soir (A-J3.5-RM-05 à 07) | Durée de l'export, message « Enregistré », liseré du PDF | Planifiée |
+| 0.7.10 | Correctif J3.5 (A-v079-01 à 05, A-J3.5-RM-05 à 07 ; D-45, D-46 provisoires) | Focus gardé après suppression de pages ; nom d'album limité à 60 ; « Mettre en page » accessible avec un nom long à 360 px ; crayon du titre sur le coin du cadre (EV-34) ; libellés de page sur une ligne, notification en haut quand une barre d'actions occupe le bas, barre de sélection dans l'écran ; double toucher sans vue en grand ; compteur lu avec son champ ; temps restant à l'export ; « Enregistré. » ; bord gris des photos à l'export | En cours (branche `fix/0.7.10`) |
 | 0.8 | J4.5 – iPhone | Photos HEIC décodées dans le navigateur (D-20, EV-04) | Planifiée |
 | 0.9 | J4.8 – Personnalisation | Police des légendes (EV-40), fonds de page stylisés libres de droits (EV-41), mode sombre de l'interface (EV-42, D-24 en attente : PR #23) ; petites améliorations de recette (EV-34 à EV-37, EV-39) | Planifiée (à cadrer), avant J5 | ; contrôles avant export (EV-55, D-40)
 | 1.0 | J5 | Recette complète avec la femme de Richard, rapport du POC, décision MVP | À venir |
@@ -114,14 +114,16 @@ Statuts : À arbitrer · Planifiée · En cours · Livrée · Écartée. Une év
 | A-J3.5-RM-02 | **Majeure** – « Retour » pendant un recadrage quitte l'éditeur | Fiche J3.5-soir | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |
 | A-J3.5-RM-03 | **Majeure** – ni ajout ni suppression de page ; photos hors du livre (D-34) | Fiche J3.5-soir | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |
 | A-J3.5-RM-04 | Mineure – textes sans limite ni adaptation de taille (D-35) | Fiche J3.5-soir | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |
-| A-J3.5-RM-05 | Mineure – aucune durée estimée pendant l'export | Fiche J3.5-soir | 0.7.10 | Planifiée |
-| A-J3.5-RM-06 | Mineure – « Enregistré, pour toujours » inquiète ; « Enregistré » suffit (touche la notification de marque) | Fiche J3.5-soir | 0.7.10 | Planifiée |
-| A-J3.5-RM-07 | Mineure – liseré gris autour de certaines photos dans le PDF de partage | Fiche J3.5-soir | 0.7.10 | Planifiée |
+| A-J3.5-RM-05 | Mineure – aucune durée estimée pendant l'export | Fiche J3.5-soir | 0.7.10 | Livrée (0.7.10) |
+| A-J3.5-RM-06 | Mineure – « Enregistré, pour toujours » inquiète ; « Enregistré » suffit (touche la notification de marque) | Fiche J3.5-soir | 0.7.10 | Livrée (0.7.10, D-46 provisoire) |
+| A-J3.5-RM-07 | Mineure – liseré gris autour de certaines photos dans le PDF de partage | Fiche J3.5-soir | 0.7.10 | Livrée (0.7.10, cause probable : bord de photo à cheval sur un pixel ; à confirmer en recette) |
 | A-J3.5-RM-08 | Mineure – légende vide : grand blanc sous la photo (D-33) | Fiche J3.5-soir | 0.7.9 | Livrée (0.7.9, PR #33), recettée sur le S20 |
-| A-v079-01 | Mineure – sur téléphone, supprimer une paire de pages ramène en haut du livre (le focus revient au titre) | Relecture PR #33 | 0.7.10 | Planifiée |
-| A-v079-02 | Mineure – nom d'album jusqu'à 80 caractères mais titre de couverture limité à 60 (compteur « 75 / 60 », titre rogné sur téléphone) | Relecture PR #33 | 0.7.10 | Planifiée |
-| A-v079-03 | Tests manquants : saisie et changement de modèle pendant un recadrage, titre long sur téléphone, compteur du titre ; E2E-J35-33 à renforcer (nombre de photos et de pages) | Relecture PR #33 | 0.7.10 | Planifiée |
-| A-v079-04 | Mineure – constats de la re-recette S20 : légende à 11,7 px hors saisie (à juger), boutons « Changer de modèle » / « Ajouter une légende » sur 3 lignes à 360 px, photo recadrée en partie hors écran, bibliothèque masquée par le bandeau et la barre de sélection à 360 px, double toucher rapide qui ouvre la vue en grand ; compteur non relié au champ (lecteur d'écran) ; plafond de 500 pages à l'import | Re-recette S20 et relecture PR #33 | 0.7.10 (à trier) | Planifiée |
+| A-v079-01 | Mineure – sur téléphone, supprimer une paire de pages ramène en haut du livre (le focus revient au titre) | Relecture PR #33 | 0.7.10 | Livrée (0.7.10) |
+| A-v079-02 | Mineure – nom d'album jusqu'à 80 caractères mais titre de couverture limité à 60 (compteur « 75 / 60 », titre rogné sur téléphone) | Relecture PR #33 | 0.7.10 | Livrée (0.7.10, D-45 provisoire) |
+| A-v079-03 | Tests manquants : saisie et changement de modèle pendant un recadrage, titre long sur téléphone, compteur du titre ; E2E-J35-33 à renforcer (nombre de photos et de pages) | Relecture PR #33 | 0.7.10 | Livrée (0.7.10 : E2E-J35-33 renforcé, E2E-J35-36 à 40) |
+| A-v079-04 | Mineure – constats de la re-recette S20 : légende à 11,7 px hors saisie, boutons de page sur 3 lignes à 360 px, photo recadrée en partie hors écran, bibliothèque masquée par le bandeau et la barre de sélection à 360 px, double toucher rapide qui ouvre la vue en grand ; compteur non relié au champ ; plafond de 500 pages à l'import | Re-recette S20 et relecture PR #33 | 0.7.10 | Livrée (0.7.10) sauf deux points gardés : la légende suit l'échelle de la page (ce qu'on voit est ce qui sera imprimé ; elle grossit à la saisie), le plafond de 500 pages reste une protection |
+| A-v079-05 | **Majeure** – sur un téléphone de 360 px, un nom d'album sur 3 lignes fait passer les photos de l'album par-dessus « Mettre en page » : le bouton ne répond plus (en-tête plafonné à 240 px) | Développement 0.7.10 (expérimentation) | 0.7.10 | Livrée (0.7.10, E2E-J35-36) |
+| A-v0710-01 | Relecture PR #35 : plafond de l'en-tête repliable (640 px) arbitraire, à remplacer par une hauteur libre animée (`grid-template-rows`) ; E2E à 360 px avec zoom 150 % ; hauteur de barre 72 px en dur ; compte de la sélection à 15 px et zone de toucher réduite de « Tout désélectionner » | Relecture hors contexte PR #35 | 0.9 | Planifiée |
 | EV-50 | Format du livre en réglage de l'album, 30 × 30 par défaut, remise en page automatique | D-30 | À fixer au cadrage | Planifiée |
 | EV-51 | Coups de cœur par date dans « Ajouter des photos » ; création d'album réduite au nom | D-31 | À fixer au cadrage | Planifiée |
 | EV-52 | « Made with Ambrea » obligatoire et visible sur le PDF de partage | D-32 | À fixer au cadrage | Planifiée |

@@ -19,11 +19,20 @@ import { PRINT_PROFILES, printSpec, type PrintProfileId } from './profiles';
 
 type Phase =
   | { name: 'choose' }
-  | { name: 'running'; done: number; total: number }
+  | { name: 'running'; done: number; total: number; remainingMs?: number }
   | { name: 'done'; result: ExportResult; fileName: string }
   | { name: 'error' };
 
 const KINDS: ExportKind[] = ['print', 'jpg', 'share'];
+
+/**
+ * Time left, from the pace of the pages already done (A-J3.5-RM-05); unknown until two pages are
+ * done, so the first, slower page (fonts, first photos) does not mislead.
+ */
+export function remainingMs(startedAt: number, now: number, done: number, total: number) {
+  if (done < 2 || total <= done) return undefined;
+  return ((now - startedAt) / done) * (total - done);
+}
 
 /** Characters and endings Windows does not accept in a file name */
 const safeName = (name: string) =>
@@ -116,6 +125,7 @@ export function ExportDialog({
   const start = async () => {
     // Shown at once, so a double click does not start a second export (review of PR #12)
     setPhase({ name: 'running', done: 0, total: 0 });
+    const startedAt = performance.now();
     const controller = new AbortController();
     abort.current = controller;
     try {
@@ -124,7 +134,13 @@ export function ExportDialog({
       const result = await exportAlbum({
         ...request(kind),
         signal: controller.signal,
-        onProgress: (done, total) => setPhase({ name: 'running', done, total }),
+        onProgress: (done, total) =>
+          setPhase({
+            name: 'running',
+            done,
+            total,
+            remainingMs: remainingMs(startedAt, performance.now(), done, total),
+          }),
       });
       const name = fileName(kind);
       download(result.blob, name);
@@ -210,6 +226,13 @@ export function ExportDialog({
             value={phase.done}
             aria-label={t('export.progressLabel')}
           />
+          {phase.remainingMs !== undefined && (
+            <p className="export__remaining" data-testid="export-remaining">
+              {phase.remainingMs < 60_000
+                ? t('export.remainingSoon')
+                : t('export.remaining', { count: Math.ceil(phase.remainingMs / 60_000) })}
+            </p>
+          )}
           {/* Screen readers hear the progress by steps of 10 %, not at every page */}
           <p className="visually-hidden" role="status">
             {announced(phase.done, phase.total) > 0
