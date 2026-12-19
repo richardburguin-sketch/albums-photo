@@ -96,6 +96,18 @@ async function run(page, expected, check) {
     .catch(() => '');
   check('version', !expected || footer.includes(expected), footer.trim());
 
+  // « Retour » from « Mes albums » comes back to « Ma bibliothèque », inside Ambrea (first, in the
+  // fresh tab: after a reload the history holds the earlier screens too)
+  await go(page, 'Ma bibliothèque');
+  await go(page, 'Mes albums');
+  adb('input keyevent KEYCODE_BACK');
+  await wait(page, 1200);
+  check(
+    'Retour – un écran',
+    page.url().startsWith(SITE) && (await heading(page)) === 'Ma bibliothèque',
+    `${page.url()} – ${await heading(page)}`,
+  );
+
   for (const screen of ['Accueil', 'Ma bibliothèque', 'Mes albums']) {
     await go(page, screen);
     await wait(page, 400);
@@ -106,17 +118,6 @@ async function run(page, expected, check) {
     await wait(page, 2500);
     check(`${screen} – rechargement`, (await heading(page)) === before, before);
   }
-
-  // « Retour » from « Mes albums » comes back to « Ma bibliothèque », inside Ambrea
-  await go(page, 'Ma bibliothèque');
-  await go(page, 'Mes albums');
-  adb('input keyevent KEYCODE_BACK');
-  await wait(page, 1200);
-  check(
-    'Retour – un écran',
-    page.url().startsWith(SITE) && (await heading(page)) === 'Ma bibliothèque',
-    `${page.url()} – ${await heading(page)}`,
-  );
 
   // Landscape
   const autoRotate = adb('settings get system accelerometer_rotation');
